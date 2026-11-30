@@ -260,7 +260,7 @@ const LiveSaleTimer = () => {
 
   return (
     <span className="text-[#5f6368] font-normal">
-      Ends in <b className="font-extrabold text-[#e65100]">{minutesStr}</b>:<b className="font-extrabold text-[#e65100]">{secondsStr}</b>
+      Ends in <b className="font-extrabold text-[#e65100]">{minutesStr}m : {secondsStr}s</b>
     </span>
   );
 };

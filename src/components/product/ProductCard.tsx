@@ -45,6 +45,98 @@ const StarRating = () => (
   </div>
 );
 
+// Helper to identify Trolley Bags and Luggage products strictly
+export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
+  if (!prod) return false;
+  const name = (prod.name || '').toLowerCase();
+  const desc = (prod.description || '').toLowerCase();
+  const cat = (prod.categoryName || prod.categories?.name || prod.category || '').toLowerCase();
+
+  const keywords = [
+    'trolley', 
+    'luggage', 
+    'suitcase', 
+    'strolley', 
+    'cabin', 
+    'check-in', 
+    'spinner', 
+    'wheels set',
+    'travel bag',
+    'safari pentagon',
+    'rover combo',
+    'transit luggage'
+  ];
+  return keywords.some(k => name.includes(k) || desc.includes(k) || cat.includes(k));
+};
+
+// Live synchronized countdown timer badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
+const TrolleyCountdownBadge = () => {
+  const [timeLeft, setTimeLeft] = React.useState(15 * 60);
+
+  React.useEffect(() => {
+    const getOrSetLiveSaleTime = () => {
+      const stored = localStorage.getItem('shared_offer_ends_at');
+      const now = Date.now();
+
+      if (stored) {
+        const endsAt = parseInt(stored, 10);
+        const remaining = Math.floor((endsAt - now) / 1000);
+        if (remaining > 0) {
+          return { endsAt, remaining };
+        }
+      }
+
+      const endsAt = now + 15 * 60 * 1000;
+      localStorage.setItem('shared_offer_ends_at', endsAt.toString());
+      return { endsAt, remaining: 15 * 60 };
+    };
+
+    const init = getOrSetLiveSaleTime();
+    setTimeLeft(init.remaining);
+
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const stored = localStorage.getItem('shared_offer_ends_at');
+      if (stored) {
+        const endsAt = parseInt(stored, 10);
+        const remaining = Math.floor((endsAt - now) / 1000);
+        if (remaining > 0) {
+          setTimeLeft(remaining);
+        } else {
+          const newEndsAt = now + 15 * 60 * 1000;
+          localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
+          setTimeLeft(15 * 60);
+        }
+      } else {
+        const newEndsAt = now + 15 * 60 * 1000;
+        localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
+        setTimeLeft(15 * 60);
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  const secondsStr = seconds < 10 ? `0${seconds}` : seconds;
+  const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
+
+  return (
+    <div 
+      className="w-full flex items-center justify-center gap-1.5 py-1 px-1.5 mb-2 rounded-[4px] border border-[#ffddbe] select-none text-[11px] font-bold"
+      style={{ backgroundColor: '#FFF1E3' }}
+    >
+      <svg className="w-3.5 h-3.5 text-[#e65100] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span className="text-[#4b5563] font-medium leading-none">
+        Ends in <b className="font-extrabold text-[#e65100] tabular-nums">{minutesStr}m : {secondsStr}s</b>
+      </span>
+    </div>
+  );
+};
+
 export const ProductCard = ({ product }: ProductCardProps) => {
   if (!product) return null;
 
@@ -68,6 +160,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const offerPrice = displaySalePrice;
   const isLowStock = numericId % 4 === 0;
   const isSpecialOffer = numericId % 3 === 0;
+  const isLuggage = isTrolleyOrLuggageProduct(product);
 
   return (
     <Link 
@@ -75,8 +168,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       className="item flex flex-col w-full h-full text-left bg-white p-[10px] rounded-lg border border-slate-100/80 shadow-2xs active:shadow-md cursor-pointer overflow-hidden select-none transition-all"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
+      {/* Countdown Timer strictly for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background */}
+      {isLuggage && <TrolleyCountdownBadge />}
+
       {/* Product Image Wrapper */}
-      <div className="img-wrap w-full h-[160px] flex items-center justify-center mb-[10px] overflow-hidden">
+      <div className={`img-wrap w-full ${isLuggage ? 'h-[145px]' : 'h-[160px]'} flex items-center justify-center mb-[10px] overflow-hidden`}>
         <img 
           src={imageUrl} 
           alt={name}

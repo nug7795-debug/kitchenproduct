@@ -468,6 +468,8 @@ export default function Home() {
         <div className="flex items-center gap-[8px] whitespace-nowrap">
           <span className="w-[7px] h-[7px] rounded-full bg-[#00c853] shrink-0 animate-pulse shadow-[0_0_0_rgba(0,200,83,0.6)]" />
           <span className="font-bold text-[#1f3fb8]">SALE LIVE</span>
+          <span className="text-[#9aa3b2]">•</span>
+          <LiveSaleTimer />
         </div>
 
         <button 

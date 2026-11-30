@@ -49,8 +49,14 @@ const StarRating = () => (
 export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
   if (!prod) return false;
   const name = (prod.name || '').toLowerCase();
+  const slug = (prod.slug || '').toLowerCase();
   const desc = (prod.description || '').toLowerCase();
   const cat = (prod.categoryName || prod.categories?.name || prod.category || '').toLowerCase();
+
+  // Exclude kitchen/utility rolling storage racks
+  if (name.includes('utility trolley') || name.includes('storage rack') || name.includes('kitchen trolley')) {
+    return false;
+  }
 
   const keywords = [
     'trolley', 
@@ -59,14 +65,21 @@ export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
     'strolley', 
     'cabin', 
     'check-in', 
+    'checkin',
     'spinner', 
     'wheels set',
     'travel bag',
     'safari pentagon',
     'rover combo',
-    'transit luggage'
+    'transit luggage',
+    'lumolite',
+    'urban jungle',
+    'nasher miles',
+    'mokobara',
+    'kamiliant',
+    'aristocrat'
   ];
-  return keywords.some(k => name.includes(k) || desc.includes(k) || cat.includes(k));
+  return keywords.some(k => name.includes(k) || slug.includes(k) || desc.includes(k) || cat.includes(k));
 };
 
 // Live synchronized countdown timer badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
@@ -123,16 +136,18 @@ const TrolleyCountdownBadge = () => {
   const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
 
   return (
-    <div 
-      className="w-full flex items-center justify-center gap-1.5 py-1 px-1.5 mb-2 rounded-[4px] border border-[#ffddbe] select-none text-[11px] font-bold"
-      style={{ backgroundColor: '#FFF1E3' }}
-    >
-      <svg className="w-3.5 h-3.5 text-[#e65100] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span className="text-[#4b5563] font-medium leading-none">
-        Ends in <b className="font-extrabold text-[#e65100] tabular-nums">{minutesStr}m : {secondsStr}s</b>
-      </span>
+    <div className="w-full flex justify-center mb-2">
+      <div 
+        className="inline-flex items-center gap-1.5 py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
+        style={{ backgroundColor: '#FFF1E3' }}
+      >
+        <svg className="w-3.5 h-3.5 text-[#e65100] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span className="text-[#4b5563] font-medium leading-none whitespace-nowrap">
+          Ends in <b className="font-extrabold text-[#e65100] tabular-nums">{minutesStr}m : {secondsStr}s</b>
+        </span>
+      </div>
     </div>
   );
 };

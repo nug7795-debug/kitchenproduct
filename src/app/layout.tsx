@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { LayoutWrapper } from "../components/layout/LayoutWrapper";
+import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
-  title: "Flpkart Big sale is Live",
-  description: "Shop online at Flpkart Big sale is Live.",
+  title: "Saleszon - Big Sale is Live | Official Online Store",
+  description: "Shop online at Saleszon (saleszon.shop) with 100% buyer protection, fast delivery across India, and cash on delivery.",
   manifest: "/manifest.json",
   icons: {
     icon: "/fk_logo.jpg",
   },
   openGraph: {
-    title: "Flpkart Big sale is Live",
-    description: "Shop online at Flpkart Big sale is Live.",
+    title: "Saleszon - Big Sale is Live",
+    description: "Shop online at Saleszon (saleszon.shop) with 100% buyer protection.",
     type: "website",
   }
 };
@@ -66,6 +67,7 @@ export default function RootLayout({
         />
       </head>
       <body className={cn("min-h-screen flex flex-col antialiased")}>
+        <MetaPixel />
         {/* Blocker elements: Netlify HUD script checks for these exact IDs and aborts immediately without rendering the badge */}
         <div id="nl-badge-frame" className="hud-blocker" style={{ display: 'none', visibility: 'hidden', width: 0, height: 0, position: 'absolute', top: -9999, left: -9999, pointerEvents: 'none' }} />
         <div id="nl-hud-frame" className="hud-blocker" style={{ display: 'none', visibility: 'hidden', width: 0, height: 0, position: 'absolute', top: -9999, left: -9999, pointerEvents: 'none' }} />

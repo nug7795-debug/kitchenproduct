@@ -13,7 +13,8 @@ export async function POST(request: Request) {
       .upsert({
         key: 'pixel_settings',
         value: {
-          FacebookPixel: body.pixelId,
+          FacebookPixel: body.pixelId || body.FacebookPixel || '',
+          domainVerification: body.domainVerification || '',
           order: 0
         },
         updated_at: new Date().toISOString()

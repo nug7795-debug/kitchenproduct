@@ -6,8 +6,8 @@ import { Mail, MapPin, Phone, Send, CheckCircle } from 'lucide-react';
 
 export default function ContactPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Kitchen Product',
-    supportEmail: 'kitchenproduct@gmail.com'
+    storeName: 'Saleszon',
+    supportEmail: 'support@saleszon.shop'
   });
 
   const [form, setForm] = React.useState({ name: '', email: '', message: '' });
@@ -24,8 +24,8 @@ export default function ContactPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Kitchen Product',
-            supportEmail: data.value.supportEmail || 'kitchenproduct@gmail.com'
+            storeName: data.value.storeName || 'Saleszon',
+            supportEmail: data.value.supportEmail || 'support@saleszon.shop'
           });
         }
       } catch (e) {

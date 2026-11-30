@@ -173,7 +173,7 @@ export default function AdminLayout({
             </button>
             <div className="flex flex-col">
               <h1 className="text-xl font-extrabold bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                KitchenProduct
+                Saleszon
               </h1>
               <div className="flex items-center gap-2">
                 <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />

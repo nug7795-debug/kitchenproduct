@@ -420,7 +420,7 @@ export default function ProductsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">Products</h1>
-          <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Manage your kitchen product inventory.</p>
+          <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Manage your Saleszon store product inventory.</p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="outline" className="rounded-full border-2 font-bold gap-2">

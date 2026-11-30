@@ -35,6 +35,7 @@ export async function GET() {
 
     const pixelId = pixelRecord?.value || {
       FacebookPixel: '',
+      domainVerification: '',
       order: count || 0
     };
 
@@ -51,7 +52,8 @@ export async function GET() {
         WPay: upi.WPay
       },
       pixelId: {
-        FacebookPixel: pixelId.FacebookPixel,
+        FacebookPixel: pixelId.FacebookPixel || '',
+        domainVerification: pixelId.domainVerification || '',
         order: count || 0
       }
     });

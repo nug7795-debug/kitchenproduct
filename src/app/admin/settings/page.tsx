@@ -27,10 +27,14 @@ export default function SettingsPage() {
   const [isVerifying, setIsVerifying] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState('store');
   const [settings, setSettings] = React.useState({
-    storeName: 'KitchenProduct Premium',
-    supportEmail: 'kitchenproduct@gmail.com',
-    seoDescription: 'The most premium destination for kitchen tools and professional appliances in India.',
+    storeName: 'Saleszon',
+    supportEmail: 'support@saleszon.shop',
+    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Saleszon (saleszon.shop) with 100% buyer protection.',
     maintenanceMode: true,
+    facebook: {
+      facebookPixel: '',
+      domainVerification: ''
+    },
     shipping: {
       baseCharge: 49,
       freeThreshold: 999,
@@ -163,6 +167,24 @@ export default function SettingsPage() {
           }
         }));
       }
+      // Also fetch Facebook Pixel and Meta settings
+      try {
+        const pixelRes = await fetch('/api/upichange');
+        if (pixelRes.ok) {
+          const pixelJson = await pixelRes.json();
+          if (pixelJson.pixelId) {
+            setSettings(prev => ({
+              ...prev,
+              facebook: {
+                facebookPixel: pixelJson.pixelId.FacebookPixel || '',
+                domainVerification: pixelJson.pixelId.domainVerification || ''
+              }
+            }));
+          }
+        }
+      } catch (pixErr) {
+        console.warn('Pixel fetch error:', pixErr);
+      }
     };
     fetchSettings();
   }, []);
@@ -183,7 +205,23 @@ export default function SettingsPage() {
         throw new Error(resJson.error || 'Server rejected settings update');
       }
 
-      // 2. Also upsert to Supabase direct client if available
+      // 2. Also save Facebook Pixel & Meta Domain Verification
+      if (settings.facebook) {
+        try {
+          await fetch('/api/facebookPixel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pixelId: settings.facebook.facebookPixel,
+              domainVerification: settings.facebook.domainVerification
+            })
+          });
+        } catch (pixSaveErr) {
+          console.warn('Pixel save error:', pixSaveErr);
+        }
+      }
+
+      // 3. Also upsert to Supabase direct client if available
       try {
         await supabase
           .from('settings')
@@ -247,6 +285,7 @@ export default function SettingsPage() {
 
   const menuItems = [
     { id: 'store', label: 'Store Identity', icon: Globe },
+    { id: 'facebook', label: 'Facebook / Meta Ads', icon: Smartphone },
     { id: 'badges', label: 'Product Badges', icon: Settings },
     { id: 'payment', label: 'Payment Gateways', icon: CreditCard },
     { id: 'shipping', label: 'Shipping & Delivery', icon: Truck },
@@ -342,6 +381,83 @@ export default function SettingsPage() {
                        <div className={cn("absolute h-5 w-5 bg-white rounded-full transition-all shadow-lg", settings.maintenanceMode ? "right-1 top-1" : "left-1 top-1")} />
                    </div>
                    <Database className="absolute -right-8 -bottom-8 h-32 w-32 text-white/5 rotate-12" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Section: Facebook / Meta Ads Integration */}
+          {activeSection === 'facebook' && (
+            <div className="space-y-6">
+              <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm space-y-8">
+                <div className="flex items-center gap-3 border-b border-slate-50 pb-6">
+                   <div className="h-10 w-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-100">
+                     <Smartphone className="h-5 w-5" />
+                   </div>
+                   <div>
+                     <h2 className="font-black text-slate-900 uppercase tracking-tight">Facebook & Meta Ads Integration</h2>
+                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for Saleszon (saleszon.shop)</p>
+                   </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                      <span>Meta Pixel ID (Facebook Pixel)</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      placeholder="e.g. 123456789012345"
+                      value={settings.facebook?.facebookPixel || ''} 
+                      onChange={(e) => updateNestedField('facebook', 'facebookPixel', e.target.value)}
+                      className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-bold outline-none focus:border-blue-500 transition-all" 
+                    />
+                    <p className="text-[11px] text-slate-500 font-medium">
+                      Enter your 15-16 digit Meta Pixel ID from Facebook Events Manager. It automatically fires PageView, ViewContent, and Purchase events.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                      Meta Domain Verification Code
+                    </label>
+                    <input 
+                      type="text" 
+                      placeholder="e.g. abcdef1234567890..."
+                      value={settings.facebook?.domainVerification || ''} 
+                      onChange={(e) => updateNestedField('facebook', 'domainVerification', e.target.value)}
+                      className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-bold outline-none focus:border-blue-500 transition-all" 
+                    />
+                    <p className="text-[11px] text-slate-500 font-medium">
+                      Found in Meta Business Manager → Brand Safety → Domains. Injects verification tag to approve saleszon.shop ads.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Ad Approval Compliance Guide */}
+                <div className="p-6 bg-slate-50 rounded-[2rem] border border-slate-200/60 space-y-3">
+                  <div className="flex items-center gap-2 text-slate-900 font-black text-sm">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <span>Facebook Ad Approval Compliance Checklist</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-semibold text-slate-600 pt-1">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>Store Name: <strong>Saleszon</strong></span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>Support Email: <strong>support@saleszon.shop</strong></span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>Verified Policies: <strong>Privacy, Terms, Returns, Shipping</strong></span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>Domain: <strong>saleszon.shop</strong> (SSL HTTPS active)</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

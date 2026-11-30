@@ -1600,7 +1600,7 @@ export default function CheckoutPage() {
 
                 {/* Age Consent and Terms Notice */}
                 <div className="bg-[#f8fafc] border border-slate-200/60 rounded-xl p-4 mx-4 my-4 text-[10.5px] font-bold text-slate-500 leading-relaxed shadow-3xs">
-                  By continuing with the order, you confirm that you are above 18 years of age, and you agree to the kitchenproduct's{' '}
+                  By continuing with the order, you confirm that you are above 18 years of age, and you agree to the Saleszon's{' '}
                   <span className="text-[#2874f0] font-extrabold select-none cursor-default pointer-events-none">Terms of Use</span> and{' '}
                   <span className="text-[#2874f0] font-extrabold select-none cursor-default pointer-events-none">Privacy Policy</span>.
                 </div>
@@ -1742,7 +1742,7 @@ export default function CheckoutPage() {
                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block mb-2">Or Scan Dynamic QR</span>
                             <div className="inline-block bg-white p-2.5 rounded-2xl border border-white/10 shadow-lg">
                               <img 
-                                src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=kitchenproduct@razorpay%26am=${totalSale}%26cu=INR`}
+                                src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=saleszon@razorpay%26am=${totalSale}%26cu=INR`}
                                 alt="Dynamic Razorpay QR"
                                 className="h-28 w-28 object-contain"
                               />

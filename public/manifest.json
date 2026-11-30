@@ -1,7 +1,7 @@
 {
-  "name": "Flpkart Big sale is Live",
-  "short_name": "Flpkart Sale",
-  "description": "Shop online at Flpkart Big sale is Live.",
+  "name": "Saleszon - Big sale is Live",
+  "short_name": "Saleszon",
+  "description": "Shop online at Saleszon (saleszon.shop).",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

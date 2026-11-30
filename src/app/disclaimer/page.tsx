@@ -5,8 +5,8 @@ import { supabase } from '../../lib/supabase';
 
 export default function DisclaimerPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Kitchen Product',
-    supportEmail: 'kitchenproduct@gmail.com'
+    storeName: 'Saleszon',
+    supportEmail: 'support@saleszon.shop'
   });
 
   React.useEffect(() => {
@@ -19,8 +19,8 @@ export default function DisclaimerPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Kitchen Product',
-            supportEmail: data.value.supportEmail || 'kitchenproduct@gmail.com'
+            storeName: data.value.storeName || 'Saleszon',
+            supportEmail: data.value.supportEmail || 'support@saleszon.shop'
           });
         }
       } catch (e) {

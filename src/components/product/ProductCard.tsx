@@ -138,14 +138,11 @@ const TrolleyCountdownBadge = () => {
   return (
     <div className="w-full flex justify-center mb-2">
       <div 
-        className="inline-flex items-center gap-1.5 py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
+        className="inline-flex items-center justify-center py-[4px] px-3 rounded-full border border-[#ffddbe] select-none text-[11px] font-bold shadow-2xs"
         style={{ backgroundColor: '#FFF1E3' }}
       >
-        <svg className="w-3.5 h-3.5 text-[#e65100] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span className="text-[#4b5563] font-medium leading-none whitespace-nowrap">
-          Ends in <b className="font-extrabold text-[#e65100] tabular-nums">{minutesStr}m : {secondsStr}s</b>
+        <span className="font-extrabold text-[#e65100] tabular-nums leading-none whitespace-nowrap">
+          00h : {minutesStr}m : {secondsStr}s
         </span>
       </div>
     </div>

@@ -82,6 +82,20 @@ export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
   return keywords.some(k => name.includes(k) || slug.includes(k) || desc.includes(k) || cat.includes(k));
 };
 
+// "Limited Time" top badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
+const TrolleyLimitedTimeBadge = () => (
+  <div className="w-full flex justify-center mb-1.5">
+    <div
+      className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
+      style={{ backgroundColor: '#FFF1E3' }}
+    >
+      <span className="font-extrabold text-[#e65100] leading-none whitespace-nowrap">
+        Limited Time
+      </span>
+    </div>
+  </div>
+);
+
 // Live synchronized countdown timer badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
 const TrolleyCountdownBadge = () => {
   const [timeLeft, setTimeLeft] = React.useState(15 * 60);
@@ -136,9 +150,9 @@ const TrolleyCountdownBadge = () => {
   const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
 
   return (
-    <div className="w-full flex justify-center mb-2">
+    <div className="w-full flex justify-start mb-[6px]">
       <div 
-        className="inline-flex items-center justify-center py-[4px] px-3 rounded-full border border-[#ffddbe] select-none text-[11px] font-bold shadow-2xs"
+        className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
         style={{ backgroundColor: '#FFF1E3' }}
       >
         <span className="font-extrabold text-[#e65100] tabular-nums leading-none whitespace-nowrap">
@@ -180,11 +194,11 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       className="item flex flex-col w-full h-full text-left bg-white p-[10px] rounded-lg border border-slate-100/80 shadow-2xs active:shadow-md cursor-pointer overflow-hidden select-none transition-all"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
-      {/* Countdown Timer strictly for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background */}
-      {isLuggage && <TrolleyCountdownBadge />}
+      {/* Limited Time badge above image for Trolley Bags / Luggage */}
+      {isLuggage && <TrolleyLimitedTimeBadge />}
 
       {/* Product Image Wrapper */}
-      <div className={`img-wrap w-full ${isLuggage ? 'h-[145px]' : 'h-[160px]'} flex items-center justify-center mb-[10px] overflow-hidden`}>
+      <div className={`img-wrap w-full ${isLuggage ? 'h-[124px] mb-[6px]' : 'h-[160px] mb-[10px]'} flex items-center justify-center overflow-hidden`}>
         <img 
           src={imageUrl} 
           alt={name}
@@ -196,6 +210,9 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
       {/* Product Details */}
       <div className="details flex flex-col flex-1 w-full min-w-0">
+        {/* Countdown Timer moved right above product title for Trolley Bags / Luggage */}
+        {isLuggage && <TrolleyCountdownBadge />}
+
         {/* Title */}
         <div className="title text-[13px] font-medium text-[#212121] leading-[1.4] line-clamp-2 mb-[6px] break-words">
           {name}

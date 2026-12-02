@@ -37,7 +37,7 @@ const navItems: NavItem[] = [
   { name: 'Home', icon: HomeNavIcon, href: '/', activePath: '/' },
   { name: 'Play', icon: SquarePlay, href: '/', activePath: '/offers' },
   { name: 'Categories', icon: LayoutGrid, href: '/', activePath: '/categories' },
-  { name: 'Account', icon: User, href: '/settings', activePath: '/settings' },
+  { name: 'Account', icon: User, href: '/', activePath: '/settings' },
   { name: 'Cart', icon: ShoppingCart, href: '/cart', activePath: '/cart' },
 ];
 
@@ -87,7 +87,7 @@ export const BottomNav = () => {
             href={item.href}
             onClick={(e) => {
               if (pathname === '/' && item.href === '/') {
-                if (item.name === 'Home') {
+                if (item.name === 'Home' || item.name === 'Account') {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 } else if (item.name === 'Play' || item.name === 'Categories') {

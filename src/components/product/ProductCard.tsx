@@ -82,7 +82,7 @@ export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
   return keywords.some(k => name.includes(k) || slug.includes(k) || desc.includes(k) || cat.includes(k));
 };
 
-// "Limited Time" top badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
+// "Limited Time Deal" top badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
 const TrolleyLimitedTimeBadge = () => (
   <div className="w-full flex justify-center mb-1.5">
     <div
@@ -90,7 +90,7 @@ const TrolleyLimitedTimeBadge = () => (
       style={{ backgroundColor: '#FFF1E3' }}
     >
       <span className="font-extrabold text-[#e65100] leading-none whitespace-nowrap">
-        Limited Time
+        Limited Time Deal
       </span>
     </div>
   </div>

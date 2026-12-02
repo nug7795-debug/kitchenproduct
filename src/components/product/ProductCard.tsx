@@ -82,11 +82,11 @@ export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
   return keywords.some(k => name.includes(k) || slug.includes(k) || desc.includes(k) || cat.includes(k));
 };
 
-// "Limited Time Deal" top badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
+// "Limited Time Deal" top-left corner badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
 const TrolleyLimitedTimeBadge = () => (
-  <div className="w-full flex justify-center mb-1.5">
+  <div className="w-full flex justify-start -mt-[2px] -ml-[2px] mb-1.5">
     <div
-      className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
+      className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10px] font-bold shadow-2xs"
       style={{ backgroundColor: '#FFF1E3' }}
     >
       <span className="font-extrabold text-[#e65100] leading-none whitespace-nowrap">
@@ -150,7 +150,7 @@ const TrolleyCountdownBadge = () => {
   const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
 
   return (
-    <div className="w-full flex justify-start mb-[6px]">
+    <div className="w-full flex justify-center mb-[6px]">
       <div 
         className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
         style={{ backgroundColor: '#FFF1E3' }}

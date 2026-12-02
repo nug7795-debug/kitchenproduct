@@ -260,7 +260,7 @@ const LiveSaleTimer = () => {
 
   return (
     <span className="text-[#5f6368] font-normal">
-      Ends in <b className="font-extrabold text-[#e65100]">{minutesStr}m : {secondsStr}s</b>
+      Ends in <b className="font-extrabold text-[#e65100] tabular-nums">00h : {minutesStr}m : {secondsStr}s</b>
     </span>
   );
 };
@@ -464,8 +464,8 @@ export default function Home() {
       <HeroHeader />
 
       {/* Deal Bar matching deal-bar class */}
-      <div className="w-full max-w-[520px] mx-auto mt-[4px] py-[9px] px-[14px] bg-white border-b border-[#f1f3f6] flex items-center justify-between gap-[12px] text-[13px] select-none" id="dealBar">
-        <div className="flex items-center gap-[8px] whitespace-nowrap">
+      <div className="w-full max-w-[520px] mx-auto mt-[4px] py-[9px] px-3 sm:px-[14px] bg-white border-b border-[#f1f3f6] flex items-center justify-between gap-2 text-[11.5px] sm:text-[13px] select-none" id="dealBar">
+        <div className="flex items-center gap-1.5 sm:gap-[8px] whitespace-nowrap min-w-0">
           <span className="w-[7px] h-[7px] rounded-full bg-[#00c853] shrink-0 animate-pulse shadow-[0_0_0_rgba(0,200,83,0.6)]" />
           <span className="font-bold text-[#1f3fb8]">SALE LIVE</span>
           <span className="text-[#9aa3b2]">•</span>

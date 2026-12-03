@@ -95,9 +95,9 @@ export default function ShippingPolicyPage() {
               For any queries regarding order delivery, delays, or address modifications, reach out to our dedicated support team:
             </p>
             <div className="text-[11px] font-bold text-slate-800 space-y-0.5 pt-1">
-              <p>Email: <a href="mailto:support@saleszon.shop" className="text-[#2874f0] underline">support@saleszon.shop</a></p>
+              <p>Email: <a href="mailto:support@saleszonee.shop" className="text-[#2874f0] underline">support@saleszonee.shop</a></p>
               <p>Helpline: <a href="tel:+918946084219" className="text-[#2874f0] underline">+91 8946084219</a> (Mon–Sat, 9:00 AM – 7:00 PM IST)</p>
-              <p>Operating Address: Saleszon Internet Retail (saleszon.shop), Embassy Tech Village, Outer Ring Road, Bengaluru 560103, Karnataka, India</p>
+              <p>Operating Address: Saleszonee Internet Retail (saleszonee.shop), Embassy Tech Village, Outer Ring Road, Bengaluru 560103, Karnataka, India</p>
             </div>
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function ShippingPolicyPage() {
         {/* Back Link */}
         <div className="border-t border-slate-100 pt-4 text-center">
           <Link href="/" className="text-xs font-black text-[#2874f0] hover:underline">
-            ← Back to Saleszon Home
+            ← Back to Saleszonee Home
           </Link>
         </div>
       </div>

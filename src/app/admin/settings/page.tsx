@@ -27,9 +27,9 @@ export default function SettingsPage() {
   const [isVerifying, setIsVerifying] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState('store');
   const [settings, setSettings] = React.useState({
-    storeName: 'Saleszon',
-    supportEmail: 'support@saleszon.shop',
-    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Saleszon (saleszon.shop) with 100% buyer protection.',
+    storeName: 'Saleszonee',
+    supportEmail: 'support@saleszonee.shop',
+    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Saleszonee (saleszonee.shop) with 100% buyer protection.',
     maintenanceMode: true,
     facebook: {
       facebookPixel: '',
@@ -396,7 +396,7 @@ export default function SettingsPage() {
                    </div>
                    <div>
                      <h2 className="font-black text-slate-900 uppercase tracking-tight">Facebook & Meta Ads Integration</h2>
-                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for Saleszon (saleszon.shop)</p>
+                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for Saleszonee (saleszonee.shop)</p>
                    </div>
                 </div>
 
@@ -429,7 +429,7 @@ export default function SettingsPage() {
                       className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-bold outline-none focus:border-blue-500 transition-all" 
                     />
                     <p className="text-[11px] text-slate-500 font-medium">
-                      Found in Meta Business Manager → Brand Safety → Domains. Injects verification tag to approve saleszon.shop ads.
+                      Found in Meta Business Manager → Brand Safety → Domains. Injects verification tag to approve saleszonee.shop ads.
                     </p>
                   </div>
                 </div>
@@ -443,11 +443,11 @@ export default function SettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-semibold text-slate-600 pt-1">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Store Name: <strong>Saleszon</strong></span>
+                      <span>Store Name: <strong>Saleszonee</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Support Email: <strong>support@saleszon.shop</strong></span>
+                      <span>Support Email: <strong>support@saleszonee.shop</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -455,7 +455,7 @@ export default function SettingsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Domain: <strong>saleszon.shop</strong> (SSL HTTPS active)</span>
+                      <span>Domain: <strong>saleszonee.shop</strong> (SSL HTTPS active)</span>
                     </div>
                   </div>
                 </div>

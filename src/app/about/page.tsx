@@ -6,8 +6,8 @@ import { ChefHat, Compass, ShieldCheck } from 'lucide-react';
 
 export default function AboutPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Saleszon',
-    supportEmail: 'support@saleszon.shop'
+    storeName: 'Saleszonee',
+    supportEmail: 'support@saleszonee.shop'
   });
 
   React.useEffect(() => {
@@ -20,8 +20,8 @@ export default function AboutPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Saleszon',
-            supportEmail: data.value.supportEmail || 'support@saleszon.shop'
+            storeName: data.value.storeName || 'Saleszonee',
+            supportEmail: data.value.supportEmail || 'support@saleszonee.shop'
           });
         }
       } catch (e) {
@@ -40,7 +40,7 @@ export default function AboutPage() {
 
         <div className="text-slate-700 text-sm leading-relaxed space-y-5 font-semibold">
           <p>
-            Welcome to <span className="text-[#2874f0] font-bold">{settings.storeName}</span> (saleszon.shop), your premier online shopping destination for authentic lifestyle products, travel gear & luggage, home essentials, and consumer electronics across India.
+            Welcome to <span className="text-[#2874f0] font-bold">{settings.storeName}</span> (saleszonee.shop), your premier online shopping destination for authentic lifestyle products, travel gear & luggage, home essentials, and consumer electronics across India.
           </p>
 
           <p>

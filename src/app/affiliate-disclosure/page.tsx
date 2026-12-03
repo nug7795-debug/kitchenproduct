@@ -5,8 +5,8 @@ import { supabase } from '../../lib/supabase';
 
 export default function AffiliateDisclosurePage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Saleszon',
-    supportEmail: 'support@saleszon.shop'
+    storeName: 'Saleszonee',
+    supportEmail: 'support@saleszonee.shop'
   });
 
   React.useEffect(() => {
@@ -19,8 +19,8 @@ export default function AffiliateDisclosurePage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Saleszon',
-            supportEmail: data.value.supportEmail || 'support@saleszon.shop'
+            storeName: data.value.storeName || 'Saleszonee',
+            supportEmail: data.value.supportEmail || 'support@saleszonee.shop'
           });
         }
       } catch (e) {

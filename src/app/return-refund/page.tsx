@@ -6,8 +6,8 @@ import { RotateCcw, ShieldCheck, Mail } from 'lucide-react';
 
 export default function ReturnRefundPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Saleszon',
-    supportEmail: 'support@saleszon.shop'
+    storeName: 'Saleszonee',
+    supportEmail: 'support@saleszonee.shop'
   });
 
   React.useEffect(() => {
@@ -20,8 +20,8 @@ export default function ReturnRefundPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Saleszon',
-            supportEmail: data.value.supportEmail || 'support@saleszon.shop'
+            storeName: data.value.storeName || 'Saleszonee',
+            supportEmail: data.value.supportEmail || 'support@saleszonee.shop'
           });
         }
       } catch (e) {

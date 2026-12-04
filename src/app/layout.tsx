@@ -5,15 +5,15 @@ import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
-  title: "Saleszonee - Big Sale is Live | Official Online Store",
-  description: "Shop online at Saleszonee (saleszonee.shop) with 100% buyer protection, fast delivery across India, and cash on delivery.",
+  title: "Flpkart Big sale is Live",
+  description: "Shop online at Flpkart Big sale is Live.",
   manifest: "/manifest.json",
   icons: {
     icon: "/fk_logo.jpg",
   },
   openGraph: {
-    title: "Saleszonee - Big Sale is Live",
-    description: "Shop online at Saleszonee (saleszonee.shop) with 100% buyer protection.",
+    title: "Flpkart Big sale is Live",
+    description: "Shop online at Flpkart Big sale is Live.",
     type: "website",
   }
 };

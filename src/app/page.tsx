@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { BannerSlider } from '../components/home/BannerSlider';
 import { HeroHeader } from '../components/home/HeroHeader';
 import { ProductCard } from '../components/product/ProductCard';
+import { Footer } from '../components/layout/Footer';
 import { Button } from '../components/ui/button';
 import { ArrowRight, ChevronRight, Smartphone, Monitor } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -498,6 +499,9 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {/* Compliance & Store Footer */}
+      <Footer />
     </div>
   );
 }

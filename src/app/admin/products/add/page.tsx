@@ -1258,7 +1258,7 @@ export default function AddProductPage() {
                         name="canonicalUrl"
                         value={formData.canonicalUrl}
                         onChange={handleInputChange}
-                        placeholder="https://saleszonee.shop/products/..." 
+                        placeholder="https://bigsale.online/products/..." 
                         className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-4 text-sm font-bold focus:border-orange-500 outline-none transition-all" 
                       />
                     </div>
@@ -1269,7 +1269,7 @@ export default function AddProductPage() {
                         name="ogImage"
                         value={formData.ogImage}
                         onChange={handleInputChange}
-                        placeholder="https://saleszonee.shop/images/og-..." 
+                        placeholder="https://bigsale.online/images/og-..." 
                         className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-4 text-sm font-bold focus:border-orange-500 outline-none transition-all" 
                       />
                     </div>

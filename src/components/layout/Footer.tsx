@@ -161,8 +161,8 @@ export const Footer = () => {
               </p>
               <p className="flex items-center gap-1.5">
                 <Mail className="h-3 w-3 text-[#2874f0] shrink-0" />
-                <a href="mailto:support@saleszonee.shop" className="hover:underline text-white">
-                  support@saleszonee.shop
+                <a href="mailto:support@bigsale.online" className="hover:underline text-white">
+                  support@bigsale.online
                 </a>
               </p>
               <p className="text-[10px] text-slate-400 pt-0.5">
@@ -184,7 +184,7 @@ export const Footer = () => {
                 Registered Office & Operating Address:
               </p>
               <p className="text-slate-400">
-                Saleszonee Retail Private Limited (saleszonee.shop), Buildings Alyssa, Begonia & Clove Embassy Tech Village, Outer Ring Road, Devarabeesanahalli Village, Bengaluru, 560103, Karnataka, India
+                BigSale Retail Private Limited (bigsale.online), Buildings Alyssa, Begonia & Clove Embassy Tech Village, Outer Ring Road, Devarabeesanahalli Village, Bengaluru, 560103, Karnataka, India
               </p>
               <p className="text-[9.5px] text-slate-400 mt-1">
                 CIN: U51109KA2012PTC066107 | GSTIN: 29AABCF1428P1Z8
@@ -272,11 +272,11 @@ export const Footer = () => {
         {/* 6. Legal Ad-Compliance Disclaimer & Copyright */}
         <div className="space-y-3 pt-2 text-center text-slate-400">
           <p className="text-[9.5px] leading-relaxed text-slate-400 font-medium px-2">
-            <strong>Disclaimer:</strong> All product names, logos, brands, and trademarks displayed on this site are property of their respective owners. All company, product, and service names used on this website are for identification purposes only. Saleszonee (saleszonee.shop) is an independent e-commerce store committed to delivering authentic lifestyle, luggage, kitchen, and consumer products with 100% buyer protection across India.
+            <strong>Disclaimer:</strong> All product names, logos, brands, and trademarks displayed on this site are property of their respective owners. All company, product, and service names used on this website are for identification purposes only. BigSale (bigsale.online) is an independent e-commerce store committed to delivering authentic lifestyle, luggage, kitchen, and consumer products with 100% buyer protection across India.
           </p>
 
           <div className="border-t border-[#28354a] pt-3 text-[11px] font-semibold text-slate-400">
-            © 2026 Saleszonee (saleszonee.shop) — All Rights Reserved
+            © 2026 BigSale (bigsale.online) — All Rights Reserved
           </div>
         </div>
       </div>

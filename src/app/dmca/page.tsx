@@ -5,8 +5,8 @@ import { supabase } from '../../lib/supabase';
 
 export default function DmcaPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Saleszonee',
-    supportEmail: 'support@saleszonee.shop'
+    storeName: 'BigSale',
+    supportEmail: 'support@bigsale.online'
   });
 
   React.useEffect(() => {
@@ -19,8 +19,8 @@ export default function DmcaPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Saleszonee',
-            supportEmail: data.value.supportEmail || 'support@saleszonee.shop'
+            storeName: data.value.storeName || 'BigSale',
+            supportEmail: data.value.supportEmail || 'support@bigsale.online'
           });
         }
       } catch (e) {

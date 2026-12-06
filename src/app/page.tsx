@@ -285,8 +285,16 @@ export default function Home() {
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setProducts(parsed);
-          setLoading(false);
+          const validCached = parsed.filter(
+            (item: any) =>
+              item &&
+              item.is_active !== false &&
+              ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
+          );
+          if (validCached.length > 0) {
+            setProducts(validCached);
+            setLoading(false);
+          }
         }
       }
     } catch (e) {
@@ -426,7 +434,13 @@ export default function Home() {
 
         if (error) throw error;
         if (active && data) {
-          const processed = applyDynamicBadges(data, badgesConfig);
+          const cleanData = data.filter(
+            (item: any) =>
+              item &&
+              item.is_active !== false &&
+              ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
+          );
+          const processed = applyDynamicBadges(cleanData, badgesConfig);
           const shuffled = shuffleArray(processed);
           setProducts(shuffled);
           try {

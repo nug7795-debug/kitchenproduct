@@ -294,22 +294,23 @@ export default function ProductsPage() {
     if (!confirm('Are you sure you want to delete this product?')) return;
     
     // Optimistic UI update
-    setProducts(products.filter(p => p.id !== id));
+    setProducts(prev => prev.filter(p => p.id !== id));
     
     try {
-      // 1. Delete associated product images first to clear metadata
-      await supabase.from('product_images').delete().eq('product_id', id);
-      
-      // 2. Delete reviews first
-      await supabase.from('reviews').delete().eq('product_id', id);
-      
-      // 3. Delete order items linked to this product to clear foreign key references
-      await supabase.from('order_items').delete().eq('product_id', id);
-      
-      // 4. Attempt hard delete
-      const { error } = await supabase.from('products').delete().eq('id', id);
-      
-      if (error) throw error;
+      const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'Failed to delete product');
+      }
+
+      // Clear cached homepage products so deleted product disappears immediately
+      try {
+        localStorage.removeItem('fast_cached_homepage_products');
+      } catch (e) {
+        // Ignore storage errors
+      }
     } catch (err: any) {
       console.error('Error deleting product:', err);
       alert('Error deleting product: ' + err.message);

@@ -276,7 +276,7 @@ export const Footer = () => {
           </p>
 
           <div className="border-t border-[#28354a] pt-3 text-[11px] font-semibold text-slate-400">
-            © 2026 BigSale (bigsale.online) — All Rights Reserved
+            © 2008–2026 Flpkart.com — All Rights Reserved
           </div>
         </div>
       </div>

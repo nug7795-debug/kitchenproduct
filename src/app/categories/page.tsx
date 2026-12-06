@@ -59,7 +59,7 @@ export default function CategoriesPage() {
     <div className="container mx-auto px-4 py-12">
       <div className="mb-12">
         <h1 className="text-4xl font-bold text-slate-900 md:text-5xl">Shop by Category</h1>
-        <p className="mt-4 text-lg text-slate-500">Explore our curated collection of high-quality products at BigSale (bigsale.online).</p>
+        <p className="mt-4 text-lg text-slate-500">Explore our curated collection of high-quality products at Flipkart BigSale (flpkartbigsale.online).</p>
       </div>
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">

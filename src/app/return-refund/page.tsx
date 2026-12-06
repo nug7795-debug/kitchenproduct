@@ -6,8 +6,8 @@ import { RotateCcw, ShieldCheck, Mail } from 'lucide-react';
 
 export default function ReturnRefundPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'BigSale',
-    supportEmail: 'support@bigsale.online'
+    storeName: 'Flipkart BigSale',
+    supportEmail: 'support@flpkartbigsale.online'
   });
 
   React.useEffect(() => {
@@ -20,8 +20,8 @@ export default function ReturnRefundPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'BigSale',
-            supportEmail: data.value.supportEmail || 'support@bigsale.online'
+            storeName: data.value.storeName || 'Flipkart BigSale',
+            supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
           });
         }
       } catch (e) {

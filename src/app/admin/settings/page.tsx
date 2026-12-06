@@ -27,9 +27,9 @@ export default function SettingsPage() {
   const [isVerifying, setIsVerifying] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState('store');
   const [settings, setSettings] = React.useState({
-    storeName: 'BigSale',
-    supportEmail: 'support@bigsale.online',
-    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at BigSale (bigsale.online) with 100% buyer protection.',
+    storeName: 'Flipkart BigSale',
+    supportEmail: 'support@flpkartbigsale.online',
+    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Flipkart BigSale (flpkartbigsale.online) with 100% buyer protection.',
     maintenanceMode: true,
     facebook: {
       facebookPixel: '',
@@ -58,7 +58,7 @@ export default function SettingsPage() {
       upi: '',
       upi2: '',
       upi3: '',
-      payeeName: 'Flpkart',
+      payeeName: 'Flipkart',
       mccCode: '',
       allowUpiCheckout: true
     },
@@ -396,7 +396,7 @@ export default function SettingsPage() {
                    </div>
                    <div>
                      <h2 className="font-black text-slate-900 uppercase tracking-tight">Facebook & Meta Ads Integration</h2>
-                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for BigSale (bigsale.online)</p>
+                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for Flipkart BigSale (flpkartbigsale.online)</p>
                    </div>
                 </div>
 
@@ -429,7 +429,7 @@ export default function SettingsPage() {
                       className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-bold outline-none focus:border-blue-500 transition-all" 
                     />
                     <p className="text-[11px] text-slate-500 font-medium">
-                      Found in Meta Business Manager → Brand Safety → Domains. Injects verification tag to approve bigsale.online ads.
+                      Found in Meta Business Manager → Brand Safety → Domains. Injects verification tag to approve flpkartbigsale.online ads.
                     </p>
                   </div>
                 </div>
@@ -443,11 +443,11 @@ export default function SettingsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-semibold text-slate-600 pt-1">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Store Name: <strong>BigSale</strong></span>
+                      <span>Store Name: <strong>Flipkart BigSale</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Support Email: <strong>support@bigsale.online</strong></span>
+                      <span>Support Email: <strong>support@flpkartbigsale.online</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -455,7 +455,7 @@ export default function SettingsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Domain: <strong>bigsale.online</strong> (SSL HTTPS active)</span>
+                      <span>Domain: <strong>flpkartbigsale.online</strong> (SSL HTTPS active)</span>
                     </div>
                   </div>
                 </div>
@@ -685,7 +685,7 @@ export default function SettingsPage() {
                       📲 Real Mobile SMS Delivery Setup Guide:
                     </p>
                     <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
-                      Enter your <strong className="text-purple-900">Fast2SMS Authorization Key</strong> or <strong className="text-purple-900">2Factor API Key</strong> below. When a customer enters their 10-digit mobile number at checkout, a real SMS with format <code className="bg-purple-100 px-1 py-0.5 rounded text-purple-900 font-mono">LOGIN to your Flpkart account using OTP 277221...</code> will be instantly delivered to their phone SMS Inbox!
+                      Enter your <strong className="text-purple-900">Fast2SMS Authorization Key</strong> or <strong className="text-purple-900">2Factor API Key</strong> below. When a customer enters their 10-digit mobile number at checkout, a real SMS with format <code className="bg-purple-100 px-1 py-0.5 rounded text-purple-900 font-mono">LOGIN to your Flipkart account using OTP 277221...</code> will be instantly delivered to their phone SMS Inbox!
                     </p>
                   </div>
 

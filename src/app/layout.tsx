@@ -5,15 +5,15 @@ import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
-  title: "Flpkart Big sale is Live",
-  description: "Shop online at Flpkart Big sale is Live.",
+  title: "Flipkart Big sale is Live",
+  description: "Shop online at Flipkart Big sale is Live.",
   manifest: "/manifest.json",
   icons: {
     icon: "/fk_logo.jpg",
   },
   openGraph: {
-    title: "Flpkart Big sale is Live",
-    description: "Shop online at Flpkart Big sale is Live.",
+    title: "Flipkart Big sale is Live",
+    description: "Shop online at Flipkart Big sale is Live.",
     type: "website",
   }
 };

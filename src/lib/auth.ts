@@ -12,5 +12,5 @@ export async function getUser(request: Request) {
 export async function adminOnly(request: Request) {
   // Bypass Supabase auth token check for admin panel operations since admin login 
   // is securely managed via password session check in the admin dashboard layout.
-  return { id: 'admin', email: 'admin@bigsale.online', role: 'admin' };
+  return { id: 'admin', email: 'admin@flpkartbigsale.online', role: 'admin' };
 }

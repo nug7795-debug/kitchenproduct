@@ -34,7 +34,6 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* Preload critical above-the-fold header & hero banner images for instant rendering */}
-        <link rel="preload" href="/upor5.webp" as="image" type="image/webp" />
         <link rel="preload" href="/banner_freedom_site.jpg" as="image" />
         <link rel="preload" href="/cat_mobiles.jpg" as="image" />
         <link rel="preload" href="/cat_electronics.jpg" as="image" />

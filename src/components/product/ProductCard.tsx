@@ -172,7 +172,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const offerPrice = displaySalePrice;
   const isLowStock = numericId % 4 === 0;
   const isSpecialOffer = numericId % 3 === 0;
-  const isLuggage = isTrolleyOrLuggageProduct(product);
 
   return (
     <Link 
@@ -181,7 +180,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
       {/* Product Image Wrapper */}
-      <div className={`img-wrap w-full ${isLuggage ? 'h-[136px] mb-[6px]' : 'h-[160px] mb-[10px]'} flex items-center justify-center overflow-hidden`}>
+      <div className="img-wrap w-full h-[160px] flex items-center justify-center mb-[10px] overflow-hidden">
         <img 
           src={imageUrl} 
           alt={name}
@@ -193,9 +192,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
       {/* Product Details */}
       <div className="details flex flex-col flex-1 w-full min-w-0">
-        {/* Countdown Timer moved right above product title for Trolley Bags / Luggage */}
-        {isLuggage && <TrolleyCountdownBadge />}
-
         {/* Title */}
         <div className="title text-[13px] font-medium text-[#212121] leading-[1.4] line-clamp-2 mb-[6px] break-words">
           {name}

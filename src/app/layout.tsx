@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.dhamaka-offers.store"),
-  title: "Flipkart Big sale is Live",
+  title: "Big Sale is Live",
   description: "Big discounts on Trolley Luggage Sets, Wireless Earbuds, Smartwatches, Kitchen Cookware & Home Appliances. Fast Delivery Across India.",
   manifest: "/manifest.json",
   alternates: {
@@ -16,14 +16,14 @@ export const metadata: Metadata = {
     icon: "/fk_logo.jpg",
   },
   openGraph: {
-    title: "Flipkart Big sale is Live",
+    title: "Big Sale is Live",
     description: "Big discounts on Trolley Luggage Sets, Wireless Earbuds, Smartwatches, Kitchen Cookware & Home Appliances. Fast Delivery Across India.",
     url: "https://www.dhamaka-offers.store/ZequZCA/OFFER/deal99",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Flipkart Big sale is Live",
+    title: "Big Sale is Live",
     description: "Big discounts on Trolley Luggage Sets, Wireless Earbuds, Smartwatches, Kitchen Cookware & Home Appliances. Fast Delivery Across India.",
   }
 };

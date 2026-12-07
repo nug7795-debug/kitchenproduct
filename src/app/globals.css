@@ -303,6 +303,120 @@ iframe[title*="Netlify"],
   clip-path: path("M0 0Z") !important;
 }
 
+/* ========== FIRST-TIME WEBSITE OPEN SPLASH LOADER (dhamaka-offers style) ========== */
+.fk-loader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  background: #2874f0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  transition: opacity 0.25s ease-out, visibility 0.25s ease-out;
+}
+.fk-loader-screen.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.fk-loader-screen .loader-logo {
+  width: 60px;
+  height: auto;
+  animation: fkLoaderPulse 1.2s infinite;
+  object-fit: contain;
+}
+@keyframes fkLoaderPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+.fk-loader-screen .loader-text {
+  font-weight: bold;
+  color: #fff;
+  font-size: 15px;
+  margin-top: 15px;
+  letter-spacing: 0.5px;
+}
+
+/* Homepage 3-dot loader */
+.premium-loader {
+  padding: 16px 0 20px;
+  text-align: center;
+}
+.premium-loader .dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.premium-loader .dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2874f0;
+  opacity: 0.25;
+  animation: dotPulse 1.4s infinite ease-in-out;
+}
+.premium-loader .dots span:nth-child(1) {
+  animation-delay: 0s;
+}
+.premium-loader .dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.premium-loader .dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dotPulse {
+  0%, 80%, 100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ========== PRE-PRODUCT CLICK LOADER OVERLAY (SPINNER + BLUR) ========== */
+.product-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.4s ease-out, visibility 0.4s ease-out;
+}
+.product-loader-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.product-loader-ring {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e0e0e0;
+  border-top: 4px solid #2874f0;
+  border-radius: 50%;
+  animation: ringSpin 0.8s linear infinite;
+}
+@keyframes ringSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 
 
 

@@ -5,15 +5,20 @@ import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.flpkartbigsale.online"),
   title: "Flipkart Big sale is Live",
   description: "Shop online at Flipkart Big sale is Live.",
   manifest: "/manifest.json",
+  alternates: {
+    canonical: "https://www.flpkartbigsale.online/",
+  },
   icons: {
     icon: "/fk_logo.jpg",
   },
   openGraph: {
     title: "Flipkart Big sale is Live",
     description: "Shop online at Flipkart Big sale is Live.",
+    url: "https://www.flpkartbigsale.online/",
     type: "website",
   }
 };
@@ -34,6 +39,8 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* Preload critical above-the-fold header & hero banner images for instant rendering */}
+        <link rel="preload" href="/uploads/fk_splash_logo.png" as="image" />
+        <link rel="preload" href="/uploads/product_ready_placeholder.png" as="image" />
         <link rel="preload" href="/banner_freedom_site.jpg" as="image" />
         <link rel="preload" href="/cat_mobiles.jpg" as="image" />
         <link rel="preload" href="/cat_electronics.jpg" as="image" />

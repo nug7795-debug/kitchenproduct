@@ -11,6 +11,7 @@ import { cn, getDynamicDeliveryDate } from "../../../lib/utils";
 import { supabase } from '../../../lib/supabase';
 import { ProductCard } from '../../../components/product/ProductCard';
 import { applyDynamicBadges } from '../../../lib/badge-helper';
+import { ProductPreloaderShell } from './loading';
 
 const formatReviewDate = (dateStr: string) => {
   if (!dateStr) return 'Today';
@@ -784,6 +785,32 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [selectedVariantId, setSelectedVariantId] = React.useState<string | null>(null);
   const [variants, setVariants] = React.useState<any[]>([]);
   const [showSizeChart, setShowSizeChart] = React.useState<boolean>(false);
+  const [loaderMounted, setLoaderMounted] = React.useState<boolean>(true);
+  const [loaderHidden, setLoaderHidden] = React.useState<boolean>(false);
+  const loadStartRef = React.useRef<number>(Date.now());
+
+  React.useEffect(() => {
+    loadStartRef.current = Date.now();
+    setLoaderMounted(true);
+    setLoaderHidden(false);
+  }, [id]);
+
+  React.useEffect(() => {
+    if (loading) return;
+    const elapsed = Date.now() - loadStartRef.current;
+    const remainingDelay = Math.max(250, 500 - elapsed);
+    const hideTimer = window.setTimeout(() => {
+      setLoaderHidden(true);
+    }, remainingDelay);
+    const removeTimer = window.setTimeout(() => {
+      setLoaderMounted(false);
+    }, remainingDelay + 420);
+
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, [loading, id]);
 
   React.useEffect(() => {
     if (id) {
@@ -964,20 +991,20 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     return () => clearInterval(interval);
   }, [product, selectedImage]);
 
-  // Share Handler
+  // Share Handler - always share/copy the Home Offer URL
   const handleShare = async () => {
-    if (!product) return;
+    const homeOfferUrl = `${window.location.origin}/`;
     const shareData = {
-      title: product.name,
-      text: `Check out this amazing product: ${product.name}`,
-      url: window.location.href,
+      title: 'Flipkart Big sale is Live',
+      text: product ? `Flipkart Big sale is Live - ${product.name}` : 'Shop online at Flipkart Big sale is Live.',
+      url: homeOfferUrl,
     };
     try {
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(window.location.href);
-        alert('Product link copied to clipboard!');
+        await navigator.clipboard.writeText(homeOfferUrl);
+        alert('Offer link copied to clipboard!');
       }
     } catch (err) {
       console.error('Error sharing:', err);
@@ -1451,11 +1478,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#f1f3f6]">
-        <div className="h-10 w-10 border-4 border-[#2874f0] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <ProductPreloaderShell />;
   }
 
   if (!product) return <div className="p-10 text-center bg-[#f1f3f6] min-h-screen">Product not found</div>;
@@ -1466,6 +1489,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className={`flex flex-col bg-[#f1f3f6] min-h-screen ${isApparel ? 'pb-[115px]' : 'pb-[72px]'} items-center`}>
+      {loaderMounted ? (
+        <div
+          id="productLoader"
+          className={`product-loader-overlay${loaderHidden ? ' is-hidden' : ''}`}
+        >
+          <div className="product-loader-ring" />
+        </div>
+      ) : null}
       <div className="w-full max-w-[460px] bg-white min-h-screen flex flex-col shadow-md relative">
         {/* Top Header strictly matching Flpkart mobile web style (White Navbar with Black Icons) */}
         <div className={`sticky top-0 z-50 flex items-center justify-between px-3.5 py-2 bg-white shadow-sm border-b border-slate-100 select-none h-[52px] w-full transition-transform duration-300 ${showHeader ? 'translate-y-0' : '-translate-y-full'}`}>

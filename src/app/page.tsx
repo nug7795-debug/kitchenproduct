@@ -500,10 +500,12 @@ export default function Home() {
 
       <div className="bg-[#f1f3f6] pb-2" id="products-section">
         {loading ? (
-          <div className="list grid grid-cols-2 gap-2 p-2 max-w-[520px] mx-auto w-full">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] bg-white animate-pulse rounded-lg" />
-            ))}
+          <div id="scrollLoader" className="premium-loader">
+            <div className="dots">
+              <span />
+              <span />
+              <span />
+            </div>
           </div>
         ) : (
           <div className="list grid grid-cols-2 gap-2 p-2 max-w-[520px] mx-auto w-full" id="homeList">

@@ -3,14 +3,24 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronLeft, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { getDynamicDeliveryDate } from '@/lib/utils';
 
 export default function CartPage() {
+  const router = useRouter();
   const [items, setItems] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [resolvedLocation, setResolvedLocation] = React.useState('Select Address');
+
+  const handleBack = React.useCallback(() => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  }, [router]);
 
   React.useEffect(() => {
     // 1. Load cart items from localStorage (starts empty)
@@ -55,7 +65,7 @@ export default function CartPage() {
       <div className="flex flex-col min-h-screen bg-[#f1f3f6]">
         {/* Header */}
         <div className="bg-white text-slate-900 border-b border-slate-100 px-4 py-3.5 flex items-center gap-4 sticky top-0 z-50">
-          <Link href="/" className="text-slate-800 hover:text-slate-900"><ChevronLeft className="h-6 w-6" /></Link>
+          <button type="button" onClick={handleBack} className="text-slate-800 hover:text-slate-900 cursor-pointer"><ChevronLeft className="h-6 w-6" /></button>
           <h1 className="text-[17px] font-black tracking-tight">My Cart</h1>
         </div>
         <div className="flex-1 flex items-center justify-center">
@@ -71,7 +81,7 @@ export default function CartPage() {
       <div className="flex flex-col min-h-screen bg-[#f1f3f6]">
         {/* Header */}
         <div className="bg-white text-slate-900 border-b border-slate-100 px-4 py-3.5 flex items-center gap-4 sticky top-0 z-50">
-          <Link href="/" className="text-slate-800 hover:text-slate-900"><ChevronLeft className="h-6 w-6" /></Link>
+          <button type="button" onClick={handleBack} className="text-slate-800 hover:text-slate-900 cursor-pointer"><ChevronLeft className="h-6 w-6" /></button>
           <h1 className="text-[17px] font-black tracking-tight">My Cart</h1>
         </div>
 
@@ -137,7 +147,7 @@ export default function CartPage() {
     <div className="flex flex-col min-h-screen bg-[#f1f3f6] pb-24">
       {/* Header */}
       <div className="bg-white text-slate-900 border-b border-slate-150 px-4 py-3.5 flex items-center gap-4 sticky top-0 z-50 shadow-sm">
-        <Link href="/" className="text-slate-800 hover:text-slate-900"><ChevronLeft className="h-6 w-6" /></Link>
+        <button type="button" onClick={handleBack} className="text-slate-800 hover:text-slate-900 cursor-pointer"><ChevronLeft className="h-6 w-6" /></button>
         <h1 className="text-[17px] font-black tracking-tight">My Cart</h1>
       </div>
 

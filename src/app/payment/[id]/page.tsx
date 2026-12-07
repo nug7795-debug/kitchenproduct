@@ -269,28 +269,6 @@ function PaymentPageContent({ params }: { params: Promise<{ id: string }> }) {
     };
   }, [txnid, isLoaded, router, selling, finalPayable, mrp]);
 
-  // Back state guard for QR modal
-  useEffect(() => {
-    if (!activeVerificationApp && !showQrModal) return;
-    try {
-      window.history.pushState({ paymentGuard: true }, '');
-    } catch {}
-
-    const handlePopState = () => {
-      if (showQrModal) {
-        setShowQrModal(false);
-      } else {
-        setActiveVerificationApp(null);
-      }
-      try {
-        window.history.pushState({ paymentGuard: true }, '');
-      } catch {}
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [activeVerificationApp, showQrModal]);
-
   const launchIntent = useCallback((intentUrl: string) => {
     if (!intentUrl) return;
     try {
@@ -473,7 +451,21 @@ function PaymentPageContent({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex items-center">
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={() => {
+                if (window.history.length > 1) {
+                  router.back();
+                } else {
+                  let lastProd: string | null = null;
+                  try {
+                    lastProd = sessionStorage.getItem('last_checkout_product_id');
+                  } catch {}
+                  router.push(
+                    lastProd
+                      ? `/checkout?productId=${encodeURIComponent(lastProd)}&step=summary`
+                      : '/checkout?step=summary'
+                  );
+                }
+              }}
               aria-label="Back"
               className="p-1.5 -ml-1 flex items-center justify-center cursor-pointer bg-transparent border-none"
             >

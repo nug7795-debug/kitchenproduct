@@ -65,13 +65,19 @@ function SearchContent() {
   };
 
   React.useEffect(() => {
+    setSearchInput(query);
     fetchResults(query);
   }, [query]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchInput.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchInput.trim())}`);
+      const nextUrl = `/search?q=${encodeURIComponent(searchInput.trim())}`;
+      if (!query) {
+        router.replace(nextUrl);
+      } else {
+        router.push(nextUrl);
+      }
     }
   };
 
@@ -79,7 +85,17 @@ function SearchContent() {
     <div className="min-h-screen bg-[#f1f3f6]">
       {/* Search Header */}
       <div className="bg-white sticky top-0 z-50 border-b flex items-center gap-2 px-2 py-2">
-        <button onClick={() => router.back()} className="p-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) {
+              router.back();
+            } else {
+              router.push('/');
+            }
+          }}
+          className="p-2"
+        >
           <ChevronLeft className="h-6 w-6 text-slate-600" />
         </button>
         <form onSubmit={handleSearch} className="flex-1 relative">

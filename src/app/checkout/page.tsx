@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '../../components/ui/button';
 import { 
   Smartphone, 
@@ -44,15 +44,16 @@ interface CartItem {
   imageUrl: string;
   quantity: number;
   size?: string;
-  variantId?: string;
   variantId?: string | null;
   image?: string;
   images?: string[];
   product?: any;
 }
 
-export default function CheckoutPage() {
+function CheckoutPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlStep = searchParams?.get('step');
 
   // Core checkout states
   const [loading, setLoading] = React.useState(false);
@@ -63,7 +64,17 @@ export default function CheckoutPage() {
 
   // Steps: address -> summary -> method -> payment -> did_you_pay -> utr_entry -> verifying -> success -> pending_verification
   // Login/OTP bypassed so customer goes directly to address & payment on Buy Now
-  const [step, setStep] = React.useState<'login' | 'otp' | 'address' | 'summary' | 'method' | 'payment' | 'did_you_pay' | 'utr_entry' | 'verifying' | 'success' | 'pending_verification'>('address');
+  const [step, setStep] = React.useState<'login' | 'otp' | 'address' | 'summary' | 'method' | 'payment' | 'did_you_pay' | 'utr_entry' | 'verifying' | 'success' | 'pending_verification'>(() =>
+    searchParams?.get('step') === 'summary' ? 'summary' : 'address'
+  );
+
+  React.useEffect(() => {
+    if (urlStep === 'summary') {
+      setStep('summary');
+    } else if (!urlStep || urlStep === 'address') {
+      setStep((prev) => (prev === 'summary' ? 'address' : prev));
+    }
+  }, [urlStep]);
   
   // Login & OTP States
   const [loginPhone, setLoginPhone] = React.useState('');
@@ -235,9 +246,33 @@ export default function CheckoutPage() {
   React.useEffect(() => {
     setIsMobile(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
 
-    // Read productId query parameter directly from URL on the client-side
+    // Read productId query parameter directly from URL on the client-side (with sessionStorage fallback for back navigation)
     const queryParams = new URLSearchParams(window.location.search);
-    const queryProductId = queryParams.get('productId');
+    const rawUrlProductId = queryParams.get('productId');
+    if (rawUrlProductId) {
+      try {
+        sessionStorage.setItem('last_checkout_product_id', rawUrlProductId);
+      } catch {}
+    }
+    const queryProductId = rawUrlProductId || (() => {
+      try {
+        return sessionStorage.getItem('last_checkout_product_id');
+      } catch {
+        return null;
+      }
+    })();
+
+    // Restore any draft typed address so stepping back preserves user input
+    try {
+      const savedDraft = sessionStorage.getItem('checkout_draft_address');
+      if (savedDraft) {
+        const parsedDraft = JSON.parse(savedDraft);
+        if (parsedDraft?.address) setAddress(parsedDraft.address);
+        if (typeof parsedDraft?.houseNumber === 'string') setHouseNumber(parsedDraft.houseNumber);
+        if (typeof parsedDraft?.roadName === 'string') setRoadName(parsedDraft.roadName);
+        if (parsedDraft?.selectedAddressId) setSelectedAddressId(parsedDraft.selectedAddressId);
+      }
+    } catch {}
     const querySize = queryParams.get('size') || (typeof window !== 'undefined' ? localStorage.getItem('selected_size') : '') || '';
     const queryVariantId = queryParams.get('variantId') || (typeof window !== 'undefined' ? localStorage.getItem('selected_variant_id') : '') || '';
 
@@ -542,20 +577,46 @@ export default function CheckoutPage() {
 
     const combinedStreet = [finalHouseNumber, finalRoadName].filter(Boolean).join(', ');
 
-    setAddress({
+    const updatedAddress = {
       fullName: finalFullName,
       phone: finalPhone,
       city: finalCity,
       state: finalState,
       postalCode: finalPostalCode,
       streetAddress: combinedStreet
-    });
+    };
+
+    setAddress(updatedAddress);
     setHouseNumber(finalHouseNumber);
     setRoadName(finalRoadName);
 
+    try {
+      sessionStorage.setItem('checkout_draft_address', JSON.stringify({
+        address: updatedAddress,
+        houseNumber: finalHouseNumber,
+        roadName: finalRoadName,
+        selectedAddressId
+      }));
+    } catch {}
+
     setError(null);
     setStep('summary');
+    const nextParams = new URLSearchParams(window.location.search);
+    nextParams.set('step', 'summary');
+    router.push(`/checkout?${nextParams.toString()}`);
   };
+
+  const goBackFromSummary = React.useCallback(() => {
+    if (typeof window !== 'undefined' && window.history.length > 1 && searchParams?.get('step') === 'summary') {
+      router.back();
+    } else {
+      const nextParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+      nextParams.delete('step');
+      const qs = nextParams.toString();
+      router.replace(qs ? `/checkout?${qs}` : '/checkout');
+      setStep('address');
+    }
+  }, [router, searchParams]);
 
   const handleApplyCoupon = async (codeToApply?: string) => {
     const targetCode = (codeToApply || couponCode).trim().toUpperCase();
@@ -728,7 +789,7 @@ export default function CheckoutPage() {
 
       const cleanSale = Math.round(Number(totalSale) || 0);
       const cleanOriginal = Math.round(Number(totalOriginal) || cleanSale);
-      window.location.href = `/payment/${cleanSale}.${cleanOriginal}?txnid=${data.transactionId}&orderId=${newOrder.id}`;
+      router.push(`/payment/${cleanSale}.${cleanOriginal}?txnid=${data.transactionId}&orderId=${newOrder.id}`);
       return;
     } catch (err: any) {
       console.error(err);
@@ -885,22 +946,27 @@ export default function CheckoutPage() {
           <div className="flex items-center gap-4">
             {step !== 'success' && (
               <button 
+                type="button"
                 onClick={() => {
                   if (step === 'address') {
                     if (window.history.length > 1) {
                       router.back();
                     } else {
-                      window.location.href = '/';
+                      let lastProd: string | null = null;
+                      try {
+                        lastProd = sessionStorage.getItem('last_checkout_product_id');
+                      } catch {}
+                      router.push(lastProd ? `/product/${encodeURIComponent(lastProd)}` : '/');
                     }
                   } else if (step === 'summary') {
-                    setStep('address');
+                    goBackFromSummary();
                   } else if (step === 'payment') {
                     setStep('summary');
                   } else if (step === 'verifying') {
                     setStep('payment');
                   }
                 }}
-                className="text-slate-800 hover:text-slate-650 transition-colors"
+                className="text-slate-800 hover:text-slate-650 transition-colors cursor-pointer"
               >
                 <ArrowLeft className="h-5 w-5 text-slate-800" />
               </button>
@@ -1413,9 +1479,7 @@ export default function CheckoutPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setStep('address');
-                      }}
+                      onClick={goBackFromSummary}
                       className="border border-slate-300 bg-white hover:bg-slate-50 text-[#2874f0] text-xs font-bold px-3 py-1 rounded transition-all shadow-2xs cursor-pointer"
                     >
                       Change
@@ -2407,5 +2471,13 @@ export default function CheckoutPage() {
       )}
 
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen bg-slate-100" />}>
+      <CheckoutPageContent />
+    </React.Suspense>
   );
 }

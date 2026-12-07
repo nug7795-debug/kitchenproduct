@@ -49,24 +49,6 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     localStorage.setItem('shared_offer_ends_at', endsAt.toString());
   }, [pathname]);
 
-  // Keep browser address bar on the root Home Offer URL across all storefront pages
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (pathname?.startsWith('/admin')) return;
-
-    const timer = window.setTimeout(() => {
-      if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
-        try {
-          History.prototype.replaceState.call(window.history, window.history.state, '', '/');
-        } catch {
-          // Ignore replaceState errors
-        }
-      }
-    }, 150);
-
-    return () => window.clearTimeout(timer);
-  }, [pathname]);
-
   // Hide layout elements on specialized pages
   const isCheckout = pathname?.startsWith('/checkout');
   const isPayment = pathname?.toLowerCase()?.startsWith('/payment') || 

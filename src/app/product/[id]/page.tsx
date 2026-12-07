@@ -1412,6 +1412,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       if (chosenVariantId) {
         localStorage.setItem('selected_variant_id', chosenVariantId);
       }
+      try {
+        sessionStorage.setItem('last_checkout_product_id', String(product.id));
+      } catch {}
 
       const sizeParam = chosenSize ? `&size=${encodeURIComponent(chosenSize)}` : '';
       const variantParam = chosenVariantId ? `&variantId=${encodeURIComponent(chosenVariantId)}` : '';
@@ -1468,6 +1471,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       localStorage.setItem('cart_items', JSON.stringify(cart));
       setIsInCart(true);
       setCartCount(cart.length);
+      try {
+        sessionStorage.setItem('last_checkout_product_id', String(product.id));
+      } catch {}
 
       const sizeParam = chosenSize ? `&size=${encodeURIComponent(chosenSize)}` : '';
       const variantParam = chosenVariantId ? `&variantId=${encodeURIComponent(chosenVariantId)}` : '';

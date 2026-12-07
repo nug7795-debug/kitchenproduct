@@ -1,16 +1,35 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { ShieldCheck, RotateCcw, Lock, Truck, Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { ShieldCheck, RotateCcw, Lock, Truck, Mail, Phone, MapPin } from 'lucide-react';
 
 export const Footer = () => {
+  const pathname = usePathname();
+
+  const handleFooterOptionClick = React.useCallback((e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+    }
+    if (typeof window === 'undefined') return;
+
+    if (pathname === '/') {
+      const productsEl = document.getElementById('products-section') || document.getElementById('homeList');
+      if (productsEl) {
+        productsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+
   return (
     <footer className="w-full bg-[#172337] text-white select-none font-sans text-left mt-auto border-t-2 border-[#2874f0]">
       {/* 1. Trust & Quality Assurance Strip */}
       <div className="bg-[#212f45] border-b border-[#2d3e58] py-4 px-3">
         <div className="max-w-[520px] mx-auto grid grid-cols-2 gap-3 sm:gap-4">
-          <div className="flex items-start gap-2.5">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-start gap-2.5 text-left bg-transparent border-none p-0 cursor-pointer">
             <span className="p-1.5 rounded-lg bg-[#2874f0]/20 text-[#2874f0] shrink-0 mt-0.5">
               <ShieldCheck className="h-4 w-4" />
             </span>
@@ -18,9 +37,9 @@ export const Footer = () => {
               <p className="text-[11px] font-black text-white leading-tight">100% Original</p>
               <p className="text-[9.5px] text-slate-400 font-medium leading-tight mt-0.5">Direct from certified brands</p>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-start gap-2.5">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-start gap-2.5 text-left bg-transparent border-none p-0 cursor-pointer">
             <span className="p-1.5 rounded-lg bg-[#388e3c]/20 text-[#388e3c] shrink-0 mt-0.5">
               <RotateCcw className="h-4 w-4" />
             </span>
@@ -28,9 +47,9 @@ export const Footer = () => {
               <p className="text-[11px] font-black text-white leading-tight">7-Day Returns</p>
               <p className="text-[9.5px] text-slate-400 font-medium leading-tight mt-0.5">Hassle-free replacement</p>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-start gap-2.5">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-start gap-2.5 text-left bg-transparent border-none p-0 cursor-pointer">
             <span className="p-1.5 rounded-lg bg-[#ff9f00]/20 text-[#ff9f00] shrink-0 mt-0.5">
               <Lock className="h-4 w-4" />
             </span>
@@ -38,9 +57,9 @@ export const Footer = () => {
               <p className="text-[11px] font-black text-white leading-tight">Secure Payments</p>
               <p className="text-[9.5px] text-slate-400 font-medium leading-tight mt-0.5">256-bit SSL encrypted</p>
             </div>
-          </div>
+          </button>
 
-          <div className="flex items-start gap-2.5">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-start gap-2.5 text-left bg-transparent border-none p-0 cursor-pointer">
             <span className="p-1.5 rounded-lg bg-[#2874f0]/20 text-[#2874f0] shrink-0 mt-0.5">
               <Truck className="h-4 w-4" />
             </span>
@@ -48,7 +67,7 @@ export const Footer = () => {
               <p className="text-[11px] font-black text-white leading-tight">Free Express Delivery</p>
               <p className="text-[9.5px] text-slate-400 font-medium leading-tight mt-0.5">Fast tracked shipping</p>
             </div>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -62,24 +81,24 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-1.5 text-[11px] font-semibold text-slate-300">
               <li>
-                <Link href="/about" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   About Us
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Contact Us
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/about" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Flipkart Stories
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/about" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Corporate Information
-                </Link>
+                </button>
               </li>
             </ul>
           </div>
@@ -91,24 +110,24 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-1.5 text-[11px] font-semibold text-slate-300">
               <li>
-                <Link href="/shipping" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Shipping & Delivery
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/return-refund" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Cancellation & Returns
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   FAQ & Helpdesk
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Track Order
-                </Link>
+                </button>
               </li>
             </ul>
           </div>
@@ -120,29 +139,29 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-1.5 text-[11px] font-semibold text-slate-300">
               <li>
-                <Link href="/return-refund" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Return & Refund Policy
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Terms of Use
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Privacy Policy
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/disclaimer" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Disclaimer
-                </Link>
+                </button>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-[#2874f0] transition-colors">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:text-[#2874f0] transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
                   Grievance Redressal
-                </Link>
+                </button>
               </li>
             </ul>
           </div>
@@ -155,15 +174,15 @@ export const Footer = () => {
             <div className="space-y-1.5 text-[11px] font-semibold text-slate-300">
               <p className="flex items-center gap-1.5">
                 <Phone className="h-3 w-3 text-orange-400 shrink-0" />
-                <a href="tel:+918946084219" className="hover:underline text-white">
+                <button type="button" onClick={handleFooterOptionClick} className="hover:underline text-white bg-transparent border-none p-0 text-left font-inherit cursor-pointer">
                   +91 8946084219
-                </a>
+                </button>
               </p>
               <p className="flex items-center gap-1.5">
                 <Mail className="h-3 w-3 text-[#2874f0] shrink-0" />
-                <a href="mailto:support@flpkartbigsale.online" className="hover:underline text-white">
-                  support@flpkartbigsale.online
-                </a>
+                <button type="button" onClick={handleFooterOptionClick} className="hover:underline text-white bg-transparent border-none p-0 text-left font-inherit cursor-pointer break-all">
+                  support@dhamaka-offers.store
+                </button>
               </p>
               <p className="text-[10px] text-slate-400 pt-0.5">
                 Mon – Sat: 9:00 AM – 7:00 PM IST
@@ -184,10 +203,10 @@ export const Footer = () => {
                 Registered Office & Operating Address:
               </p>
               <p className="text-slate-400">
-                Flipkart BigSale Retail Private Limited (flpkartbigsale.online), Buildings Alyssa, Begonia & Clove Embassy Tech Village, Outer Ring Road, Devarabeesanahalli Village, Bengaluru, 560103, Karnataka, India
+                Flipkart BigSale Retail Private Limited, Unit No. 402, 4th Floor, Lotus Corporate Park, Western Express Highway, Goregaon East, Mumbai, 400063, Maharashtra, India
               </p>
               <p className="text-[9.5px] text-slate-400 mt-1">
-                CIN: U51109KA2012PTC066107 | GSTIN: 29AABCF1428P1Z8
+                CIN: U52100MH2021PTC368492 | GSTIN: 27AADCB8492K1Z5
               </p>
             </div>
           </div>
@@ -195,7 +214,7 @@ export const Footer = () => {
 
         {/* 4. Flipkart Quick Action Strip */}
         <div className="grid grid-cols-2 gap-2 border-t border-b border-[#28354a] py-3 text-[11px] font-bold text-slate-200">
-          <Link href="/contact" className="flex items-center gap-2 hover:text-white transition-colors">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-center gap-2 hover:text-white transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
             <span className="w-5 h-5 rounded-full bg-[#f4a43a]/20 flex items-center justify-center shrink-0">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <rect x="3" y="7" width="18" height="13" rx="2" fill="#f4a43a"/>
@@ -203,18 +222,18 @@ export const Footer = () => {
               </svg>
             </span>
             <span>Become a Seller</span>
-          </Link>
+          </button>
 
-          <Link href="/contact" className="flex items-center gap-2 hover:text-white transition-colors">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-center gap-2 hover:text-white transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
             <span className="w-5 h-5 rounded-full bg-[#f4a43a]/20 flex items-center justify-center shrink-0">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#f4a43a"/>
               </svg>
             </span>
             <span>Advertise</span>
-          </Link>
+          </button>
 
-          <Link href="/contact" className="flex items-center gap-2 hover:text-white transition-colors">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-center gap-2 hover:text-white transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
             <span className="w-5 h-5 rounded-full bg-[#f4a43a]/20 flex items-center justify-center shrink-0">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <rect x="2" y="10" width="20" height="11" rx="2" fill="#f4a43a"/>
@@ -222,9 +241,9 @@ export const Footer = () => {
               </svg>
             </span>
             <span>Gift Cards</span>
-          </Link>
+          </button>
 
-          <Link href="/contact" className="flex items-center gap-2 hover:text-white transition-colors">
+          <button type="button" onClick={handleFooterOptionClick} className="flex items-center gap-2 hover:text-white transition-colors bg-transparent border-none p-0 text-left text-inherit font-inherit cursor-pointer">
             <span className="w-5 h-5 rounded-full bg-[#f4a43a]/20 flex items-center justify-center shrink-0">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" fill="#f4a43a"/>
@@ -233,7 +252,7 @@ export const Footer = () => {
               </svg>
             </span>
             <span>Help Center</span>
-          </Link>
+          </button>
         </div>
 
         {/* 5. Payment Security & Partner Badges */}
@@ -276,7 +295,7 @@ export const Footer = () => {
           </p>
 
           <div className="border-t border-[#28354a] pt-3 text-[11px] font-semibold text-slate-400">
-            © 2008–2026 Flipkart.com — All Rights Reserved
+            © 2007–2026 Flipkart.com — All Rights Reserved
           </div>
         </div>
       </div>

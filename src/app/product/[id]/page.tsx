@@ -1948,11 +1948,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
          </button>
       </div>
 
-      {/* Flpkart-style Footer (Compact - No Empty White Spacing) */}
+      {/* Flipkart-style Footer (Compact - No Empty White Spacing) */}
       <div className="w-full bg-white border-t border-slate-100 mt-1">
         {/* Links Grid */}
         <div className="grid grid-cols-2 gap-0 border-b border-slate-100">
-          <a href="#" className="flex items-center gap-2.5 px-3 py-1.5 border-r border-b border-slate-100 active:bg-slate-50">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-2.5 px-3 py-1.5 border-r border-b border-slate-100 active:bg-slate-50 bg-transparent text-left cursor-pointer"
+          >
             <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <rect x="3" y="7" width="18" height="13" rx="2" fill="#f4a43a"/>
@@ -1961,16 +1965,24 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </svg>
             </span>
             <span className="text-[12px] font-bold text-[#212121]">Become a Seller</span>
-          </a>
-          <a href="#" className="flex items-center gap-2.5 px-3 py-1.5 border-b border-slate-100 active:bg-slate-50">
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-2.5 px-3 py-1.5 border-b border-slate-100 active:bg-slate-50 bg-transparent text-left cursor-pointer"
+          >
             <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#f4a43a" stroke="#e07b00" strokeWidth="1"/>
               </svg>
             </span>
             <span className="text-[12px] font-bold text-[#212121]">Advertise</span>
-          </a>
-          <a href="#" className="flex items-center gap-2.5 px-3 py-1.5 border-r border-slate-100 active:bg-slate-50">
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-2.5 px-3 py-1.5 border-r border-slate-100 active:bg-slate-50 bg-transparent text-left cursor-pointer"
+          >
             <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <rect x="2" y="10" width="20" height="11" rx="2" fill="#f4a43a"/>
@@ -1980,8 +1992,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </svg>
             </span>
             <span className="text-[12px] font-bold text-[#212121]">Gift Cards</span>
-          </a>
-          <a href="#" className="flex items-center gap-2.5 px-3 py-1.5 active:bg-slate-50">
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-2.5 px-3 py-1.5 active:bg-slate-50 bg-transparent text-left cursor-pointer"
+          >
             <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" fill="#f4a43a"/>
@@ -1990,12 +2006,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </svg>
             </span>
             <span className="text-[12px] font-bold text-[#212121]">Help Center</span>
-          </a>
+          </button>
         </div>
 
         {/* Copyright Bar */}
         <div className="py-2.5 text-center text-[12px] text-slate-400 font-normal select-none">
-          © 2008–2026 Flpkart.com — All Rights Reserved
+          © 2007–2026 Flipkart.com — All Rights Reserved
         </div>
 
         {/* Payment Icons - Static and Compact (No auto slide) */}

@@ -179,7 +179,7 @@ function CheckoutPageContent() {
   const [mccCode, setMccCode] = React.useState('5722');
   const [isMobile, setIsMobile] = React.useState(false);
   const [selectedMethod, setSelectedMethod] = React.useState<'phonepe' | 'paytm' | 'gpay' | 'bhim' | 'qr'>('phonepe');
-  const [timeLeft, setTimeLeft] = React.useState(276); // 4min 36sec exactly like in the screenshot
+  const [timeLeft, setTimeLeft] = React.useState(15 * 60);
   
   const [showAssistantModal, setShowAssistantModal] = React.useState(false);
   const [copiedAmount, setCopiedAmount] = React.useState(false);
@@ -228,11 +228,26 @@ function CheckoutPageContent() {
   const [houseNumber, setHouseNumber] = React.useState('');
   const [roadName, setRoadName] = React.useState('');
 
-  // Dynamic countdown timer for offer ends
+  // Dynamic countdown timer synced with Home page 'shared_offer_ends_at'
   React.useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 276));
-    }, 1000);
+    const syncSharedOfferTime = () => {
+      const now = Date.now();
+      const stored = localStorage.getItem('shared_offer_ends_at');
+      if (stored) {
+        const endsAt = parseInt(stored, 10);
+        const remaining = Math.floor((endsAt - now) / 1000);
+        if (remaining > 0) {
+          setTimeLeft(remaining);
+          return;
+        }
+      }
+      const newEndsAt = now + 15 * 60 * 1000;
+      localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
+      setTimeLeft(15 * 60);
+    };
+
+    syncSharedOfferTime();
+    const timer = setInterval(syncSharedOfferTime, 1000);
     return () => clearInterval(timer);
   }, []);
 

@@ -113,8 +113,19 @@ function PaymentPageContent({ params }: { params: Promise<{ id: string }> }) {
   const [activeVerificationApp, setActiveVerificationApp] = useState<string | null>(null);
   const [showQrModal, setShowQrModal] = useState(false);
 
-  // Reference payment page countdown (starts at 06min 20sec = 380s, formats as "06min 14sec")
-  const [offerTimer, setOfferTimer] = useState(380);
+  // Synchronized countdown timer shared with Home page ('shared_offer_ends_at' - same start & same end time)
+  const [offerTimer, setOfferTimer] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('shared_offer_ends_at');
+        if (stored) {
+          const remaining = Math.floor((parseInt(stored, 10) - Date.now()) / 1000);
+          if (remaining > 0) return remaining;
+        }
+      } catch {}
+    }
+    return 15 * 60;
+  });
   const pollingRef = useRef(false);
   const initiatingRef = useRef(false);
 
@@ -133,11 +144,26 @@ function PaymentPageContent({ params }: { params: Promise<{ id: string }> }) {
     }
   }, []);
 
-  // Countdown timer matching reference payment page ("06min 14sec")
+  // Sync every second with exact same 'shared_offer_ends_at' timestamp as Home & Product pages
   useEffect(() => {
-    const timer = setInterval(() => {
-      setOfferTimer((prev) => (prev > 0 ? prev - 1 : 380));
-    }, 1000);
+    const syncSharedOfferTime = () => {
+      const now = Date.now();
+      const stored = localStorage.getItem('shared_offer_ends_at');
+      if (stored) {
+        const endsAt = parseInt(stored, 10);
+        const remaining = Math.floor((endsAt - now) / 1000);
+        if (remaining > 0) {
+          setOfferTimer(remaining);
+          return;
+        }
+      }
+      const newEndsAt = now + 15 * 60 * 1000;
+      localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
+      setOfferTimer(15 * 60);
+    };
+
+    syncSharedOfferTime();
+    const timer = setInterval(syncSharedOfferTime, 1000);
     return () => clearInterval(timer);
   }, []);
 

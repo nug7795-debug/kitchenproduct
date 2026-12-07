@@ -5,12 +5,12 @@ import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.flpkartbigsale.online"),
+  metadataBase: new URL("https://www.dhamaka-offers.store"),
   title: "Flipkart Big sale is Live",
   description: "Shop online at Flipkart Big sale is Live.",
   manifest: "/manifest.json",
   alternates: {
-    canonical: "https://www.flpkartbigsale.online/",
+    canonical: "https://www.dhamaka-offers.store/ZequZCA/OFFER/deal99",
   },
   icons: {
     icon: "/fk_logo.jpg",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Flipkart Big sale is Live",
     description: "Shop online at Flipkart Big sale is Live.",
-    url: "https://www.flpkartbigsale.online/",
+    url: "https://www.dhamaka-offers.store/ZequZCA/OFFER/deal99",
     type: "website",
   }
 };

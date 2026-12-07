@@ -11,6 +11,7 @@ import { cn, getDynamicDeliveryDate } from "../../../lib/utils";
 import { supabase } from '../../../lib/supabase';
 import { ProductCard } from '../../../components/product/ProductCard';
 import { applyDynamicBadges } from '../../../lib/badge-helper';
+import { HOME_OFFER_PATH } from '../../../lib/routes';
 import { ProductPreloaderShell } from './loading';
 
 const formatReviewDate = (dateStr: string) => {
@@ -993,7 +994,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   // Share Handler - always share/copy the Home Offer URL
   const handleShare = async () => {
-    const homeOfferUrl = `${window.location.origin}/`;
+    const homeOfferUrl = `${window.location.origin}${HOME_OFFER_PATH}`;
     const shareData = {
       title: 'Flipkart Big sale is Live',
       text: product ? `Flipkart Big sale is Live - ${product.name}` : 'Shop online at Flipkart Big sale is Live.',
@@ -1512,7 +1513,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   if (window.history.length > 1) {
                     router.back();
                   } else {
-                    router.push('/');
+                    router.push(HOME_OFFER_PATH);
                   }
                 }}
                 aria-label="Go back"
@@ -1522,7 +1523,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <path d="M17.556 7.847H1M7.45 1L1 7.877l6.45 6.817" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
                 </svg>
               </button>
-             <Link href="/" className="flex-shrink-0">
+             <Link href={HOME_OFFER_PATH} className="flex-shrink-0">
                <img 
                  src={logoSrc} 
                  alt="Flpkart Logo" 

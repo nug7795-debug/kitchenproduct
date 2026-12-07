@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronLeft, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { getDynamicDeliveryDate } from '@/lib/utils';
+import { HOME_OFFER_PATH } from '@/lib/routes';
 
 export default function CartPage() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export default function CartPage() {
     if (typeof window !== 'undefined' && window.history.length > 1) {
       router.back();
     } else {
-      router.push('/');
+      router.push(HOME_OFFER_PATH);
     }
   }, [router]);
 
@@ -123,7 +124,7 @@ export default function CartPage() {
           <p className="text-[12px] text-slate-500 mt-1 text-center font-medium">Add items to it now to place an order</p>
           
           <Button className="mt-6 bg-[#2874f0] hover:bg-[#1a5fcc] text-white px-10 py-5 rounded-[4px] font-bold text-sm tracking-wide shadow-md transition-all active:scale-95 border-none" asChild>
-            <Link href="/">Shop Now</Link>
+            <Link href={HOME_OFFER_PATH}>Shop Now</Link>
           </Button>
         </div>
       </div>

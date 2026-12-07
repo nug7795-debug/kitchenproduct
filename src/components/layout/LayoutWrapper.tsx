@@ -4,13 +4,15 @@ import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { isHomeOfferPathname } from '../../lib/routes';
 
 let hasShownInitialHomeSplash = false;
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isHomePage = isHomeOfferPathname(pathname);
 
-  const shouldStartWithSplash = !hasShownInitialHomeSplash && pathname === '/';
+  const shouldStartWithSplash = !hasShownInitialHomeSplash && isHomePage;
   const [splashMounted, setSplashMounted] = React.useState<boolean>(shouldStartWithSplash);
   const [splashHidden, setSplashHidden] = React.useState<boolean>(false);
 
@@ -73,7 +75,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  const hasHeader = pathname !== '/' && pathname !== '/cart' && pathname !== '/settings' && !isFooterPage;
+  const hasHeader = !isHomePage && pathname !== '/cart' && pathname !== '/settings' && !isFooterPage;
 
   return (
     <>
@@ -102,7 +104,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
             <div>
               {children}
             </div>
-            {pathname !== '/' && pathname !== '/cart' && pathname !== '/settings' && <Footer />}
+            {!isHomePage && pathname !== '/cart' && pathname !== '/settings' && <Footer />}
           </main>
         </div>
       </div>

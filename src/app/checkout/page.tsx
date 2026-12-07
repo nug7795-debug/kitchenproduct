@@ -25,6 +25,7 @@ import {
   Ticket
 } from 'lucide-react';
 import { cn, getDynamicDeliveryDate } from '../../lib/utils';
+import { HOME_OFFER_PATH } from '../../lib/routes';
 import { supabase } from '../../lib/supabase';
 import { UPIPay } from '../../lib/upi-pay';
 
@@ -971,7 +972,7 @@ function CheckoutPageContent() {
                       try {
                         lastProd = sessionStorage.getItem('last_checkout_product_id');
                       } catch {}
-                      router.push(lastProd ? `/product/${encodeURIComponent(lastProd)}` : '/');
+                      router.push(lastProd ? `/product/${encodeURIComponent(lastProd)}` : HOME_OFFER_PATH);
                     }
                   } else if (step === 'summary') {
                     goBackFromSummary();

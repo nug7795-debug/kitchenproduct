@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { ShieldCheck, RotateCcw, Lock, Truck, Mail, Phone, MapPin } from 'lucide-react';
+import { isHomeOfferPathname } from '../../lib/routes';
 
 export const Footer = () => {
   const pathname = usePathname();
@@ -13,7 +14,7 @@ export const Footer = () => {
     }
     if (typeof window === 'undefined') return;
 
-    if (pathname === '/') {
+    if (isHomeOfferPathname(pathname)) {
       const productsEl = document.getElementById('products-section') || document.getElementById('homeList');
       if (productsEl) {
         productsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -13,23 +13,10 @@ import { ProductCard } from '../../../components/product/ProductCard';
 import { applyDynamicBadges } from '../../../lib/badge-helper';
 import { HOME_OFFER_PATH } from '../../../lib/routes';
 import { ProductPreloaderShell } from './loading';
+import { getProductReviewsBundle, ProductReviewItem } from '../../../lib/product-reviews';
 
-const formatReviewDate = (dateStr: string) => {
-  if (!dateStr) return 'Today';
-  const d = new Date(dateStr);
-  const now = new Date();
-  const dDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diffTime = nowDate.getTime() - dDate.getTime();
-  const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-  
-  if (diffDays === 0) {
-    return 'Today';
-  } else if (diffDays === 1) {
-    return 'Yesterday';
-  } else {
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
+const formatReviewDate = (_dateStr?: string) => {
+  return 'Today';
 };
 
 
@@ -251,431 +238,7 @@ const MoreProductsForYou = ({ currentProductId }: { currentProductId: string }) 
 };
 
 
-interface MockReview {
-  id: string;
-  rating: number;
-  title: string;
-  comment: string;
-  reviewer_name: string;
-  location: string;
-  likes: number;
-  dislikes: number;
-  image_url: string | null;
-  created_at: string;
-}
 
-const getMockReviews = (productName: string, totalReviews: number, productImageUrl?: string): MockReview[] => {
-  const lower = (productName || '').toLowerCase();
-  
-  let type: 'mobile' | 'electronics' | 'beauty' | 'luggage' | 'stove' | 'mixer' | 'cooker' | 'general' = 'general';
-  let defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=300';
-  
-  if (
-    lower.includes('phone') || 
-    lower.includes('mobile') || 
-    lower.includes('5g') || 
-    lower.includes('realme') || 
-    lower.includes('poco') || 
-    lower.includes('iqoo') || 
-    lower.includes('samsung') || 
-    lower.includes('iphone') || 
-    lower.includes('apple') || 
-    lower.includes('vivo') || 
-    lower.includes('oppo') || 
-    lower.includes('oneplus') || 
-    lower.includes('redmi') || 
-    lower.includes('xiaomi') || 
-    lower.includes('android') || 
-    lower.includes('smartphone')
-  ) {
-    type = 'mobile';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=300';
-  } else if (
-    lower.includes('lakme') || 
-    lower.includes('cream') || 
-    lower.includes('lotion') || 
-    lower.includes('serum') || 
-    lower.includes('face') || 
-    lower.includes('skin') || 
-    lower.includes('beauty') || 
-    lower.includes('oil') || 
-    lower.includes('shampoo') || 
-    lower.includes('gel') || 
-    lower.includes('glow') || 
-    lower.includes('whitening') || 
-    lower.includes('makeup') ||
-    lower.includes('lipstick') ||
-    lower.includes('kajal') ||
-    lower.includes('eyeliner') ||
-    lower.includes('mascara') ||
-    lower.includes('foundation') ||
-    lower.includes('luminance')
-  ) {
-    type = 'beauty';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=300';
-  } else if (
-    lower.includes('watch') || 
-    lower.includes('headphone') || 
-    lower.includes('earbud') || 
-    lower.includes('speaker') || 
-    lower.includes('tv') || 
-    lower.includes('laptop') || 
-    lower.includes('tablet') || 
-    lower.includes('pad') || 
-    lower.includes('charger')
-  ) {
-    type = 'electronics';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=300';
-  } else if (lower.includes('luggage') || lower.includes('trolley') || lower.includes('bag')) {
-    type = 'luggage';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1565026057447-bc90a3dca487?auto=format&fit=crop&q=80&w=300';
-  } else if (lower.includes('stove') || lower.includes('burner') || lower.includes('hob')) {
-    type = 'stove';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&q=80&w=300';
-  } else if (lower.includes('mixer') || lower.includes('grinder') || lower.includes('blade')) {
-    type = 'mixer';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1578643463396-0997cb5328c1?auto=format&fit=crop&q=80&w=300';
-  } else if (lower.includes('cooker') || lower.includes('aluminium')) {
-    type = 'cooker';
-    defaultImageUrl = productImageUrl || 'https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&q=80&w=300';
-  }
-
-  // Simple LCG pseudo-random generator seeded by a string
-  const createRandom = (seedStr: string) => {
-    let h = 0;
-    for (let i = 0; i < seedStr.length; i++) {
-      h = (Math.imul(31, h) + seedStr.charCodeAt(i)) | 0;
-    }
-    return function() {
-      h = Math.imul(1103515245, h) + 12345;
-      h = h & 0x7fffffff;
-      return h / 0x80000000;
-    };
-  };
-
-  const shortName = (productName || 'Product').split(' ').slice(0, 4).join(' ').trim();
-
-  const REVIEWERS = {
-    en: [
-      { name: 'Vikram Singh', city: 'Mumbai' },
-      { name: 'Priya Sharma', city: 'New Delhi' },
-      { name: 'Sneha Reddy', city: 'Hyderabad' },
-      { name: 'Amit Verma', city: 'Bangalore' },
-      { name: 'Kunal Kapoor', city: 'Pune' },
-      { name: 'Aditi Goel', city: 'Chandigarh' },
-      { name: 'Meera Nair', city: 'Kochi' },
-      { name: 'Sanjay Dutt', city: 'Jaipur' },
-      { name: 'Pooja Hegde', city: 'Indore' }
-    ],
-    hi: [
-      { name: 'राजेश कुमार', city: 'लखनऊ' },
-      { name: 'अमित सिंह', city: 'वाराणसी' },
-      { name: 'मनोज यादव', city: 'पटना' },
-      { name: 'विकास शर्मा', city: 'कानपुर' },
-      { name: 'दीपक वर्मा', city: 'भोपाल' },
-      { name: 'पूजा गुप्ता', city: 'आगरा' },
-      { name: 'रोहित मिश्रा', city: 'प्रयागराज' },
-      { name: 'सुरेश रैना', city: 'मेरठ' },
-      { name: 'सुनीता राव', city: 'नागपुर' }
-    ],
-    bn: [
-      { name: 'দেবাশীষ মুখার্জী', city: 'কলকাতা' },
-      { name: 'তন্ময় ঘোষ', city: 'হাওড়া' },
-      { name: 'শুভশ্রী দাস', city: 'শিলিগুড়ি' },
-      { name: 'অনন্যা সেন', city: 'দুর্গাপুর' },
-      { name: 'বরুণ চক্রবর্তী', city: 'আসানসোল' },
-      { name: 'সৌরভ গাঙ্গুলী', city: 'কলকাতা' },
-      { name: 'অর্পিতা রায়', city: 'বর্ধমান' },
-      { name: 'স্বপন বণিক', city: 'মালদা' },
-      { name: 'প্রিয়াঙ্কা দত্ত', city: 'কলকাতা' }
-    ],
-    as: [
-      { name: 'ঋতুৰাজ বৰঠাকুৰ', city: 'গুৱাহাটী' },
-      { name: 'মানস প্ৰতিম', city: 'ডিব্ৰুগড়' },
-      { name: 'দীপঙ্কৰ শইকীয়া', city: 'যোৰহাট' },
-      { name: 'বৰুণ কলিতা', city: 'শিলচৰ' },
-      { name: 'নবনীতা বৰুৱা', city: 'তেজপুৰ' },
-      { name: 'হিমন্ত শৰ্মা', city: 'গুৱাহাটী' },
-      { name: 'ভৱেন দাস', city: 'নগাঁও' },
-      { name: 'জোনালী গগৈ', city: 'তিনিচুকীয়া' },
-      { name: 'জ্যোতি প্ৰসাদ', city: 'বঙাইগাঁও' }
-    ]
-  };
-
-  const TITLES = {
-    en: {
-      5: ['Simply awesome', 'Mind-blowing purchase', 'Terrific purchase', 'Highly recommended', 'Delightful', 'Just wow', 'Fabulous!', 'Must buy!'],
-      4: ['Very Good', 'Good choice', 'Value-for-money', 'Perfect purchase!', 'Nice product', 'Decent purchase', 'Satisfied customer']
-    },
-    hi: {
-      5: ['बहुत बढ़िया', 'शानदार प्रोडक्ट', 'पैसा वसूल', 'लाजवाब खरीदारी', 'एकदम मस्त', 'बहुत पसंद आया'],
-      4: ['अच्छा प्रोडक्ट है', 'बढ़िया खरीदारी', 'सही दाम में सही चीज', 'काफी अच्छा है']
-    },
-    bn: {
-      5: ['দারুণ প্রোডাক্ট', 'অসাধারণ জিনিস', 'খুব ভালো লেগেছে', 'পয়সা উশুল', 'একদম সেরা'],
-      4: ['ভালো প্রোডাক্ট', 'মোটামুটি ভালো', 'পছন্দ হয়েছে', 'ভালো জিনিস']
-    },
-    as: {
-      5: ['বহুত ভাল লাগিল', 'ধুনীয়া প্ৰডাক্ট', 'সঁচাকৈয়ে ভাল বস্তু', 'অসম্ভৱ ভাল', 'পইচা উচুল'],
-      4: ['ভাল প্ৰডাক্ট', 'ভাল লাগিল', 'সঠিক বস্তু', 'সন্তোষজনক']
-    }
-  };
-
-  const CATEGORY_COMMENTS: Record<string, Record<'en' | 'hi' | 'bn' | 'as', string[]>> = {
-    mobile: {
-      en: [
-        `Mindblowing smartphone! The camera quality on ${shortName} and its 120Hz display are unbelievable. Flpkart delivered in 1 day!`,
-        `Best phone in this price segment! Battery of ${shortName} easily lasts 1.5+ days with heavy 5G usage. 100% genuine product.`,
-        `Camera quality on ${shortName} is next level, portrait mode photos look professional. Very sleek flagship feel in hand.`,
-        `Got my ${shortName} delivered in less than 24 hours by Flpkart! Brand new sealed box pack. Absolutely loving it!`
-      ],
-      hi: [
-        `बहुत ही शानदार फोन है! ${shortName} का कैमरा और बैटरी बैकअप बहुत ही जबरदस्त है। 1 दिन में डिलीवरी मिल गई।`,
-        `इस बजट में सबसे बेस्ट स्मार्टफोन है। ${shortName} की डिस्प्ले और स्पीड बहुत स्मूथ है, बिल्कुल हैंग नहीं होता।`,
-        `पैसा वसूल प्रोडक्ट! ${shortName} का लुक एकदम प्रीमियम है और चार्जिंग भी बहुत फास्ट होती है।`,
-        `फ्लিপकार्ट की सर्विस बहुत अच्छी रही। फोन एकदम ओरिजिनल और सील पैक मिला। बहुत खुश हूँ!`
-      ],
-      bn: [
-        `অসাধারণ ফোন! ${shortName}-এর ক্যামেরা কোয়ালিটি এবং ডিসপ্লে দারুণ। ব্যাটারি ব্যাকআপও খুব ভালো।`,
-        `এই বাজেটে এর চেয়ে ভালো ফোন আর হয় না। ${shortName} খুব ফাস্ট কাজ করে, কোনো ল্যাগ নেই।`,
-        `একদম আসল প্রোডাক্ট পেয়েছি। ফ্লিপকার্টের ডেলিভারি খুব দ্রুত ছিল। সবাইকে নেওয়ার পরামর্শ দেব।`,
-        `দারুণ পারফরম্যান্স! ${shortName}-এর লুক একদম প্রিমিয়াম এবং চার্জিংও খুব দ্রুত হয়।`
-      ],
-      as: [
-        `বহুত ভাল ফোন! ${shortName}-ৰ কেমেৰা আৰু বেটাৰী বেকআপ বহুত ধুনীয়া। সময়মতে ডেলিভাৰী পালোঁ।`,
-        `এই দামত বহুত উৎকৃষ্ট স্মাৰ্টফোন। ${shortName} চলাবলৈ বহুত সহজ আৰু কোনো সমস্যা নাই।`,
-        `সঁচাকৈয়ে পইচা উচুল বস্তু! ${shortName}-ৰ ডিচপ্লে আৰু স্পীড বহুত ফাষ্ট। মই বহুত সন্তুষ্ট।`,
-        `ফ্লিপকাৰ্টৰ পৰা একদম অৰিজিনেল ছীল পেক পালোঁ। অসমলৈ বহুত সোনকালে আহি পালে।`
-      ]
-    },
-    beauty: {
-      en: [
-        `Excellent product! The texture of ${shortName} is very light and absorbs quickly into the skin. Gives an instant natural glow!`,
-        `100% original product from Flpkart! ${shortName} makes skin feel so soft and hydrated without being greasy. Highly recommend!`,
-        `Using ${shortName} for the last two weeks, visible improvement in skin tone and radiance. Truly worth every rupee.`,
-        `Super fast delivery! Original sealed pack received. ${shortName} smells wonderful and suits sensitive skin perfectly.`
-      ],
-      hi: [
-        `बहुत ही असरदार प्रोडक्ट है! ${shortName} लगाने के बाद स्किन में बहुत अच्छा निखार और ग्लो आता है। बिल्कुल चिपचिपा नहीं है।`,
-        `मेरी स्किन काफी ड्राई थी, लेकिन ${shortName} के इस्तेमाल से चेहरा बहुत सॉफ्ट और चमकदार हो गया। पैसा वसूल!`,
-        `100% ओरिजिनल प्रोडक्ट मिला। खुशबू बहुत अच्छी है और पैकेजिंग भी बहुत सुरक्षित थी। जरूर खरीदें!`,
-        `फ्लিপकार्ट से बहुत जल्दी डिलीवरी हुई। ${shortName} मेरी डेली स्किनकेयर के लिए सबसे बेस्ट साबित हुआ।`
-      ],
-      bn: [
-        `দারুণ স্কিনকেয়ার প্রোডাক্ট! ${shortName} ব্যবহার করার পর ত্বক খুব নরম ও উজ্জ্বল লাগে। একদম তেলতেলে নয়।`,
-        `অরিজিনাল প্রোডাক্ট পেয়েছি। ${shortName}-এর সুবাস খুব সুন্দর এবং নিয়মিত ব্যবহারে দারুণ ফল পাওয়া যায়।`,
-        `খুবই ভালো ক্রিম। ত্বকে খুব দ্রুত মিশে যায় এবং সারাদিন মুখ ফ্রেশ রাখে। খুবই পছন্দ হয়েছে!`,
-        `ফ্লিপকার্ট থেকে মাত্র ২ দিনে ডেলিভারি পেলাম। প্যাকেজিং খুব সুরক্ষিত ছিল। ধন্যবাদ!`
-      ],
-      as: [
-        `বহুত ভাল প্ৰডাক্ট! ${shortName} ব্যৱহাৰ কৰি ছালখন বহুত নিমজ আৰু উজ্জ্বল হৈ পৰিছে। কোনো তেলতেলীয়া ভাব নাই।`,
-        `১০০% অৰিজিনেল বস্তু পালোঁ। ${shortName}-ৰ সুবাস বহুত ভাল আৰু ছালৰ বাবে বহুত উপকাৰী।`,
-        `মোৰ ছালখন বহুত শুকান আছিল, কিন্তু ${shortName} লগোৱাৰ পিছত বহুত ভাল অনুভৱ হৈছে। পইচা উচুল!`,
-        `ফ্লিপকাৰ্টৰ ডেলিভাৰী বহুত ফাষ্ট আছিল। একদম ভাল পেকিংত পালোঁ। সকলোৱে লব পাৰে!`
-      ]
-    },
-    electronics: {
-      en: [
-        `Crystal clear audio performance and superb bass response on ${shortName}. Battery backup easily lasts 30+ hours.`,
-        `Build quality of ${shortName} is solid and premium. Connects instantly via Bluetooth with zero latency.`,
-        `Flpkart delivery of ${shortName} was super fast. Brand new sealed pack delivered safely.`,
-        `Very comfortable ergonomics on ${shortName}. Noise cancellation feature works like magic!`
-      ],
-      hi: [
-        `बहुत ही बढ़िया साउंड क्वालिटी और जबरदस्त बेस है। ${shortName} की बैटरी लाइफ भी काफी लंबी चलती है।`,
-        `बिल्ड क्वालिटी बहुत मजबूत है। ${shortName} तुरंत कनेक्ट हो जाता है और दिखने में बहुत प्रीमियम है।`,
-        `पैसा वसूल गैजेट! इस कीमत में ${shortName} से बेहतर कोई दूसरा विकल्प नहीं है।`,
-        `फ्लিপकार्ट की डिलीवरी बहुत तेज थी। सील पैक और ओरिजिनल प्रोडक्ट मिला।`
-      ],
-      bn: [
-        `অসাধারণ সাউন্ড কোয়ালিটি এবং ব্যাটারি ব্যাকআপ! ${shortName} ব্যবহার করে দারুণ অভিজ্ঞতা হলো।`,
-        `বিল্ড কোয়ালিটি খুবই মজবুত এবং প্রিমিয়াম। ${shortName}-এর ব্লুটুথ কানেক্টিভিটি খুব ফাস্ট।`,
-        `কম দামে দারুণ জিনিস। একদম অরিজিনাল প্রোডাক্ট পেয়েছি, খুব ভালো লেগেছে।`,
-        `ফ্লিপকার্ট ডেলিভারি খুব দ্রুত ছিল। নিখুঁত প্যাকেজিং ছিল।`
-      ],
-      as: [
-        `বহুত ধুনীয়া চাউণ্ড আৰু বেটাৰী বেকআপ! ${shortName} ব্যৱহাৰ কৰি বহুত ভাল লাগিল।`,
-        `বিল্ড কোৱালিটি বহুত মজবুত। ${shortName} লগে লগে সংযোগ হয় আৰু দেখাত বহুত সুন্দৰ।`,
-        `এই দামত সঁচাকৈয়ে বহুত ভাল বস্তু। মই সকলোকে এইটো লবলৈ ক'ম।`,
-        `সময়মতে সঠিক বস্তু পালোঁ। ফ্লিপকাৰ্টৰ সেৱা বহুত ভাল।`
-      ]
-    },
-    stove: {
-      en: [
-        `Excellent gas stove ${shortName}. The brass burners are of high quality and flame is very even.`,
-        `The body of ${shortName} is premium toughened glass finish. Very easy to clean and sturdy knobs.`,
-        `Excellent value for money. Auto ignition on ${shortName} works flawlessly. Flame intensity is excellent.`
-      ],
-      hi: [
-        `बहुत ही बढ़िया गैस चूल्हा है! ${shortName} का ग्लास बहुत मजबूत है और बर्नर से आंच बिल्कुल बराबर आती है।`,
-        `सफाई करना बहुत आसान है और दिखने में किचन बहुत मॉडर्न लगता है। पैसा वसूल चूल्हा है।`,
-        `बिल्कुल सुरक्षित और मजबूत। ${shortName} के नॉब्स बहुत स्मूथ हैं। बहुत खुश हूँ इस खरीदारी से।`
-      ],
-      bn: [
-        `দারুণ গ্যাস স্টোভ! ${shortName}-এর গ্লাস খুব মজবুত এবং আগুন খুব সুন্দরভাবে জ্বলে।`,
-        `পরিষ্কার করা খুব সহজ এবং রান্নাঘরে দেখতে খুব সুন্দর লাগে। দারুণ প্রোডাক্ট!`,
-        `ফ্লিপকার্টের তরফ থেকে খুব দ্রুত ডেলিভারি পেয়েছি। একদম অক্ষত অবস্থায় পৌঁছেছে।`
-      ],
-      as: [
-        `বহুত ভাল গেছ ষ্টোভ! ${shortName}-ৰ ব্ৰাছ বাৰ্নাৰবোৰ বহুত ভাল আৰু জুই খুব ধুনীয়াকৈ ওলায়।`,
-        `চাফা কৰিবলৈ বহুত সহজ আৰু পাকঘৰত দেখাত বহুত ধুনীয়া লাগে। বহুত সন্তুষ্ট।`,
-        `অসমত খুব সোনকালে ডেলিভাৰী পালোঁ। পেকিং বহুত সুৰক্ষিত আছিল।`
-      ]
-    },
-    mixer: {
-      en: [
-        `Excellent mixer ${shortName}. The motor is very powerful and grinds dry spices in seconds.`,
-        `Sturdy stainless steel jars on ${shortName} and very low noise operation. High speed grinding.`,
-        `Amazing performance. Jars of ${shortName} are completely leak-proof and have secure locks.`
-      ],
-      hi: [
-        `बहुत ही ताकतवर मोटर है! ${shortName} मसाले बहुत बारीक पीसता है और जार बिल्कुल लीक नहीं करते।`,
-        `कम आवाज में बहुत तेज काम करता है। ${shortName} की क्वालिटी बहुत टिकाऊ और मजबूत है।`,
-        `किचन के लिए बहुत जरूरी और उपयोगी प्रोडक्ट। पैसा वसूल मिक्सी है!`
-      ],
-      bn: [
-        `খুব শক্তিশালী মোটর! ${shortName} খুব কম সময়ে মশলা মিহি করে পিষে দেয়।`,
-        `জারগুলো খুব মজবুত স্টিলের এবং কোনো লিক নেই। ব্যবহারে দারুণ আরাম।`,
-        `এই দামে সেরা মিক্সার গ্রাইন্ডার। ফ্লিপকার্টের সার্ভিস খুব ভালো ছিল।`
-      ],
-      as: [
-        `বহুত শক্তিশালী মটৰ! ${shortName}-এ অতি কম সময়তে মচলা মিহিকৈ গুড়ি কৰে।`,
-        `জাৰবোৰ বহুত মজবুত আৰু শব্দ বহুত কম কৰে। পাকঘৰৰ বাবে অতি প্ৰয়োজনীয়।`,
-        `সঁচাকৈয়ে বহুত ভাল প্ৰডাক্ট। সময়মতে পালোঁ, ধন্যবাদ ফ্লিপকাৰ্ট!`
-      ]
-    },
-    cooker: {
-      en: [
-        `Excellent cooker ${shortName}. The metal is thick and safety valve is high quality.`,
-        `Great addition to my kitchen. Very durable and efficient pressure cooker ${shortName}.`,
-        `Superb quality pressure cooker ${shortName}. Cooks rice and dal in minutes.`
-      ],
-      hi: [
-        `बहुत ही मजबूत कुकर है! ${shortName} की सीटी बहुत सही काम करती है और खाना बहुत जल्दी पकता है।`,
-        `मेटल काफी मोटा और टिकाऊ है। गैस और इंडक्शन दोनों पर आराम से चलता है।`,
-        `रसोई के लिए बहुत बढ़िया चीज है। पूरी तरह से सेफ और पैसा वसूल!`
-      ],
-      bn: [
-        `দারুণ প্রেসার কুকার! ${shortName}-এ রান্না খুব দ্রুত হয় এবং গ্যাস সাশ্রয় হয়।`,
-        `খুবই শক্তপোক্ত মেটাল এবং সেফটি ভালভ খুব ভালো মানের। দারুণ লাগলো।`,
-        `ফ্লিপকার্ট থেকে সঠিক সময়ে একদম অক্ষত অবস্থায় ডেলিভারি পেয়েছি।`
-      ],
-      as: [
-        `বহুত ভাল কুকাৰ! ${shortName}-ত ৰন্ধা-বঢ়া বহুত সোনকালে হয় আৰু তেল-গেছ ৰাহি হয়।`,
-        `মেটেলটো বহুত ডাঠ আৰু মজবুত। ৰন্ধাৰ বাবে অতি উপযোগী।`,
-        `সময়মতে পাই বহুত ভাল লাগিল। কোৱালিটি এশ শতাংশ ভাল।`
-      ]
-    },
-    luggage: {
-      en: [
-        `Excellent ${shortName}. The build quality is very good and the wheels are very smooth.`,
-        `Great ${shortName}. Very lightweight but extremely strong. Used it for travel and it was very durable.`,
-        `Loved the color and the dual spinner wheels of ${shortName} are silent and smooth.`
-      ],
-      hi: [
-        `बहुत ही हल्का और मजबूत ट्रॉली बैग है! ${shortName} के पहिये बहुत स्मूथ हैं और लुक काफी स्टाइलिश है।`,
-        `सफर के लिए एकदम परफेक्ट बैग है। लॉक सिस्टम बहुत अच्छे से काम करता है। पैसा वसूल!`,
-        `काफी सारा सामान आराम से आ जाता है। Flpkart की डिलीवरी बहुत तेज थी।`
-      ],
-      bn: [
-        `খুবই হালকা কিন্তু প্রচণ্ড মজবুত! ${shortName}-এর চাকাগুলো একদম স্মুথ ঘোরে।`,
-        `ভ্রমণের জন্য দারুণ ব্যাগ। দেখতেও খুব ক্লাসি এবং প্রিমিয়াম লাগে।`,
-        `প্যাকেজিং এবং ডেলিভারি দুটোই খুব চমৎকার ছিল। খুব খুশি হয়েছি।`
-      ],
-      as: [
-        `বহুত মজবুত আৰু পাতল বেগ! ${shortName}-ৰ চকাকেইটা বহুত স্মুথলি ঘূৰে।`,
-        `ভ্ৰমণৰ বাবে অতি উত্তম ট্ৰলী। লক চিষ্টেমটোও বহুত ভাল।`,
-        `অসমলৈ খুব সোনকালে আহি পালে। কোৱালিটিত কোনো খুঁত নাই।`
-      ]
-    },
-    general: {
-      en: [
-        `Excellent product! The build quality of ${shortName} is very good and the delivery was fast.`,
-        `Great quality product ${shortName}. Very durable and highly efficient performance.`,
-        `Loved the color and finishing quality of ${shortName}. Worth every rupee spent.`,
-        `Flpkart assured delivery of ${shortName} was quick. Packaging was neat and safe.`
-      ],
-      hi: [
-        `बहुत ही बढ़िया प्रोडक्ट है! ${shortName} की क्वालिटी A1 है और डिलीवरी भी समय पर हो गई।`,
-        `पैसा वसूल चीज है! जैसा फोटो में दिखाया था, बिल्कुल वैसा ही मिला। बहुत खुश हूँ।`,
-        `काफी मजबूत और टिकाऊ है। रोजमर्रा के इस्तेमाल के लिए सबसे बेस्ट ${shortName}!`,
-        `फ्लিপकार्ट की पैकिंग बहुत अच्छी थी। प्रोडक्ट एकदम नया और ओरिजिनल है।`
-      ],
-      bn: [
-        `দারুণ প্রোডাক্ট! ${shortName}-এর গুণমান খুবই ভালো আর প্যাকেজিংও দারুণ ছিল।`,
-        `অসাধারণ জিনিস, এই দামে সেরা প্রোডাক্ট! ছবিতে যেমন দেখেছিলাম হুবহু সেরকম পেয়েছি।`,
-        `খুবই কাজের জিনিস এবং খুব মজবুত। আমি সবাইকে কেনার পরামর্শ দেব।`,
-        `ফ্লিপকার্ট খুব তাড়াতাড়ি ডেলিভারি করেছে। আমি খুবই সন্তুষ্ট!`
-      ],
-      as: [
-        `বহুত ভাল প্ৰডাক্ট! ${shortName}-ৰ কোৱালিটি বহুত ধুনীয়া আৰু একদম সময়মতে পালোঁ।`,
-        `সঁচাকৈয়ে পইচা উচুল বস্তু! ছবিত যেনেকুৱা দেখিছিলোঁ, একেবাৰে তেনেকুৱাই পালোঁ।`,
-        `দৈনন্দিন ব্যৱহাৰৰ বাবে বহুত উপযোগী আৰু মজবুত বস্তু। বহুত সন্তুষ্ট হ'লোঁ।`,
-        `অসমলৈ অতি সোনকালে ডেলিভাৰী দিয়া বাবে ফ্লিপকাৰ্টক বহুত ধন্যবাদ!`
-      ]
-    }
-  };
-
-  const commentsObj = CATEGORY_COMMENTS[type] || CATEGORY_COMMENTS.general;
-  const reviewsCount = 32;
-  const list: MockReview[] = [];
-  const langs: Array<'en' | 'hi' | 'bn' | 'as'> = ['en', 'hi', 'bn', 'as'];
-
-  for (let i = 0; i < reviewsCount; i++) {
-    const lang = langs[i % 4];
-    const seedStr = `${productName}-${i}`;
-    const rng = createRandom(seedStr);
-    
-    const reviewersPool = REVIEWERS[lang];
-    const reviewerObj = reviewersPool[i % reviewersPool.length];
-    const reviewerName = reviewerObj.name;
-    const location = lang === 'hi' 
-      ? `सत्यापित खरीदार, ${reviewerObj.city}`
-      : lang === 'bn'
-      ? `যাচাইকৃত ক্রেতা, ${reviewerObj.city}`
-      : lang === 'as'
-      ? `প্ৰমাণিত ক্ৰেতা, ${reviewerObj.city}`
-      : `Certified Buyer, ${reviewerObj.city}`;
-    
-    const rating = rng() > 0.35 ? 5 : 4;
-    const titlePool = TITLES[lang][rating as 4 | 5];
-    const title = titlePool[i % titlePool.length];
-    
-    const commentsPool = commentsObj[lang];
-    const comment = commentsPool[i % commentsPool.length];
-    
-    const likes = Math.round(rng() * 40 + 2);
-    const dislikes = Math.round(rng() * 4);
-    
-    let daysAgo = 0;
-    if (i === 0 || i === 2 || i === 5 || i === 8) {
-      daysAgo = 0; // Today
-    } else if (i === 1 || i === 3 || i === 6 || i === 9) {
-      daysAgo = 1; // Yesterday
-    } else {
-      daysAgo = Math.floor(rng() * 45 + 2); // 2 to 47 days ago
-    }
-    const created_at = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
-    
-    const hasImage = i === 0 || (i % 7 === 3 && rng() > 0.5);
-    const image_url = hasImage ? defaultImageUrl : null;
-
-    list.push({
-      id: `mock-review-${i}`,
-      rating,
-      title,
-      comment,
-      reviewer_name: reviewerName,
-      location,
-      likes,
-      dislikes,
-      image_url,
-      created_at
-    });
-  }
-
-  return list;
-};
 
 const parseDescription = (desc: string) => {
   if (!desc) return { text: '', specs: [] };
@@ -1061,9 +624,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   // Review modals & list state
   const [showRateModal, setShowRateModal] = React.useState(false);
   const [visibleReviewsCount, setVisibleReviewsCount] = React.useState(4);
-  const [showAllReviewsModal, setShowAllReviewsModal] = React.useState(false);
-  const [reviewsList, setReviewsList] = React.useState<any[]>([]);
-  const [visibleCount, setVisibleCount] = React.useState(15);
+  const [customReviews, setCustomReviews] = React.useState<ProductReviewItem[]>([]);
+  const [reviewVotes, setReviewVotes] = React.useState<Record<string, { likes: number; dislikes: number; voted?: 'like' | 'dislike' }>>({});
+  const [previewReviewImage, setPreviewReviewImage] = React.useState<string | null>(null);
   const [reviewForm, setReviewForm] = React.useState({
     rating: 5,
     title: '',
@@ -1074,69 +637,92 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     uploadingImage: false
   });
 
+  const reviewBundle = React.useMemo(
+    () =>
+      getProductReviewsBundle({
+        id,
+        name: product?.name,
+        categoryName: product?.categoryName,
+        image: product?.image,
+        images: product?.images
+      }),
+    [id, product?.name, product?.categoryName, product?.image, product?.images]
+  );
+
+  const combinedReviews = React.useMemo(
+    () => [...customReviews, ...reviewBundle.reviews],
+    [customReviews, reviewBundle.reviews]
+  );
+
+  const reviewGalleryImages = React.useMemo(
+    () => combinedReviews.map(r => r.image_url).filter((u): u is string => Boolean(u)),
+    [combinedReviews]
+  );
+
   const fetchReviews = async () => {
     try {
-      const { data, error } = await supabase
-        .from('reviews')
-        .select('*')
-        .eq('product_id', id)
-        .eq('is_approved', true)
-        .order('created_at', { ascending: false });
-
-      
-    // Fetch product variants for clothing sizes
-    try {
-      const { data: variantsData } = await supabase
-        .from('product_variants')
-        .select('*')
-        .eq('product_id', id);
-      if (variantsData && variantsData.length > 0) {
-        setVariants(variantsData);
-        const defaultVar = variantsData.find((v: any) => v.value === 'M') || variantsData[0];
-        if (defaultVar) {
-          setSelectedSize(defaultVar.value);
-          setSelectedVariantId(defaultVar.id);
+      // Load user-submitted reviews saved locally for this product
+      try {
+        const saved = localStorage.getItem(`custom_product_reviews_${id}`);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            setCustomReviews(parsed.map((item: any) => ({ ...item, dateLabel: 'Today' as const })));
+          }
         }
+      } catch (storageErr) {
+        console.error('Error loading local reviews:', storageErr);
       }
-    } catch (e) {
-      console.error('Error fetching variants:', e);
-    }
 
-    if (data) {
-        setReviewsList(data);
+      // Fetch product variants for clothing sizes
+      try {
+        const { data: variantsData } = await supabase
+          .from('product_variants')
+          .select('*')
+          .eq('product_id', id);
+        if (variantsData && variantsData.length > 0) {
+          setVariants(variantsData);
+          const defaultVar = variantsData.find((v: any) => v.value === 'M') || variantsData[0];
+          if (defaultVar) {
+            setSelectedSize(defaultVar.value);
+            setSelectedVariantId(defaultVar.id);
+          }
+        }
+      } catch (e) {
+        console.error('Error fetching variants:', e);
       }
     } catch (err) {
-      console.error('Error fetching reviews:', err);
+      console.error('Error initializing reviews:', err);
     }
   };
 
-  const handleLike = async (reviewId: string, isLike: boolean) => {
-    try {
-      // Optimistic update
-      setReviewsList(prev => prev.map(r => {
-        if (r.id === reviewId) {
-          return {
-            ...r,
-            likes: isLike ? (r.likes || 0) + 1 : r.likes,
-            dislikes: !isLike ? (r.dislikes || 0) + 1 : r.dislikes
-          };
-        }
-        return r;
-      }));
-
-      const reviewToUpdate = reviewsList.find(r => r.id === reviewId);
-      if (reviewToUpdate) {
-        await supabase
-          .from('reviews')
-          .update({
-            likes: isLike ? (reviewToUpdate.likes || 0) + 1 : reviewToUpdate.likes,
-            dislikes: !isLike ? (reviewToUpdate.dislikes || 0) + 1 : (reviewToUpdate.dislikes || 0)
-          })
-          .eq('id', reviewId);
+  const handleLike = (review: ProductReviewItem, isLike: boolean) => {
+    setReviewVotes(prev => {
+      const current = prev[review.id] || {
+        likes: review.likes,
+        dislikes: review.dislikes
+      };
+      if (isLike) {
+        if (current.voted === 'like') return prev;
+        return {
+          ...prev,
+          [review.id]: {
+            likes: current.likes + 1,
+            dislikes: current.voted === 'dislike' ? Math.max(0, current.dislikes - 1) : current.dislikes,
+            voted: 'like'
+          }
+        };
       }
-    } catch (err) {
-      console.error(err);
-    }
+      if (current.voted === 'dislike') return prev;
+      return {
+        ...prev,
+        [review.id]: {
+          likes: current.voted === 'like' ? Math.max(0, current.likes - 1) : current.likes,
+          dislikes: current.dislikes + 1,
+          voted: 'dislike'
+        }
+      };
+    });
   };
 
   const handleReviewImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1176,69 +762,46 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     }
   };
 
-  const handleReviewSubmit = async (e: React.FormEvent) => {
+  const handleReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!reviewForm.reviewerName) {
+    if (!reviewForm.reviewerName.trim()) {
       alert('Please enter your name.');
       return;
     }
 
+    const newReview: ProductReviewItem = {
+      id: `custom-${id}-${Date.now()}`,
+      rating: reviewForm.rating,
+      title: reviewForm.title.trim() || 'Excellent product',
+      comment: reviewForm.comment.trim() || `Very happy with ${product?.name || 'this product'}. Value for money!`,
+      reviewer_name: reviewForm.reviewerName.trim(),
+      location: reviewForm.location.trim()
+        ? `Certified Buyer, ${reviewForm.location.trim()}`
+        : 'Certified Buyer',
+      likes: 1,
+      dislikes: 0,
+      image_url: reviewForm.imageUrl || null,
+      dateLabel: 'Today'
+    };
+
+    const updatedCustom = [newReview, ...customReviews];
+    setCustomReviews(updatedCustom);
     try {
-      const { data, error } = await supabase
-        .from('reviews')
-        .insert({
-          product_id: id,
-          reviewer_name: reviewForm.reviewerName,
-          rating: reviewForm.rating,
-          title: reviewForm.title || 'Excellent product',
-          comment: reviewForm.comment,
-          location: reviewForm.location ? `Certified Buyer, ${reviewForm.location}` : 'Certified Buyer',
-          image_url: reviewForm.imageUrl || null,
-          is_approved: true, // Auto-approve so it shows instantly
-          likes: 0,
-          dislikes: 0
-        });
-
-      if (error) throw error;
-
-      alert('Thank you for rating this product!');
-      setShowRateModal(false);
-      
-      setReviewForm({
-        rating: 5,
-        title: '',
-        comment: '',
-        reviewerName: '',
-        location: '',
-        imageUrl: '',
-        uploadingImage: false
-      });
-
-      fetchReviews();
-
-      const updatedTotalReviews = (product.total_reviews || 0) + 1;
-      const updatedTotalRatings = (product.total_ratings || 0) + 1;
-      const currentSum = (product.average_rating || 4.5) * (product.total_ratings || 1);
-      const updatedAverageRating = parseFloat(((currentSum + reviewForm.rating) / updatedTotalRatings).toFixed(1));
-
-      const distribution = { ...(product.star_distribution || { "5": 0, "4": 0, "3": 0, "2": 0, "1": 0 }) };
-      const ratingStr = reviewForm.rating.toString();
-      distribution[ratingStr] = (parseInt(distribution[ratingStr] || '0') + 1).toString();
-
-      setProduct((prev: any) => ({
-        ...prev,
-        total_reviews: updatedTotalReviews,
-        total_ratings: updatedTotalRatings,
-        average_rating: updatedAverageRating,
-        star_distribution: distribution
-      }));
-
-      // Skip database update as aggregates columns do not exist in database schema
-
-    } catch (err: any) {
-      console.error(err);
-      alert('Error submitting review: ' + err.message);
+      localStorage.setItem(`custom_product_reviews_${id}`, JSON.stringify(updatedCustom));
+    } catch (storageErr) {
+      console.error('Error saving custom review:', storageErr);
     }
+
+    setShowRateModal(false);
+    setReviewForm({
+      rating: 5,
+      title: '',
+      comment: '',
+      reviewerName: '',
+      location: '',
+      imageUrl: '',
+      uploadingImage: false
+    });
   };
 
   const fetchProduct = async () => {
@@ -1897,6 +1460,186 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               ))}
             </div>
 
+            <div className="w-full h-2 bg-[#f1f3f6]" />
+
+            {/* Ratings & Reviews Section */}
+            <section id="ratings-reviews" className="w-full bg-white px-4 py-4 border-t border-slate-100">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="text-[17px] font-black text-slate-900">Ratings &amp; Reviews</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowRateModal(true)}
+                  className="px-3 py-1.5 text-[12px] font-bold text-[#2874f0] bg-white border border-slate-200 rounded shadow-2xs hover:bg-blue-50/50 active:scale-95 transition cursor-pointer"
+                >
+                  Rate Product
+                </button>
+              </div>
+
+              {/* Overall Rating Summary & Breakdown Bars */}
+              <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
+                <div className="flex flex-col items-center justify-center min-w-[96px] pr-3 border-r border-slate-100">
+                  <div className="flex items-center gap-1 text-[28px] font-black text-slate-900 leading-none">
+                    <span>{reviewBundle.averageRating.toFixed(1)}</span>
+                    <Star className="w-5 h-5 fill-slate-900 text-slate-900" />
+                  </div>
+                  <p className="text-[11px] font-semibold text-slate-500 mt-1.5 text-center leading-tight">
+                    {(reviewBundle.totalRatings + customReviews.length).toLocaleString('en-IN')} Ratings &amp;
+                    <br />
+                    {(reviewBundle.totalReviews + customReviews.length).toLocaleString('en-IN')} Reviews
+                  </p>
+                </div>
+
+                <div className="flex-1 flex flex-col gap-1.5">
+                  {(['5', '4', '3', '2', '1'] as const).map((starKey) => {
+                    const count = reviewBundle.starDistribution[starKey];
+                    const pct = Math.min(100, Math.max(4, Math.round((count / Math.max(1, reviewBundle.totalRatings)) * 100)));
+                    const barColor =
+                      starKey === '5' || starKey === '4' || starKey === '3'
+                        ? 'bg-[#388e3c]'
+                        : starKey === '2'
+                        ? 'bg-[#ff9f00]'
+                        : 'bg-[#ff6161]';
+                    return (
+                      <div key={starKey} className="flex items-center gap-2 text-[11px] font-bold text-slate-700">
+                        <span className="w-6 shrink-0 flex items-center gap-0.5">
+                          {starKey}
+                          <Star className="w-2.5 h-2.5 fill-slate-700 text-slate-700" />
+                        </span>
+                        <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="w-9 text-right text-[10.5px] font-medium text-slate-400 tabular-nums">
+                          {count}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Customer Review Photos Strip */}
+              {reviewGalleryImages.length > 0 && (
+                <div className="py-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    {reviewGalleryImages.slice(0, 6).map((imgUrl, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setPreviewReviewImage(imgUrl)}
+                        className="w-16 h-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer p-0"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`Customer photo ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Individual Product-Specific Reviews (Date always "Today") */}
+              <div className="divide-y divide-slate-100">
+                {combinedReviews.slice(0, visibleReviewsCount).map((review) => {
+                  const voteState = reviewVotes[review.id];
+                  const likesCount = voteState ? voteState.likes : review.likes;
+                  const dislikesCount = voteState ? voteState.dislikes : review.dislikes;
+
+                  return (
+                    <div key={review.id} className="py-3.5">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#388e3c] text-white text-[11px] font-bold leading-none">
+                          <span>{review.rating}</span>
+                          <Star className="w-2.5 h-2.5 fill-white text-white" />
+                        </span>
+                        <span className="text-[13px] font-bold text-slate-900 leading-snug">
+                          {review.title}
+                        </span>
+                      </div>
+
+                      <p className="text-[13px] text-slate-700 leading-relaxed mb-2">
+                        {review.comment}
+                      </p>
+
+                      {review.image_url && (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReviewImage(review.image_url)}
+                          className="mb-2.5 rounded-md overflow-hidden border border-slate-200 bg-slate-50 w-16 h-16 block cursor-pointer p-0"
+                        >
+                          <img
+                            src={review.image_url}
+                            alt="Customer uploaded review photo"
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </button>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 text-[11.5px] text-slate-500">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="font-semibold text-slate-700">{review.reviewer_name}</span>
+                          <span className="inline-flex items-center gap-1 text-slate-500">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="shrink-0">
+                              <circle cx="6" cy="6" r="5.5" fill="#878787" />
+                              <path d="M3.6 6.1L5.2 7.7L8.4 4.5" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            <span>{review.location}</span>
+                          </span>
+                          <span className="text-slate-300">•</span>
+                          <span className="font-semibold text-slate-600">{formatReviewDate(review.dateLabel)}</span>
+                        </div>
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleLike(review, true)}
+                            className={`inline-flex items-center gap-1 text-[11.5px] bg-transparent border-none p-0 cursor-pointer ${
+                              voteState?.voted === 'like' ? 'text-[#2874f0] font-bold' : 'text-slate-500'
+                            }`}
+                          >
+                            <ThumbsUp className="w-3.5 h-3.5" />
+                            <span>{likesCount}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleLike(review, false)}
+                            className={`inline-flex items-center gap-1 text-[11.5px] bg-transparent border-none p-0 cursor-pointer ${
+                              voteState?.voted === 'dislike' ? 'text-red-500 font-bold' : 'text-slate-500'
+                            }`}
+                          >
+                            <ThumbsDown className="w-3.5 h-3.5" />
+                            <span>{dislikesCount}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {combinedReviews.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleReviewsCount((prev) =>
+                      prev < combinedReviews.length ? combinedReviews.length : 4
+                    )
+                  }
+                  className="mt-2 w-full py-2.5 flex items-center justify-between px-3 text-[13px] font-bold text-[#2874f0] bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer"
+                >
+                  <span>
+                    {visibleReviewsCount < combinedReviews.length
+                      ? `All ${combinedReviews.length} reviews`
+                      : 'Show fewer reviews'}
+                  </span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
+            </section>
+
 
           </div>
         </div>
@@ -2035,6 +1778,141 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
 
       
+
+      {/* Review Image Zoom Lightbox */}
+      {previewReviewImage && (
+        <div
+          className="fixed inset-0 z-[210] bg-black/80 flex items-center justify-center p-4"
+          onClick={() => setPreviewReviewImage(null)}
+        >
+          <div className="relative max-w-[420px] w-full bg-white rounded-xl p-2 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setPreviewReviewImage(null)}
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-slate-700 shadow-md flex items-center justify-center border border-slate-200 cursor-pointer"
+              aria-label="Close photo"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <img
+              src={previewReviewImage}
+              alt="Customer review photo preview"
+              className="w-full max-h-[75vh] object-contain rounded-lg"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Rate Product Modal */}
+      {showRateModal && (
+        <div className="fixed inset-0 z-[205] bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-xl max-w-[420px] w-full p-5 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setShowRateModal(false)}
+              className="absolute top-3 right-3 text-slate-400 hover:text-slate-700 p-1.5 rounded-full hover:bg-slate-100 cursor-pointer bg-transparent border-none"
+              aria-label="Close modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-[16px] font-black text-slate-900 mb-1">Rate this Product</h3>
+            <p className="text-[12px] text-slate-500 mb-4 line-clamp-1">{product?.name}</p>
+
+            <form onSubmit={handleReviewSubmit} className="space-y-3">
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 mb-1">Your Rating</label>
+                <div className="flex items-center gap-2">
+                  {[1, 2, 3, 4, 5].map((starVal) => (
+                    <button
+                      key={starVal}
+                      type="button"
+                      onClick={() => setReviewForm(prev => ({ ...prev, rating: starVal }))}
+                      className="p-1 bg-transparent border-none cursor-pointer"
+                    >
+                      <Star
+                        className={`w-6 h-6 ${
+                          starVal <= reviewForm.rating
+                            ? 'fill-[#ffb400] text-[#ffb400]'
+                            : 'text-slate-300'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 mb-1">Your Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={reviewForm.reviewerName}
+                  onChange={e => setReviewForm(prev => ({ ...prev, reviewerName: e.target.value }))}
+                  placeholder="Enter your name"
+                  className="w-full px-3 py-2 text-[13px] border border-slate-300 rounded-lg focus:outline-hidden focus:border-[#2874f0]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 mb-1">City</label>
+                <input
+                  type="text"
+                  value={reviewForm.location}
+                  onChange={e => setReviewForm(prev => ({ ...prev, location: e.target.value }))}
+                  placeholder="e.g. Mumbai, Delhi"
+                  className="w-full px-3 py-2 text-[13px] border border-slate-300 rounded-lg focus:outline-hidden focus:border-[#2874f0]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 mb-1">Review Title</label>
+                <input
+                  type="text"
+                  value={reviewForm.title}
+                  onChange={e => setReviewForm(prev => ({ ...prev, title: e.target.value }))}
+                  placeholder="e.g. Value for money, Super quality"
+                  className="w-full px-3 py-2 text-[13px] border border-slate-300 rounded-lg focus:outline-hidden focus:border-[#2874f0]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 mb-1">Review Comment</label>
+                <textarea
+                  rows={3}
+                  value={reviewForm.comment}
+                  onChange={e => setReviewForm(prev => ({ ...prev, comment: e.target.value }))}
+                  placeholder="Share your experience with this product..."
+                  className="w-full px-3 py-2 text-[13px] border border-slate-300 rounded-lg focus:outline-hidden focus:border-[#2874f0]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 mb-1">Add Photo (Optional)</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleReviewImageUpload}
+                  className="text-[12px] text-slate-600"
+                />
+                {reviewForm.uploadingImage && (
+                  <p className="text-[11px] text-[#2874f0] mt-1">Uploading photo...</p>
+                )}
+                {reviewForm.imageUrl && (
+                  <img src={reviewForm.imageUrl} alt="Uploaded preview" className="w-14 h-14 object-cover rounded mt-1.5 border border-slate-200" />
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={reviewForm.uploadingImage}
+                className="w-full py-2.5 bg-[#fb641b] text-white rounded-lg font-bold text-[14px] hover:bg-[#e55915] cursor-pointer border-none"
+              >
+                Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Size Chart Modal */}
       {showSizeChart && (

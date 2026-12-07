@@ -560,7 +560,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     const homeOfferUrl = `${window.location.origin}${HOME_OFFER_PATH}`;
     const shareData = {
       title: 'Flipkart Big sale is Live',
-      text: product ? `Flipkart Big sale is Live - ${product.name}` : 'Shop online at Flipkart Big sale is Live.',
+      text: product ? `Flipkart Big sale is Live - ${product.name}` : 'Big discounts on Trolley Luggage Sets, Wireless Earbuds, Smartwatches, Kitchen Cookware & Home Appliances.',
       url: homeOfferUrl,
     };
     try {

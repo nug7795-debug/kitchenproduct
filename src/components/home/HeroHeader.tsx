@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 import { ChevronRight, ChevronLeft, Search } from 'lucide-react';
 
 const BANNERS = [
-  '/banners/trolley_banner_1.jpg',
-  '/banners/trolley_banner_2.jpg',
-  '/banners/trolley_banner_3.jpg',
-  '/banners/trolley_banner_4.jpg'
+  '/banners/promo_banner_1.jpg',
+  '/banners/promo_banner_2.jpg',
+  '/banners/promo_banner_3.jpg',
+  '/banners/promo_banner_4.jpg'
 ];
 
 const CATEGORIES = [

@@ -5,10 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 const BANNERS = [
-  '/banners/trolley_banner_1.jpg',
-  '/banners/trolley_banner_2.jpg',
-  '/banners/trolley_banner_3.jpg',
-  '/banners/trolley_banner_4.jpg'
+  '/banners/promo_banner_1.jpg',
+  '/banners/promo_banner_2.jpg',
+  '/banners/promo_banner_3.jpg',
+  '/banners/promo_banner_4.jpg'
 ];
 
 export const BannerSlider = () => {

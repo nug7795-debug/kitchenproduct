@@ -265,15 +265,6 @@ const LiveSaleTimer = () => {
   );
 };
 
-const shuffleArray = (array: any[]) => {
-  const arr = [...array];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-};
-
 export default function Home() {
   const [products, setProducts] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -281,7 +272,8 @@ export default function Home() {
   // Load cached products immediately on mount for 0-second fast render on slow networks
   React.useEffect(() => {
     try {
-      const cached = localStorage.getItem('fast_cached_homepage_products');
+      localStorage.removeItem('fast_cached_homepage_products');
+      const cached = localStorage.getItem('fast_cached_homepage_products_v2');
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -401,7 +393,8 @@ export default function Home() {
             product_images (image_url, is_featured)
           `)
           .eq('is_active', true)
-          .order('created_at', { ascending: false });
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true });
 
         let data = response.data;
         let error = response.error;
@@ -422,7 +415,8 @@ export default function Home() {
                 product_images (image_url, is_featured)
               `)
               .eq('is_active', true)
-              .order('created_at', { ascending: false });
+              .order('created_at', { ascending: false })
+              .order('id', { ascending: true });
             data = (fallbackResponse.data || []).map((item: any) => ({
               ...item,
               is_limited_time_deal: false,
@@ -441,10 +435,9 @@ export default function Home() {
               ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
           );
           const processed = applyDynamicBadges(cleanData, badgesConfig);
-          const shuffled = shuffleArray(processed);
-          setProducts(shuffled);
+          setProducts(processed);
           try {
-            localStorage.setItem('fast_cached_homepage_products', JSON.stringify(shuffled));
+            localStorage.setItem('fast_cached_homepage_products_v2', JSON.stringify(processed));
           } catch (e) {
             // Ignore storage quota
           }

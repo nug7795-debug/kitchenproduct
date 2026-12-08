@@ -741,11 +741,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     [customReviews, reviewBundle.reviews]
   );
 
-  const reviewGalleryImages = React.useMemo(
-    () => combinedReviews.map(r => r.image_url).filter((u): u is string => Boolean(u)),
-    [combinedReviews]
-  );
-
   const fetchReviews = async () => {
     try {
       // Load user-submitted reviews saved locally for this product
@@ -1492,81 +1487,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
             {/* Ratings & Reviews Section */}
             <section id="ratings-reviews" className="w-full bg-white px-4 py-4 border-t border-slate-100">
-              <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                 <h3 className="text-[17px] font-black text-slate-900">Ratings &amp; Reviews</h3>
-                <button
-                  type="button"
-                  onClick={() => setShowRateModal(true)}
-                  className="px-3 py-1.5 text-[12px] font-bold text-[#2874f0] bg-white border border-slate-200 rounded shadow-2xs hover:bg-blue-50/50 active:scale-95 transition cursor-pointer"
-                >
-                  Rate Product
-                </button>
               </div>
-
-              {/* Overall Rating Summary & Breakdown Bars */}
-              <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
-                <div className="flex flex-col items-center justify-center min-w-[96px] pr-3 border-r border-slate-100">
-                  <div className="flex items-center gap-1 text-[28px] font-black text-slate-900 leading-none">
-                    <span>{reviewBundle.averageRating.toFixed(1)}</span>
-                    <Star className="w-5 h-5 fill-slate-900 text-slate-900" />
-                  </div>
-                  <p className="text-[11px] font-semibold text-slate-500 mt-1.5 text-center leading-tight">
-                    {(reviewBundle.totalRatings + customReviews.length).toLocaleString('en-IN')} Ratings &amp;
-                    <br />
-                    {(reviewBundle.totalReviews + customReviews.length).toLocaleString('en-IN')} Reviews
-                  </p>
-                </div>
-
-                <div className="flex-1 flex flex-col gap-1.5">
-                  {(['5', '4', '3', '2', '1'] as const).map((starKey) => {
-                    const count = reviewBundle.starDistribution[starKey];
-                    const pct = Math.min(100, Math.max(4, Math.round((count / Math.max(1, reviewBundle.totalRatings)) * 100)));
-                    const barColor =
-                      starKey === '5' || starKey === '4' || starKey === '3'
-                        ? 'bg-[#388e3c]'
-                        : starKey === '2'
-                        ? 'bg-[#ff9f00]'
-                        : 'bg-[#ff6161]';
-                    return (
-                      <div key={starKey} className="flex items-center gap-2 text-[11px] font-bold text-slate-700">
-                        <span className="w-6 shrink-0 flex items-center gap-0.5">
-                          {starKey}
-                          <Star className="w-2.5 h-2.5 fill-slate-700 text-slate-700" />
-                        </span>
-                        <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${pct}%` }} />
-                        </div>
-                        <span className="w-9 text-right text-[10.5px] font-medium text-slate-400 tabular-nums">
-                          {count}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Customer Review Photos Strip */}
-              {reviewGalleryImages.length > 0 && (
-                <div className="py-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                    {reviewGalleryImages.slice(0, 6).map((imgUrl, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setPreviewReviewImage(imgUrl)}
-                        className="w-16 h-16 shrink-0 rounded-md overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer p-0"
-                      >
-                        <img
-                          src={imgUrl}
-                          alt={`Customer photo ${idx + 1}`}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Individual Product-Specific Reviews (Date always "Today") */}
               <div className="divide-y divide-slate-100">

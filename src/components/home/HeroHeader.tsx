@@ -1,14 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronRight, ChevronLeft, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 
-const BANNERS = [
-  '/banners/promo_banner_1.jpg',
-  '/banners/promo_banner_2.jpg',
-  '/banners/promo_banner_3.jpg',
-  '/banners/promo_banner_4.jpg'
-];
+const HERO_BANNER = '/banners/promo_banner_1.jpg';
 
 const CATEGORIES = [
   { name: 'Mobiles', img: '/cat_mobiles.jpg' },
@@ -101,24 +96,6 @@ const TravelPlaneIcon = ({ className }: { className?: string }) => (
 );
 
 export const HeroHeader = () => {
-  const [currentSlide, setCurrentSlide] = React.useState(0);
-
-  // Auto-play banner slide show every 3 seconds
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % BANNERS.length);
-    }, 3000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + BANNERS.length) % BANNERS.length);
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % BANNERS.length);
-  };
-
   const scrollToProducts = () => {
     const el = document.getElementById('homeList') || document.getElementById('products-section');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -167,7 +144,7 @@ export const HeroHeader = () => {
         </div>
       </div>
 
-      {/* Hero Banner Carousel (Slide Show) matching goats-sale.com */}
+      {/* Hero Static Banner (Trolley only, no slide mode) */}
       <div
         className="fk-banner-carousel max-w-[520px] mx-auto pt-1 pb-1 px-2.5"
         style={{
@@ -176,56 +153,15 @@ export const HeroHeader = () => {
         }}
       >
         <div className="relative w-full rounded-[10px] overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.10)] bg-white aspect-[960/460]">
-          {/* Banner Images */}
-          {BANNERS.map((bannerUrl, index) => (
-            <div
-              key={bannerUrl}
-              className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
-                index === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
-              }`}
-            >
-              <img
-                src={bannerUrl}
-                alt={`Banner ${index + 1}`}
-                loading={index === 0 ? "eager" : "lazy"}
-                decoding="async"
-                // @ts-ignore
-                fetchpriority={index === 0 ? "high" : "low"}
-                className="w-full h-full object-cover select-none pointer-events-none"
-              />
-            </div>
-          ))}
-
-          {/* Left Arrow Button */}
-          <button
-            onClick={prevSlide}
-            className="absolute left-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/35 text-white flex items-center justify-center hover:bg-black/50 transition-colors"
-          >
-            <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
-          </button>
-
-          {/* Right Arrow Button */}
-          <button
-            onClick={nextSlide}
-            className="absolute right-1 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/35 text-white flex items-center justify-center hover:bg-black/50 transition-colors"
-          >
-            <ChevronRight className="w-5 h-5 stroke-[2.5]" />
-          </button>
-
-          {/* Slide Indicator Dots */}
-          <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
-            {BANNERS.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setCurrentSlide(i)}
-                className={`transition-all duration-300 rounded-full ${
-                  currentSlide === i
-                    ? 'w-5 h-1.5 bg-white shadow-sm'
-                    : 'w-1.5 h-1.5 bg-white/60 hover:bg-white/90'
-                }`}
-              />
-            ))}
-          </div>
+          <img
+            src={HERO_BANNER}
+            alt="Trolley Fest Banner"
+            loading="eager"
+            decoding="async"
+            // @ts-ignore
+            fetchpriority="high"
+            className="w-full h-full object-cover select-none pointer-events-none"
+          />
         </div>
       </div>
 

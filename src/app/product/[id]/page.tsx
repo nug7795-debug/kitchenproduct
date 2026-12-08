@@ -560,7 +560,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     const homeOfferUrl = `${window.location.origin}${HOME_OFFER_PATH}`;
     const shareData = {
       title: 'Big Sale is Live',
-      text: product ? `Big Sale is Live - ${product.name}` : 'Big discounts on Trolley Luggage Sets, Wireless Earbuds, Smartwatches, Kitchen Cookware & Home Appliances.',
+      text: product ? `Big Sale is Live - ${product.name}` : 'Big Discounts & Fast Delivery',
       url: homeOfferUrl,
     };
     try {

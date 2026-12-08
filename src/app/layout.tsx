@@ -44,7 +44,6 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* Preload critical above-the-fold header & hero banner images for instant rendering */}
-        <link rel="preload" href="/uploads/fk_splash_logo.png" as="image" />
         <link rel="preload" href="/uploads/product_ready_placeholder.png" as="image" />
         <link rel="preload" href="/banner_freedom_site.jpg" as="image" />
         <link rel="preload" href="/cat_mobiles.jpg" as="image" />

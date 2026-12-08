@@ -303,48 +303,6 @@ iframe[title*="Netlify"],
   clip-path: path("M0 0Z") !important;
 }
 
-/* ========== FIRST-TIME WEBSITE OPEN SPLASH LOADER (dhamaka-offers style) ========== */
-.fk-loader-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 100001;
-  background: #2874f0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-family: Arial, sans-serif;
-  transition: opacity 0.25s ease-out, visibility 0.25s ease-out;
-}
-.fk-loader-screen.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-.fk-loader-screen .loader-logo {
-  width: 60px;
-  height: auto;
-  animation: fkLoaderPulse 1.2s infinite;
-  object-fit: contain;
-}
-@keyframes fkLoaderPulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 0.8;
-  }
-}
-.fk-loader-screen .loader-text {
-  font-weight: bold;
-  color: #fff;
-  font-size: 15px;
-  margin-top: 15px;
-  letter-spacing: 0.5px;
-}
-
 /* Homepage 3-dot loader */
 .premium-loader {
   padding: 16px 0 20px;

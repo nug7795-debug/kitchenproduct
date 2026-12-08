@@ -166,12 +166,9 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   
   const discount = (displaySalePrice && displayPrice && displayPrice > displaySalePrice) ? Math.round(((displayPrice - displaySalePrice) / displayPrice) * 100) : 99;
 
-  const numericId = typeof id === 'number' ? id : (id?.charCodeAt(0) || 0);
   const totalRatings = product.total_ratings || 500;
 
   const offerPrice = displaySalePrice;
-  const isLowStock = numericId % 4 === 0;
-  const isSpecialOffer = numericId % 3 === 0;
 
   return (
     <Link 
@@ -238,11 +235,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           <span className="wow-text text-[12px] text-[#1a4fb8]">
             with offer
           </span>
-        </div>
-
-        {/* Tag (Special offer / Best deals / Only 2 left) */}
-        <div className="stock-text text-[12px] font-semibold mb-[4px]" style={{ color: isLowStock ? '#d32f2f' : '#388e3c' }}>
-          {isLowStock ? 'Only 2 left' : (isSpecialOffer ? 'Special offer' : 'Best deals')}
         </div>
 
         {/* Delivery Row */}

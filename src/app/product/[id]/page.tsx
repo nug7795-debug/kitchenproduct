@@ -78,6 +78,40 @@ const DeliveryTruckIcon = () => (
 
 
 
+const SimilarRatingStars = ({ rating, idPrefix }: { rating: number; idPrefix: string }) => {
+  const safePrefix = idPrefix.replace(/[^a-zA-Z0-9_-]/g, '');
+  return (
+    <div className="flex items-center gap-[1px] shrink-0" aria-label={`Rated ${rating.toFixed(1)} out of 5`}>
+      {[1, 2, 3, 4, 5].map((starIdx) => {
+        const isFull = rating >= starIdx;
+        const isHalf = !isFull && rating >= starIdx - 0.7;
+        const gradId = `sim-star-${safePrefix}-${starIdx}`;
+        return (
+          <svg
+            key={starIdx}
+            viewBox="0 0 24 24"
+            className="w-[11px] h-[11px] shrink-0"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {isHalf && (
+              <defs>
+                <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="50%" stopColor="#26a541" />
+                  <stop offset="50%" stopColor="#d4d5d9" />
+                </linearGradient>
+              </defs>
+            )}
+            <path
+              d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+              fill={isFull ? '#26a541' : isHalf ? `url(#${gradId})` : '#d4d5d9'}
+            />
+          </svg>
+        );
+      })}
+    </div>
+  );
+};
+
 interface SimilarProductsProps {
   currentProductId: string;
   categoryId: string;
@@ -88,7 +122,6 @@ interface SimilarProductsProps {
 const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentProductName = '' }: SimilarProductsProps) => {
   const [products, setProducts] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
-  const router = useRouter();
 
   React.useEffect(() => {
     const fetchSimilarProducts = async () => {
@@ -132,7 +165,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
           }));
           const sameCategory = formatted.filter((p: any) => categoryId && p.category_id === categoryId);
           const otherCategory = formatted.filter((p: any) => !categoryId || p.category_id !== categoryId);
-          setProducts([...sameCategory, ...otherCategory]);
+          setProducts([...sameCategory, ...otherCategory].slice(0, 7));
         }
       } catch (err) {
         console.error('Error fetching similar products:', err);
@@ -152,7 +185,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
         </div>
         <div className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-2.5 pb-2 no-scrollbar">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="w-[160px] min-w-[160px] h-[280px] bg-slate-100 animate-pulse rounded-lg shrink-0" />
+            <div key={i} className="w-[172px] min-w-[172px] h-[240px] bg-slate-100 animate-pulse rounded-[8px] shrink-0" />
           ))}
         </div>
       </div>
@@ -170,11 +203,71 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
         className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-2.5 pb-2 no-scrollbar scroll-smooth snap-x snap-mandatory"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {products.map((item) => (
-          <div key={item.id} className="w-[160px] min-w-[160px] max-w-[160px] shrink-0 snap-start flex flex-col">
-            <ProductCard product={item} />
-          </div>
-        ))}
+        {products.map((item) => {
+          const imageUrl =
+            item.product_images?.find((img: any) => img.is_featured)?.image_url ||
+            item.product_images?.[0]?.image_url ||
+            item.images?.[0] ||
+            item.imageUrl ||
+            'https://via.placeholder.com/300';
+          const displayPrice = Number(item.price || 0);
+          const displaySalePrice = Number(item.sale_price || item.salePrice || displayPrice);
+          const discount =
+            displaySalePrice > 0 && displayPrice > displaySalePrice
+              ? Math.round(((displayPrice - displaySalePrice) / displayPrice) * 100)
+              : 0;
+          const rawRating = Number(item.average_rating ?? item.rating ?? 4.5);
+          const ratingValue = Number.isFinite(rawRating) && rawRating > 0 && rawRating <= 5 ? rawRating : 4.5;
+
+          return (
+            <div key={item.id} className="w-[172px] min-w-[172px] max-w-[172px] shrink-0 snap-start flex flex-col">
+              <Link
+                href={`/product/${item.id}`}
+                className="flex flex-col w-full h-full text-left bg-white p-2.5 rounded-[8px] border border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.06)] active:shadow-md cursor-pointer overflow-hidden select-none transition-all"
+                style={{ textDecoration: 'none', color: 'inherit' }}
+              >
+                <div className="w-full h-[135px] flex items-center justify-center mb-2.5 overflow-hidden">
+                  <img
+                    src={imageUrl}
+                    alt={item.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-w-full max-h-full w-auto h-auto object-contain"
+                  />
+                </div>
+                <div className="text-[13px] font-normal text-[#212121] leading-[1.35] line-clamp-2 min-h-[35px] mb-1.5 break-words">
+                  {item.name}
+                </div>
+                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mb-2 min-w-0">
+                  {discount > 0 && (
+                    <span className="text-[12.5px] font-semibold text-[#388e3c] shrink-0">
+                      {discount}% off
+                    </span>
+                  )}
+                  {displayPrice > displaySalePrice && (
+                    <span className="text-[12.5px] font-normal text-[#878787] line-through shrink-0">
+                      ₹{Math.round(displayPrice).toLocaleString('en-IN')}
+                    </span>
+                  )}
+                  <span className="text-[15px] font-bold text-[#111111] shrink-0">
+                    ₹{Math.round(displaySalePrice).toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <div className="mt-auto pt-0.5 flex items-center gap-1 flex-nowrap min-w-0">
+                  <SimilarRatingStars rating={ratingValue} idPrefix={String(item.id)} />
+                  <span className="text-[11px] font-medium text-[#878787] shrink-0">
+                    ({ratingValue.toFixed(1)})
+                  </span>
+                  <img
+                    src="/uploads/fa_www.png"
+                    alt="Assured"
+                    className="h-[14px] w-auto object-contain shrink-0 ml-0.5"
+                  />
+                </div>
+              </Link>
+            </div>
+          );
+        })}
       </div>
 
       

@@ -4,7 +4,7 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShoppingCart, Heart, Search, ArrowLeft, Star, ChevronRight, ChevronDown, ChevronUp, MapPin, Tag, ShieldCheck, ThumbsUp, ThumbsDown, X, Upload, Share2, Wrench, CircleSlash, Truck } from 'lucide-react';
+import { ShoppingCart, Heart, Search, ArrowLeft, Star, ChevronRight, ChevronDown, ChevronUp, MapPin, Tag, ShieldCheck, X, Upload, Share2, Wrench, CircleSlash, Truck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/button';
 import { cn, getDynamicDeliveryDate } from "../../../lib/utils";
@@ -713,7 +713,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [showRateModal, setShowRateModal] = React.useState(false);
   const [visibleReviewsCount, setVisibleReviewsCount] = React.useState(4);
   const [customReviews, setCustomReviews] = React.useState<ProductReviewItem[]>([]);
-  const [reviewVotes, setReviewVotes] = React.useState<Record<string, { likes: number; dislikes: number; voted?: 'like' | 'dislike' }>>({});
   const [previewReviewImage, setPreviewReviewImage] = React.useState<string | null>(null);
   const [reviewForm, setReviewForm] = React.useState({
     rating: 5,
@@ -782,35 +781,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     } catch (err) {
       console.error('Error initializing reviews:', err);
     }
-  };
-
-  const handleLike = (review: ProductReviewItem, isLike: boolean) => {
-    setReviewVotes(prev => {
-      const current = prev[review.id] || {
-        likes: review.likes,
-        dislikes: review.dislikes
-      };
-      if (isLike) {
-        if (current.voted === 'like') return prev;
-        return {
-          ...prev,
-          [review.id]: {
-            likes: current.likes + 1,
-            dislikes: current.voted === 'dislike' ? Math.max(0, current.dislikes - 1) : current.dislikes,
-            voted: 'like'
-          }
-        };
-      }
-      if (current.voted === 'dislike') return prev;
-      return {
-        ...prev,
-        [review.id]: {
-          likes: current.voted === 'like' ? Math.max(0, current.likes - 1) : current.likes,
-          dislikes: current.dislikes + 1,
-          voted: 'dislike'
-        }
-      };
-    });
   };
 
   const handleReviewImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1602,10 +1572,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               {/* Individual Product-Specific Reviews (Date always "Today") */}
               <div className="divide-y divide-slate-100">
                 {combinedReviews.slice(0, visibleReviewsCount).map((review) => {
-                  const voteState = reviewVotes[review.id];
-                  const likesCount = voteState ? voteState.likes : review.likes;
-                  const dislikesCount = voteState ? voteState.dislikes : review.dislikes;
-
                   return (
                     <div key={review.id} className="py-3.5">
                       <div className="flex items-center gap-2 mb-1.5">
@@ -1649,29 +1615,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                           </span>
                           <span className="text-slate-300">•</span>
                           <span className="font-semibold text-slate-600">{formatReviewDate(review.dateLabel)}</span>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleLike(review, true)}
-                            className={`inline-flex items-center gap-1 text-[11.5px] bg-transparent border-none p-0 cursor-pointer ${
-                              voteState?.voted === 'like' ? 'text-[#2874f0] font-bold' : 'text-slate-500'
-                            }`}
-                          >
-                            <ThumbsUp className="w-3.5 h-3.5" />
-                            <span>{likesCount}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleLike(review, false)}
-                            className={`inline-flex items-center gap-1 text-[11.5px] bg-transparent border-none p-0 cursor-pointer ${
-                              voteState?.voted === 'dislike' ? 'text-red-500 font-bold' : 'text-slate-500'
-                            }`}
-                          >
-                            <ThumbsDown className="w-3.5 h-3.5" />
-                            <span>{dislikesCount}</span>
-                          </button>
                         </div>
                       </div>
                     </div>

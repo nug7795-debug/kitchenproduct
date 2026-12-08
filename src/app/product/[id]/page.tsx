@@ -1144,13 +1144,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <path d="M17.556 7.847H1M7.45 1L1 7.877l6.45 6.817" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
                 </svg>
               </button>
-             <Link
-               href={HOME_OFFER_PATH}
-               className="flex-shrink-0 inline-flex items-center justify-center h-[30px] px-3 rounded-[8px] bg-[#FFE51F] shadow-[0_1px_4px_rgba(0,0,0,0.08)] cursor-pointer active:scale-95 transition-transform"
-             >
-               <span className="text-[14px] font-bold italic tracking-[-0.01em] text-[#1A1A1A] leading-none">
-                 Flpkart
-               </span>
+             <Link href={HOME_OFFER_PATH} className="flex-shrink-0">
+               <img
+                 src="/uploads/fliplpogo.png"
+                 alt="Flpkart Logo"
+                 className="h-[30px] w-auto object-contain cursor-pointer"
+               />
              </Link>
            </div>
            

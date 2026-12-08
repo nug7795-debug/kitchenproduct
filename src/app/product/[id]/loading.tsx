@@ -16,11 +16,11 @@ export function ProductPreloaderShell() {
                 <path d="M17.556 7.847H1M7.45 1L1 7.877l6.45 6.817" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <div className="flex-shrink-0 inline-flex items-center justify-center h-[30px] px-3 rounded-[8px] bg-[#FFE51F] shadow-[0_1px_4px_rgba(0,0,0,0.08)]">
-              <span className="text-[14px] font-bold italic tracking-[-0.01em] text-[#1A1A1A] leading-none">
-                Flpkart
-              </span>
-            </div>
+            <img
+              src="/uploads/fliplpogo.png"
+              alt="Flpkart"
+              className="h-[30px] w-auto object-contain"
+            />
           </div>
           <div className="flex items-center gap-4">
             <svg height="24" viewBox="0 0 32 32" width="24" fill="none" xmlns="http://www.w3.org/2000/svg">

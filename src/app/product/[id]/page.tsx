@@ -1340,38 +1340,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <div style={{ color: '#878787', fontSize: '11px' }}>With UPI Payment & More</div>
               </div>
             </div>
-            
-
-
-            {/* 3. Instant EMI for you ! Card */}
-            <div className="w-full bg-white select-none py-3 px-3.5 border-t border-b border-slate-200 mt-2">
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 flex items-start gap-3.5 shadow-2xs">
-                {/* Flpkart EMI HD Logo */}
-                <img 
-                  src="/uploads/flipkart_emi_logo_hd.png" 
-                  alt="Flpkart EMI" 
-                  className="w-9 h-9 object-contain rounded-md shrink-0 mt-0.5" 
-                />
-                <div className="flex-1 space-y-0.5">
-                  <h4 className="text-[14px] font-bold text-[#212121] leading-snug">
-                    Instant EMI for you !
-                  </h4>
-                  <p className="text-[11.5px] font-medium text-[#878787] flex items-center gap-1.5 flex-wrap">
-                    <span>No Cost EMI*</span>
-                    <span className="text-slate-300">|</span>
-                    <span>Unlock ₹1 lakh</span>
-                  </p>
-                  <span 
-                    className="text-[12.5px] font-bold text-[#2874f0] inline-block pt-0.5 pointer-events-none cursor-default select-none"
-                  >
-                    Click here for Flpkart EMI
-                  </span>
-                </div>
-              </div>
-            </div>
-
             {/* 4. Trust Badges */}
-            <div className="w-full bg-white py-4.5 px-4 select-none border-b border-slate-100">
+            <div className="w-full bg-white py-4.5 px-4 select-none border-t border-slate-200 mt-2 border-b border-slate-100">
               <div className="flex items-center justify-between gap-2">
                 {/* 10-Day Return */}
                 <div className="flex-1 flex flex-col items-center text-center cursor-pointer">

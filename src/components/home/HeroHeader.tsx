@@ -144,7 +144,7 @@ export const HeroHeader = () => {
           >
             <FlipkartFIcon className="w-[26px] h-[24px] shrink-0" />
             <span className="mt-[1px] text-[13.5px] font-bold italic tracking-[-0.01em] text-[#1A1A1A] leading-none">
-              Flipkart
+              Flpkart
             </span>
           </button>
 

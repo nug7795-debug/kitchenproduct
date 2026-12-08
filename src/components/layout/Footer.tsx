@@ -31,7 +31,7 @@ export const Footer = () => {
         onClick={handleFooterOptionClick}
         className="text-[12px] font-normal text-[#878787] bg-transparent border-none p-0 cursor-pointer"
       >
-        © 2007–2026 Flipkart.com — All Rights Reserved
+        © 2007–2026 Flpkart.com — All Rights Reserved
       </button>
     </footer>
   );

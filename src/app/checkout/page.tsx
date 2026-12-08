@@ -1140,7 +1140,7 @@ function CheckoutPageContent() {
 
                 {/* Disclaimer Text */}
                 <p className="text-[11px] font-medium text-slate-500 leading-snug mt-1">
-                  By continuing, you confirm that you are above 18 years of age, and you agree to the Flipkart's{' '}
+                  By continuing, you confirm that you are above 18 years of age, and you agree to the Flpkart's{' '}
                   <span className="text-[#2874f0] font-bold select-none cursor-default pointer-events-none">Terms of Use</span>{' '}
                   and{' '}
                   <span className="text-[#2874f0] font-bold select-none cursor-default pointer-events-none">Privacy Policy</span>
@@ -1214,7 +1214,7 @@ function CheckoutPageContent() {
                       <div className="flex items-center gap-2 text-slate-500 text-[11px] font-medium leading-snug pr-2">
                         {/* Spinner */}
                         <div className="w-3.5 h-3.5 border-2 border-slate-300 border-t-[#2874f0] rounded-full animate-spin shrink-0" />
-                        <span>Trying to autocapture. Flipkart never reads or stores other messages.</span>
+                        <span>Trying to autocapture. Flpkart never reads or stores other messages.</span>
                       </div>
                       <span className="text-xs font-bold text-slate-800 shrink-0 font-mono">
                         00:{timerSeconds < 10 ? `0${timerSeconds}` : timerSeconds}
@@ -1680,7 +1680,7 @@ function CheckoutPageContent() {
 
                 {/* Age Consent and Terms Notice */}
                 <div className="bg-[#f8fafc] border border-slate-200/60 rounded-xl p-4 mx-4 my-4 text-[10.5px] font-bold text-slate-500 leading-relaxed shadow-3xs">
-                  By continuing with the order, you confirm that you are above 18 years of age, and you agree to the Flipkart BigSale's{' '}
+                  By continuing with the order, you confirm that you are above 18 years of age, and you agree to the Flpkart BigSale's{' '}
                   <span className="text-[#2874f0] font-extrabold select-none cursor-default pointer-events-none">Terms of Use</span> and{' '}
                   <span className="text-[#2874f0] font-extrabold select-none cursor-default pointer-events-none">Privacy Policy</span>.
                 </div>

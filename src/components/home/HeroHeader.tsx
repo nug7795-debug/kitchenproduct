@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
 import { ChevronRight, ChevronLeft, Search } from 'lucide-react';
 
 const BANNERS = [
@@ -102,7 +101,6 @@ const TravelPlaneIcon = ({ className }: { className?: string }) => (
 );
 
 export const HeroHeader = () => {
-  const router = useRouter();
   const [currentSlide, setCurrentSlide] = React.useState(0);
 
   // Auto-play banner slide show every 3 seconds
@@ -130,10 +128,10 @@ export const HeroHeader = () => {
     <div className="w-full bg-white pb-0 select-none font-sans max-w-[520px] mx-auto">
       {/* Top Header matching reference screenshot (Flipkart & Travel buttons + Search bar) */}
       <div
-        className="w-full pt-[14px] pb-[10px] px-[20px] select-none"
+        className="w-full pt-[14px] pb-[12px] px-[20px] select-none"
         style={{
           background:
-            'linear-gradient(180deg, #5EB0FA 0%, #92CAFD 16%, #C6E4FE 28%, #DEEFFF 38%, #DEEFFF 64%, #F1F8FF 84%, #FFFFFF 100%)',
+            'linear-gradient(180deg, #5EB0FA 0%, #8AC6FC 24%, #B8DDFE 56%, #D4EBFF 82%, #E3F2FF 100%)',
         }}
       >
         <div className="grid grid-cols-2 gap-[16px]">
@@ -161,18 +159,22 @@ export const HeroHeader = () => {
         </div>
 
         {/* Search Bar */}
-        <button
-          type="button"
-          onClick={() => router.push('/search')}
-          className="mt-[12px] w-full h-[46px] flex items-center gap-2.5 px-3.5 rounded-[14px] bg-white border-[1.5px] border-[#66AEEB] text-left shadow-[0_1px_4px_rgba(0,0,0,0.03)] cursor-pointer"
+        <div
+          className="mt-[12px] w-full h-[46px] flex items-center gap-2.5 px-3.5 rounded-[14px] bg-white border-[1.5px] border-[#66AEEB] text-left shadow-[0_1px_4px_rgba(0,0,0,0.03)] pointer-events-none select-none"
         >
           <Search className="w-[20px] h-[20px] text-[#35699E] stroke-[1.75] shrink-0" />
           <span className="text-[14.5px] text-[#4A4A4A] font-normal">Search for Products</span>
-        </button>
+        </div>
       </div>
 
       {/* Hero Banner Carousel (Slide Show) matching goats-sale.com */}
-      <div className="fk-banner-carousel max-w-[520px] mx-auto mt-2 px-2.5">
+      <div
+        className="fk-banner-carousel max-w-[520px] mx-auto pt-1 pb-1 px-2.5"
+        style={{
+          background:
+            'linear-gradient(180deg, #E3F2FF 0%, #EEF7FF 38%, #FFFFFF 75%, #FFFFFF 100%)',
+        }}
+      >
         <div className="relative w-full rounded-[10px] overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.10)] bg-white aspect-[960/460]">
           {/* Banner Images */}
           {BANNERS.map((bannerUrl, index) => (

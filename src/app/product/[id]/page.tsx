@@ -1755,7 +1755,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
         {/* Copyright Bar */}
         <div className="py-2.5 text-center text-[12px] text-slate-400 font-normal select-none">
-          © 2007–2026 Flipkart.com — All Rights Reserved
+          © 2007–2026 Flpkart.com — All Rights Reserved
         </div>
 
         {/* Payment Icons - Static and Compact (No auto slide) */}

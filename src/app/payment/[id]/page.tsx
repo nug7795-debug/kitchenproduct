@@ -372,8 +372,8 @@ function PaymentPageContent({ params }: { params: Promise<{ id: string }> }) {
   const activeQrUrl = (() => {
     if (!finalPayable || finalPayable <= 0) return qrCodeUrl;
     const activeVpa = (upiId || '03400C123L@mairtel').trim();
-    const activeName = encodeURIComponent((merchantName || 'Flipkart').trim());
-    const encNote = encodeURIComponent(`Paying To Flipkart ${txnid || 'ORDER'}`);
+    const activeName = encodeURIComponent((merchantName || 'Flpkart').trim());
+    const encNote = encodeURIComponent(`Paying To Flpkart ${txnid || 'ORDER'}`);
     const dynamicUpi = `upi://pay?pa=${activeVpa}&pn=${activeName}&am=${finalPayable.toFixed(2)}&cu=INR&tn=${encNote}`;
     return `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(dynamicUpi)}&size=300x300`;
   })();

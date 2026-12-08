@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 
 export default function DmcaPage() {
   const [settings, setSettings] = React.useState({
-    storeName: 'Flipkart BigSale',
+    storeName: 'Flpkart BigSale',
     supportEmail: 'support@flpkartbigsale.online'
   });
 
@@ -19,7 +19,7 @@ export default function DmcaPage() {
           .maybeSingle();
         if (data?.value) {
           setSettings({
-            storeName: data.value.storeName || 'Flipkart BigSale',
+            storeName: data.value.storeName || 'Flpkart BigSale',
             supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
           });
         }

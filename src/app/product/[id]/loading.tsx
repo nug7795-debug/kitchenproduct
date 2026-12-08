@@ -18,7 +18,7 @@ export function ProductPreloaderShell() {
             </div>
             <img
               src="/uploads/fliplpogo.png"
-              alt="Flipkart"
+              alt="Flpkart"
               className="h-[30px] w-auto object-contain"
             />
           </div>

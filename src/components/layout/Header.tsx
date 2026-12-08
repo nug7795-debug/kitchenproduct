@@ -8,7 +8,7 @@ export const Header = () => {
       <div className="max-w-[520px] mx-auto p-0 leading-none bg-white">
         <img 
           src="/header_top_site.jpg" 
-          alt="Flipkart Header" 
+          alt="Flpkart Header" 
           className="w-full h-auto block"
         />
       </div>

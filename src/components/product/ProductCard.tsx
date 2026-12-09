@@ -149,6 +149,23 @@ const TrolleyCountdownBadge = () => {
   );
 };
 
+const PRODUCT_TAGS = [
+  { label: 'Only 2 left', color: '#d32f2f' },
+  { label: 'Hot Deal', color: '#388e3c' },
+  { label: 'Only 3 left', color: '#d32f2f' },
+  { label: 'Special offer', color: '#388e3c' },
+  { label: 'Best deals', color: '#388e3c' },
+] as const;
+
+const getProductTag = (productId?: string | number) => {
+  let hash = 0;
+  const idStr = String(productId || '1');
+  for (let i = 0; i < idStr.length; i++) {
+    hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return PRODUCT_TAGS[Math.abs(hash) % PRODUCT_TAGS.length];
+};
+
 export const ProductCard = ({ product }: ProductCardProps) => {
   if (!product) return null;
 
@@ -169,6 +186,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const totalRatings = product.total_ratings || 500;
 
   const offerPrice = displaySalePrice;
+  const productTag = getProductTag(id);
 
   return (
     <Link 
@@ -235,6 +253,14 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           <span className="wow-text text-[12px] text-[#1a4fb8]">
             with offer
           </span>
+        </div>
+
+        {/* Tag (Only 2 left / Only 3 left / Hot Deal / Special offer / Best deals) */}
+        <div
+          className="stock-text text-[12px] font-semibold mb-[4px]"
+          style={{ color: productTag.color }}
+        >
+          {productTag.label}
         </div>
 
         {/* Delivery Row */}

@@ -6,11 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:cf": "opennextjs-cloudflare build",
+    "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@babel/core": "^7.29.0",
     "@babel/runtime": "^7.29.2",
+    "@opennextjs/cloudflare": "^1.14.4",
     "@radix-ui/react-slot": "^1.2.4",
     "@supabase/supabase-js": "^2.105.4",
     "@tailwindcss/postcss": "^4",
@@ -44,5 +48,8 @@
     "ua-parser-js": "^2.0.9",
     "unified-upi-payment": "^1.0.0",
     "uuid": "^14.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.49.1"
   }
 }

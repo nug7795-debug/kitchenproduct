@@ -8,9 +8,9 @@ import { ShoppingCart, Heart, Search, ArrowLeft, Star, ChevronRight, ChevronDown
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/button';
 import { cn, getDynamicDeliveryDate } from "../../../lib/utils";
-import { supabase } from '../../../lib/supabase';
+import { fetchStorefrontCatalog, fetchStorefrontProduct } from '../../../lib/storefront-client';
+import { proxyStorageUrl } from '../../../lib/image-url';
 import { ProductCard } from '../../../components/product/ProductCard';
-import { applyDynamicBadges } from '../../../lib/badge-helper';
 import { HOME_OFFER_PATH } from '../../../lib/routes';
 import { ProductPreloaderShell } from './loading';
 import { getProductReviewsBundle, ProductReviewItem } from '../../../lib/product-reviews';
@@ -127,40 +127,16 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
     const fetchSimilarProducts = async () => {
       try {
         setLoading(true);
-        // Fetch global settings
-        const settingsRes = await supabase
-          .from('settings')
-          .select('value')
-          .eq('key', 'global_settings')
-          .maybeSingle();
+        const { products: processed } = await fetchStorefrontCatalog();
 
-        const badgesConfig = settingsRes.data?.value?.badges || {
-          enableDynamicBadges: true,
-          trendingCount: 15,
-          newArrivalCount: 5,
-          bestSellerCount: 5
-        };
-
-        // Fetch all active products
-        const response = await supabase
-          .from('products')
-          .select(`
-            *,
-            categories (name, slug),
-            product_images (image_url, is_featured)
-          `)
-          .eq('is_active', true);
-
-        if (response.data) {
-          // Process all active products to calculate correct dynamic badges
-          const processed = applyDynamicBadges(response.data, badgesConfig);
+        if (processed) {
           // Filter out the current product
           const filtered = processed.filter((p: any) => p.id !== currentProductId);
           const formatted = filtered.map((item: any) => ({
             ...item,
             categoryName: item.categories?.name || categoryName || 'Kitchen',
             images: item.product_images?.length > 0 
-              ? item.product_images.map((img: any) => img.image_url)
+              ? item.product_images.map((img: any) => proxyStorageUrl(img.image_url))
               : ['https://via.placeholder.com/600']
           }));
           const sameCategory = formatted.filter((p: any) => categoryId && p.category_id === categoryId);
@@ -283,25 +259,14 @@ const MoreProductsForYou = ({ currentProductId }: { currentProductId: string }) 
     const fetchAll = async () => {
       try {
         setLoading(true);
-        const settingsRes = await supabase
-          .from('settings')
-          .select('value')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-        const badgesConfig = settingsRes.data?.value?.badges || { enableDynamicBadges: true, trendingCount: 15, newArrivalCount: 5, bestSellerCount: 5 };
+        const { products: processed } = await fetchStorefrontCatalog();
 
-        const response = await supabase
-          .from('products')
-          .select('*, categories (name, slug), product_images (image_url, is_featured)')
-          .eq('is_active', true);
-
-        if (response.data) {
-          const processed = applyDynamicBadges(response.data, badgesConfig);
+        if (processed) {
           const filtered = processed.filter((p: any) => p.id !== currentProductId);
           setProducts(filtered.map((item: any) => ({
             ...item,
             categoryName: item.categories?.name || 'Kitchen',
-            images: item.product_images?.length > 0 ? item.product_images.map((img: any) => img.image_url) : ['https://via.placeholder.com/600']
+            images: item.product_images?.length > 0 ? item.product_images.map((img: any) => proxyStorageUrl(img.image_url)) : ['https://via.placeholder.com/600']
           })));
         }
       } catch (err) {
@@ -755,24 +720,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       } catch (storageErr) {
         console.error('Error loading local reviews:', storageErr);
       }
-
-      // Fetch product variants for clothing sizes
-      try {
-        const { data: variantsData } = await supabase
-          .from('product_variants')
-          .select('*')
-          .eq('product_id', id);
-        if (variantsData && variantsData.length > 0) {
-          setVariants(variantsData);
-          const defaultVar = variantsData.find((v: any) => v.value === 'M') || variantsData[0];
-          if (defaultVar) {
-            setSelectedSize(defaultVar.value);
-            setSelectedVariantId(defaultVar.id);
-          }
-        }
-      } catch (e) {
-        console.error('Error fetching variants:', e);
-      }
     } catch (err) {
       console.error('Error initializing reviews:', err);
     }
@@ -860,78 +807,39 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const fetchProduct = async () => {
     setLoading(true);
     try {
-      // Fetch global settings
-      const settingsRes = await supabase
-        .from('settings')
-        .select('value')
-        .eq('key', 'global_settings')
-        .maybeSingle();
+      const [{ product: data, variants: vData }, catalogRes] = await Promise.all([
+        fetchStorefrontProduct(id),
+        fetchStorefrontCatalog().catch(() => null),
+      ]);
 
-      const badgesConfig = settingsRes.data?.value?.badges || {
-        enableDynamicBadges: true,
-        trendingCount: 15,
-        newArrivalCount: 5,
-        bestSellerCount: 5
-      };
+      if (data) {
+        const catalogMatch = catalogRes?.products?.find((p: any) => p.id === id);
+        const merged = catalogMatch
+          ? {
+              ...data,
+              is_trending: catalogMatch.is_trending,
+              is_new_arrival: catalogMatch.is_new_arrival,
+              is_best_seller: catalogMatch.is_best_seller,
+            }
+          : data;
 
-      // Fetch all active products to determine correct dynamic badges
-      const { data: allProducts, error: allErr } = await supabase
-        .from('products')
-        .select(`
-          *,
-          categories (name, slug),
-          product_images (image_url, is_featured)
-        `)
-        .eq('is_active', true);
+        const rawImage = merged.image || merged.product_images?.[0]?.image_url || '';
+        const proxiedImage = rawImage ? proxyStorageUrl(rawImage) : '';
+        const proxiedImages =
+          merged.product_images?.length > 0
+            ? merged.product_images.map((img: any) => proxyStorageUrl(img.image_url))
+            : proxiedImage
+              ? [proxiedImage]
+              : ['https://via.placeholder.com/600'];
 
-      if (allProducts && !allErr) {
-        const processed = applyDynamicBadges(allProducts, badgesConfig);
-        const currentProd = processed.find((p: any) => p.id === id);
-        if (currentProd) {
-          setProduct({
-            ...currentProd,
-            categoryName: currentProd.categories?.name || 'Kitchen',
-            image: currentProd.image || currentProd.product_images?.[0]?.image_url || '',
-            images: currentProd.product_images?.length > 0 
-              ? currentProd.product_images.map((img: any) => img.image_url)
-              : (currentProd.image ? [currentProd.image] : ['https://via.placeholder.com/600'])
-          });
-          setLoading(false);
-          return;
-        }
+        setProduct({
+          ...merged,
+          categoryName: merged.categories?.name || 'Kitchen',
+          image: proxiedImage,
+          images: proxiedImages,
+        });
       }
-    } catch (err) {
-      console.error('Error calculating dynamic badges in fetchProduct:', err);
-    }
 
-    // Fallback: If not found, fetch single product directly
-    const { data, error } = await supabase
-      .from('products')
-      .select(`
-        *,
-        categories (name, slug),
-        product_images (image_url, is_featured)
-      `)
-      .eq('id', id)
-      .single();
-
-    if (data) {
-      setProduct({
-        ...data,
-        categoryName: data.categories?.name || 'Kitchen',
-        image: data.image || data.product_images?.[0]?.image_url || '',
-        images: data.product_images?.length > 0 
-          ? data.product_images.map((img: any) => img.image_url)
-          : (data.image ? [data.image] : ['https://via.placeholder.com/600'])
-      });
-    }
-
-    // Always fetch product variants for sizes
-    try {
-      const { data: vData } = await supabase
-        .from('product_variants')
-        .select('*')
-        .eq('product_id', id);
       if (vData && vData.length > 0) {
         setVariants(vData);
         const defaultVar = vData.find((v: any) => v.value === 'M') || vData[0];
@@ -940,11 +848,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           setSelectedVariantId(defaultVar.id);
         }
       }
-    } catch (ve) {
-      console.error('Error fetching variants in fetchProduct:', ve);
+    } catch (err) {
+      console.error('Error fetching product details:', err);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   React.useEffect(() => {
@@ -964,14 +872,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       }
     }
 
-    // Subscribe to realtime changes for this product
-    const channel = supabase
-      .channel('product-detail-updates')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'products', filter: `id=eq.${id}` }, () => {
-        fetchProduct();
-      })
-      .subscribe();
-
     const handleStorageChange = () => {
       const cachedList = localStorage.getItem('cart_items');
       if (cachedList) {
@@ -988,7 +888,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      supabase.removeChannel(channel);
     };
   }, [id]);
 

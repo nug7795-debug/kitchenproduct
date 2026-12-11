@@ -3,6 +3,10 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
 
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
+};
+
 export async function GET() {
   try {
     const { data: upiRecord } = await supabaseAdmin
@@ -56,10 +60,10 @@ export async function GET() {
         domainVerification: pixelId.domainVerification || '',
         order: count || 0
       }
-    });
+    }, { headers: NO_STORE_HEADERS });
   } catch (error: any) {
     console.error('upichange GET error:', error);
-    return NextResponse.json({ status: 0, error: error.message }, { status: 500 });
+    return NextResponse.json({ status: 0, error: error.message }, { status: 500, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -86,9 +90,9 @@ export async function POST(request: Request) {
 
     if (error) throw error;
 
-    return NextResponse.json({ status: 1 });
+    return NextResponse.json({ status: 1 }, { headers: NO_STORE_HEADERS });
   } catch (error: any) {
     console.error('upichange POST error:', error);
-    return NextResponse.json({ status: 0, error: error.message }, { status: 500 });
+    return NextResponse.json({ status: 0, error: error.message }, { status: 500, headers: NO_STORE_HEADERS });
   }
 }

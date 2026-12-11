@@ -1,13 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { applyDynamicBadges } from '@/lib/badge-helper';
 import { normalizeProductMedia } from '@/lib/image-url';
 
 export const dynamic = 'force-dynamic';
 
-const CATALOG_CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
-  'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
 };
 
 const DEFAULT_BADGES_CONFIG = {
@@ -17,21 +16,7 @@ const DEFAULT_BADGES_CONFIG = {
   bestSellerCount: 5,
 };
 
-export async function GET(req: NextRequest) {
-  const cfCache = (globalThis as any).caches?.default;
-  const cacheKey = new Request(req.url, { method: 'GET' });
-
-  if (cfCache) {
-    try {
-      const cached = await cfCache.match(cacheKey);
-      if (cached && cached.status === 200) {
-        return cached;
-      }
-    } catch {
-      // Ignore cache read errors outside Workers runtime
-    }
-  }
-
+export async function GET() {
   try {
     const settingsRes = await supabaseAdmin
       .from('settings')
@@ -42,7 +27,7 @@ export async function GET(req: NextRequest) {
     if (settingsRes.error) {
       return NextResponse.json(
         { error: settingsRes.error.message || 'Database service unavailable' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        { status: 503, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -112,7 +97,7 @@ export async function GET(req: NextRequest) {
     if (error) {
       return NextResponse.json(
         { error: error.message || 'Failed to load products' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        { status: 503, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -126,25 +111,15 @@ export async function GET(req: NextRequest) {
     const processed = applyDynamicBadges(cleanData, badgesConfig);
     const normalized = processed.map((item: any) => normalizeProductMedia(item));
 
-    const jsonResponse = NextResponse.json(
+    return NextResponse.json(
       { products: normalized, badgesConfig },
-      { status: 200, headers: CATALOG_CACHE_HEADERS }
+      { status: 200, headers: NO_STORE_HEADERS }
     );
-
-    if (cfCache) {
-      try {
-        await cfCache.put(cacheKey, jsonResponse.clone());
-      } catch {
-        // Non-fatal outside Workers runtime
-      }
-    }
-
-    return jsonResponse;
   } catch (err: any) {
     console.error('Storefront catalog API error:', err);
     return NextResponse.json(
       { error: err?.message || 'Internal error' },
-      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 }

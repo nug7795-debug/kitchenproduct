@@ -78,15 +78,20 @@ export default function SettingsPage() {
   React.useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const apiRes = await fetch('/api/settings');
+        const apiRes = await fetch('/api/settings', { cache: 'no-store' });
         if (apiRes.ok) {
           const apiData = await apiRes.json();
-          if (apiData.success && apiData.global_settings) {
-            const dataVal = apiData.global_settings;
+          if (apiData.success && (apiData.global_settings || apiData.upi_settings || apiData.pixel_settings)) {
+            const dataVal = apiData.global_settings || {};
             const upiVal = apiData.upi_settings || {};
+            const pixelVal = apiData.pixel_settings || {};
             setSettings(prev => ({
               ...prev,
               ...dataVal,
+              facebook: {
+                facebookPixel: dataVal.facebook?.facebookPixel || pixelVal.FacebookPixel || prev.facebook.facebookPixel,
+                domainVerification: dataVal.facebook?.domainVerification || pixelVal.domainVerification || prev.facebook.domainVerification,
+              },
               payment: {
                 ...prev.payment,
                 ...(dataVal.payment || {}),
@@ -112,10 +117,10 @@ export default function SettingsPage() {
           }
         }
       } catch (err) {
-        console.warn('API settings fetch fallback to Supabase direct client:', err);
+        console.warn('API settings fetch fallback to direct client:', err);
       }
 
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from('settings')
         .select('*')
         .eq('key', 'global_settings')
@@ -129,36 +134,37 @@ export default function SettingsPage() {
 
       const upiVal = upiData?.value || {};
 
-      if (data?.value) {
+      if (data?.value || upiVal.upi) {
+        const dataVal = data?.value || {};
         setSettings(prev => ({ 
           ...prev, 
-          ...data.value,
+          ...dataVal,
           payment: {
             ...prev.payment,
-            ...(data.value.payment || {}),
-            upi: data.value.payment?.upi || upiVal.upi || prev.payment.upi,
-            upi2: data.value.payment?.upi2 || upiVal.upi2 || prev.payment.upi2,
-            upi3: data.value.payment?.upi3 || upiVal.upi3 || prev.payment.upi3,
+            ...(dataVal.payment || {}),
+            upi: dataVal.payment?.upi || upiVal.upi || prev.payment.upi,
+            upi2: dataVal.payment?.upi2 || upiVal.upi2 || prev.payment.upi2,
+            upi3: dataVal.payment?.upi3 || upiVal.upi3 || prev.payment.upi3,
           },
           shipping: {
             ...prev.shipping,
-            ...(data.value.shipping || {})
+            ...(dataVal.shipping || {})
           },
           security: {
             ...prev.security,
-            ...(data.value.security || {})
+            ...(dataVal.security || {})
           },
           notifications: {
             ...prev.notifications,
-            ...(data.value.notifications || {})
+            ...(dataVal.notifications || {})
           },
           sms: {
             ...prev.sms,
-            ...(data.value.sms || {})
+            ...(dataVal.sms || {})
           },
           badges: {
             ...prev.badges,
-            ...(data.value.badges || {
+            ...(dataVal.badges || {
               enableDynamicBadges: true,
               trendingCount: 15,
               newArrivalCount: 5,
@@ -169,7 +175,7 @@ export default function SettingsPage() {
       }
       // Also fetch Facebook Pixel and Meta settings
       try {
-        const pixelRes = await fetch('/api/upichange');
+        const pixelRes = await fetch('/api/upichange', { cache: 'no-store' });
         if (pixelRes.ok) {
           const pixelJson = await pixelRes.json();
           if (pixelJson.pixelId) {
@@ -194,9 +200,10 @@ export default function SettingsPage() {
     setLoading(true);
     
     try {
-      // 1. Save via robust Server-side API endpoint (bypasses browser adblockers and RLS restrictions)
+      // 1. Save via robust Server-side API endpoint
       const res = await fetch('/api/settings', {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ settings })
       });
@@ -205,36 +212,34 @@ export default function SettingsPage() {
         throw new Error(resJson.error || 'Server rejected settings update');
       }
 
-      // 2. Also save Facebook Pixel & Meta Domain Verification
-      if (settings.facebook) {
-        try {
-          await fetch('/api/facebookPixel', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              pixelId: settings.facebook.facebookPixel,
-              domainVerification: settings.facebook.domainVerification
-            })
-          });
-        } catch (pixSaveErr) {
-          console.warn('Pixel save error:', pixSaveErr);
-        }
+      if (resJson.global_settings) {
+        setSettings(prev => ({
+          ...prev,
+          ...resJson.global_settings,
+          payment: {
+            ...prev.payment,
+            ...(resJson.global_settings.payment || {}),
+          },
+        }));
       }
 
-      // 3. Also upsert to Supabase direct client if available
-      try {
-        await supabase
-          .from('settings')
-          .upsert({ 
-            key: 'global_settings', 
-            value: settings,
-            updated_at: new Date().toISOString() 
-          }, { onConflict: 'key' });
-      } catch (clientErr) {
-        console.warn('Client-side Supabase write fallback error:', clientErr);
+      // 2. Also save Facebook Pixel & Meta Domain Verification
+      if (settings.facebook) {
+        const pixRes = await fetch('/api/facebookPixel', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pixelId: settings.facebook.facebookPixel,
+            domainVerification: settings.facebook.domainVerification
+          })
+        });
+        if (!pixRes.ok) {
+          console.warn('Pixel save returned non-OK:', pixRes.status);
+        }
       }
       
-      alert('Global configuration saved to cloud successfully!');
+      alert('Global configuration saved successfully!');
     } catch (error: any) {
       console.error('Detailed Save error:', error);
       alert('Failed to save settings: ' + (error.message || JSON.stringify(error)));

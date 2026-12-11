@@ -27,6 +27,7 @@ import { Button } from '../../../../../components/ui/button';
 import Link from 'next/link';
 import { cn } from '../../../../../lib/utils';
 import { supabase } from '../../../../../lib/supabase';
+import { compressImageForUpload } from '../../../../../lib/compress-image';
 
 export default function EditProductPage() {
   const router = useRouter();
@@ -175,7 +176,8 @@ export default function EditProductPage() {
     const newImageUrls: string[] = [];
 
     try {
-      for (const file of Array.from(files)) {
+      for (const rawFile of Array.from(files)) {
+        const file = await compressImageForUpload(rawFile);
         const fileExt = file.name.split('.').pop();
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
         const filePath = `${fileName}`;
@@ -284,6 +286,10 @@ export default function EditProductPage() {
 
         if (imagesError) throw imagesError;
       }
+
+      try {
+        localStorage.removeItem('fast_cached_homepage_products_v2');
+      } catch (e) {}
 
       alert(isActive ? 'Product updated successfully!' : 'Product saved as Draft successfully!');
       router.push('/admin/products');

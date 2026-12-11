@@ -236,7 +236,64 @@ export async function ensureD1Seeded(db: any): Promise<void> {
         }
       }
 
+      const defaultUpi = '03400C123L@mairtel';
+      const defaultUpiSettings = {
+        upi: defaultUpi,
+        upi2: defaultUpi,
+        upi3: defaultUpi,
+        Gpay: true,
+        Phonepe: true,
+        Paytm: true,
+        Bhim: true,
+        WPay: true,
+      };
+      const defaultGlobalSettings = {
+        storeName: 'Flpkart BigSale',
+        supportEmail: 'support@flpkartbigsale.online',
+        seoDescription:
+          'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Flpkart BigSale (flpkartbigsale.online) with 100% buyer protection.',
+        maintenanceMode: true,
+        facebook: { facebookPixel: '', domainVerification: '' },
+        shipping: { baseCharge: 49, freeThreshold: 999, expressEnabled: true },
+        security: { logout: true, tfa: false, rateLimit: true },
+        notifications: { orderAlerts: true, stockAlerts: true, marketing: true },
+        payment: {
+          activeMethod: 'upi_intent',
+          razorpayKeyId: '',
+          razorpayKeySecret: '',
+          merchantUpiId: defaultUpi,
+          upi: defaultUpi,
+          upi2: defaultUpi,
+          upi3: defaultUpi,
+          payeeName: 'Flpkart',
+          mccCode: '4722',
+          allowUpiCheckout: true,
+        },
+        badges: {
+          enableDynamicBadges: true,
+          trendingCount: 15,
+          newArrivalCount: 5,
+          bestSellerCount: 5,
+        },
+        sms: { fast2sms_key: '', two_factor_key: '' },
+      };
+      const defaultMerchantUpi = {
+        mode: 'manual',
+        upi_id: defaultUpi,
+        merchant_code: '4722',
+        merchant_name: 'Flpkart',
+      };
+
       stmts.push(
+        db
+          .prepare('INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES (?, ?, ?)')
+          .bind('upi_settings', JSON.stringify(defaultUpiSettings), new Date().toISOString()),
+        db
+          .prepare('INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES (?, ?, ?)')
+          .bind('global_settings', JSON.stringify(defaultGlobalSettings), new Date().toISOString()),
+        db
+          .prepare('INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES (?, ?, ?)')
+          .bind('merchant_upi', JSON.stringify(defaultMerchantUpi), new Date().toISOString()),
         db
           .prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('d1_seeded_v1', '\"true\"')")
       );

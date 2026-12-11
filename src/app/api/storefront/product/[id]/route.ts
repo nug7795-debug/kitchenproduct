@@ -4,13 +4,12 @@ import { normalizeProductMedia } from '@/lib/image-url';
 
 export const dynamic = 'force-dynamic';
 
-const PRODUCT_CACHE_HEADERS = {
-  'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
-  'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+const NO_STORE_HEADERS = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate',
 };
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
@@ -18,22 +17,8 @@ export async function GET(
   if (!id) {
     return NextResponse.json(
       { error: 'Product id is required' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      { status: 400, headers: NO_STORE_HEADERS }
     );
-  }
-
-  const cfCache = (globalThis as any).caches?.default;
-  const cacheKey = new Request(req.url, { method: 'GET' });
-
-  if (cfCache) {
-    try {
-      const cached = await cfCache.match(cacheKey);
-      if (cached && cached.status === 200) {
-        return cached;
-      }
-    } catch {
-      // Ignore cache read errors outside Workers runtime
-    }
   }
 
   try {
@@ -59,7 +44,7 @@ export async function GET(
         { error: productRes.error.message || (isNotFound ? 'Product not found' : 'Service unavailable') },
         {
           status: isNotFound ? 404 : 503,
-          headers: { 'Cache-Control': 'no-store' },
+          headers: NO_STORE_HEADERS,
         }
       );
     }
@@ -67,32 +52,22 @@ export async function GET(
     if (!productRes.data) {
       return NextResponse.json(
         { error: 'Product not found' },
-        { status: 404, headers: { 'Cache-Control': 'no-store' } }
+        { status: 404, headers: NO_STORE_HEADERS }
       );
     }
 
     const normalizedProduct = normalizeProductMedia(productRes.data);
     const variants = Array.isArray(variantsRes.data) ? variantsRes.data : [];
 
-    const jsonResponse = NextResponse.json(
+    return NextResponse.json(
       { product: normalizedProduct, variants },
-      { status: 200, headers: PRODUCT_CACHE_HEADERS }
+      { status: 200, headers: NO_STORE_HEADERS }
     );
-
-    if (cfCache) {
-      try {
-        await cfCache.put(cacheKey, jsonResponse.clone());
-      } catch {
-        // Non-fatal outside Workers runtime
-      }
-    }
-
-    return jsonResponse;
   } catch (err: any) {
     console.error('Storefront product API error:', err);
     return NextResponse.json(
       { error: err?.message || 'Service unavailable' },
-      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 }

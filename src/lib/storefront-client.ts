@@ -10,21 +10,13 @@ export interface StorefrontProductResponse {
   variants: any[];
 }
 
-const CATALOG_TTL_MS = 60_000;
-let cachedCatalog: StorefrontCatalogResponse | null = null;
-let cachedCatalogAt = 0;
 let inflightCatalogPromise: Promise<StorefrontCatalogResponse> | null = null;
 
 /**
- * Fetches the edge-cached storefront catalog with 60s client-side caching
- * and concurrent request deduplication.
+ * Fetches live storefront catalog directly (no-store) with in-flight deduplication
+ * so admin uploads, edits, and deletions appear immediately on the storefront.
  */
 export async function fetchStorefrontCatalog(): Promise<StorefrontCatalogResponse> {
-  const now = Date.now();
-  if (cachedCatalog && now - cachedCatalogAt < CATALOG_TTL_MS) {
-    return cachedCatalog;
-  }
-
   if (inflightCatalogPromise) {
     return inflightCatalogPromise;
   }
@@ -33,6 +25,7 @@ export async function fetchStorefrontCatalog(): Promise<StorefrontCatalogRespons
     try {
       const res = await fetch('/api/storefront/catalog', {
         method: 'GET',
+        cache: 'no-store',
       });
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -42,13 +35,10 @@ export async function fetchStorefrontCatalog(): Promise<StorefrontCatalogRespons
       const products = Array.isArray(data?.products)
         ? data.products.map((item: any) => normalizeProductMedia(item))
         : [];
-      const result: StorefrontCatalogResponse = {
+      return {
         products,
         badgesConfig: data?.badgesConfig || null,
       };
-      cachedCatalog = result;
-      cachedCatalogAt = Date.now();
-      return result;
     } finally {
       inflightCatalogPromise = null;
     }
@@ -58,11 +48,12 @@ export async function fetchStorefrontCatalog(): Promise<StorefrontCatalogRespons
 }
 
 /**
- * Fetches a single product and its variants from the edge-cached product API.
+ * Fetches a single product and its variants live (no-store) from D1.
  */
 export async function fetchStorefrontProduct(id: string): Promise<StorefrontProductResponse> {
   const res = await fetch(`/api/storefront/product/${encodeURIComponent(id)}`, {
     method: 'GET',
+    cache: 'no-store',
   });
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));

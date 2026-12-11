@@ -18,6 +18,62 @@ const CATEGORIES = [
   { name: 'Grocery', img: '/cat_grocery.png' }
 ];
 
+const TopStripForYouIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z" fill="#ffffff" />
+    <path d="M9 7a3 3 0 0 1 6 0" />
+    <path d="M9.5 11.5a2.5 2.5 0 0 0 5 0" />
+  </svg>
+);
+
+const TopStripFashionIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 4H8L4.5 7l2 3.5L9 9.5V20h6V9.5l2.5 1L19.5 7 16 4z" />
+    <path d="M9.5 4a2.5 2.5 0 0 0 5 0" fill="#ffd600" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+);
+
+const TopStripMobilesIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="7" y="2.5" width="10" height="19" rx="2" />
+    <rect x="8.8" y="5" width="6.4" height="11" rx="0.5" fill="#ffd600" stroke="none" />
+    <line x1="12" y1="18.5" x2="12.01" y2="18.5" strokeWidth="2.2" />
+  </svg>
+);
+
+const TopStripElectronicsIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="4.5" width="16" height="11" rx="1.5" />
+    <rect x="5.8" y="6.3" width="12.4" height="7.4" fill="#ffd600" stroke="none" />
+    <path d="M2 18h20v1.8H2z" fill="#ffd600" stroke="currentColor" strokeWidth="1.3" />
+  </svg>
+);
+
+const TopStripBeautyIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="8" y="11" width="8" height="10" rx="1" />
+    <path d="M9.5 11V7.5h5V11" />
+    <path d="M10.5 7.5V4l3-1.5v5" fill="#ffd600" stroke="currentColor" strokeWidth="1.3" />
+  </svg>
+);
+
+const TopStripHomeIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8.5 4h7l2 6.5h-11L8.5 4z" fill="#ffd600" stroke="currentColor" strokeWidth="1.5" />
+    <line x1="12" y1="10.5" x2="12" y2="19" />
+    <path d="M8.5 19h7" strokeWidth="1.8" />
+  </svg>
+);
+
+const TOP_STRIP_CATEGORIES = [
+  { name: 'For You', icon: TopStripForYouIcon },
+  { name: 'Fashion', icon: TopStripFashionIcon },
+  { name: 'Mobiles', icon: TopStripMobilesIcon },
+  { name: 'Electronics', icon: TopStripElectronicsIcon },
+  { name: 'Beauty', icon: TopStripBeautyIcon },
+  { name: 'Home', icon: TopStripHomeIcon },
+];
+
 const FlipkartFIcon = ({ className }: { className?: string }) => (
   <svg
     viewBox="0 0 48 44"
@@ -102,6 +158,7 @@ const TravelPlaneIcon = ({ className }: { className?: string }) => (
 
 export const HeroHeader = () => {
   const [currentSlide, setCurrentSlide] = React.useState(0);
+  const [activeTopCat, setActiveTopCat] = React.useState('For You');
   const touchStartXRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
@@ -186,6 +243,47 @@ export const HeroHeader = () => {
         >
           <Search className="w-[20px] h-[20px] text-[#35699E] stroke-[1.75] shrink-0" />
           <span className="text-[14.5px] text-[#4A4A4A] font-normal">Search for Products</span>
+        </div>
+      </div>
+
+      {/* Top Category Strip (above Hero Banner) */}
+      <div className="w-full bg-white border-b border-slate-100 px-2 pt-2.5 pb-0 select-none">
+        <div className="flex items-end justify-between gap-1 overflow-x-auto no-scrollbar">
+          {TOP_STRIP_CATEGORIES.map((cat) => {
+            const isActive = activeTopCat === cat.name;
+            const Icon = cat.icon;
+            return (
+              <button
+                key={cat.name}
+                type="button"
+                onClick={() => {
+                  setActiveTopCat(cat.name);
+                  scrollToProducts();
+                }}
+                className="flex flex-col items-center justify-end min-w-[60px] flex-1 shrink-0 cursor-pointer group"
+              >
+                <div
+                  className={`w-[36px] h-[34px] flex items-center justify-center rounded-[10px] mb-1 transition-colors ${
+                    isActive ? 'bg-[#e6f0ff]' : 'bg-transparent group-hover:bg-slate-50'
+                  }`}
+                >
+                  <Icon className="w-[22px] h-[22px] text-[#212121]" />
+                </div>
+                <span
+                  className={`text-[11.5px] leading-tight text-[#212121] max-w-[66px] truncate ${
+                    isActive ? 'font-bold text-[#111827]' : 'font-medium'
+                  }`}
+                >
+                  {cat.name}
+                </span>
+                <div
+                  className={`h-[3px] w-[44px] mt-1.5 rounded-t-full transition-colors ${
+                    isActive ? 'bg-[#2874f0]' : 'bg-transparent'
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
 

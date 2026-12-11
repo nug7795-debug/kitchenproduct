@@ -39,12 +39,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/((?!api/storage|api/media|api/products/image|api/storefront|_next/static|banners|uploads).*)",
         headers: [
           {
             key: "Cache-Control",
             value: "no-cache, no-store, must-revalidate",
           },
+        ],
+      },
+      {
+        source: "/:path*",
+        headers: [
           {
             key: "X-Frame-Options",
             value: "SAMEORIGIN",

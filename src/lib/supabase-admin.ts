@@ -1,39 +1,41 @@
-import { createClient } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { createD1SupabaseClient } from './d1-client';
+import { getD1Database } from './d1-engine';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://rcsqcbrdfqgxqhnyqtoa.supabase.co';
-// Fallback key prevents the 'supabaseKey is required' crash during npm run build
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjc3FjYnJkZnFneHFobnlxdG9hIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MzQ1ODE1NiwiZXhwIjoyMDk5MDM0MTU2fQ.Ml3jBaMKOshrq4ykqQSH7pAM9oT1VtFfgFqwjh5Uvvs';
-
-if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  console.warn('SUPABASE_SERVICE_ROLE_KEY is missing. Using public key fallback for safe builds.');
-}
-
-const realSupabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
-
-export const supabaseAdmin = realSupabaseAdmin;
+export const supabaseAdmin = createD1SupabaseClient();
 
 /**
- * Upload a file to Supabase Storage with graceful offline fallback
+ * Store uploaded media bytes inside Cloudflare D1 `media_files` (5 GB free, unlimited egress)
+ * and return a clean cached `/api/media/<id>` URL.
  */
-export const uploadFile = async (bucket: string, path: string, fileBuffer: Buffer | ArrayBuffer, contentType: string) => {
+export const uploadFile = async (
+  bucket: string,
+  path: string,
+  fileBuffer: Buffer | ArrayBuffer | Uint8Array,
+  contentType: string
+) => {
   try {
-    const { data, error } = await realSupabaseAdmin.storage
-      .from(bucket)
-      .upload(path, fileBuffer, {
-        contentType,
-        upsert: true
-      });
+    const db = await getD1Database();
+    if (!db) {
+      throw new Error('D1 database binding unavailable');
+    }
 
-    if (error) throw error;
+    const bytes =
+      fileBuffer instanceof Uint8Array
+        ? fileBuffer
+        : new Uint8Array(fileBuffer as ArrayBuffer);
+    const base64 = Buffer.from(bytes).toString('base64');
+    const id = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
-    const { data: publicUrlData } = realSupabaseAdmin.storage
-      .from(bucket)
-      .getPublicUrl(path);
+    await db
+      .prepare(
+        'INSERT INTO media_files (id, bucket, path, content_type, data_base64) VALUES (?, ?, ?, ?, ?)'
+      )
+      .bind(id, bucket || 'kitchenproduct', path || id, contentType || 'image/jpeg', base64)
+      .run();
 
-    return publicUrlData.publicUrl;
+    return `/api/media/${id}`;
   } catch (err: any) {
-    console.warn('Supabase storage upload failed (exceeded quota/offline). Returning dynamic mock URL.', err.message);
-    return `https://rcsqcbrdfqgxqhnyqtoa.supabase.co/storage/v1/object/public/kitchenproduct/products/${path}`;
+    console.warn('D1 media upload fallback:', err?.message || err);
+    return '/uploads/product_ready_placeholder.png';
   }
 };

@@ -3,11 +3,10 @@
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, Search, Mic, Camera, X } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { fetchStorefrontCatalog } from '../../lib/storefront-client';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Button } from '../../components/ui/button';
 import Link from 'next/link';
-import { applyDynamicBadges } from '../../lib/badge-helper';
 
 function SearchContent() {
   const router = useRouter();
@@ -25,39 +24,9 @@ function SearchContent() {
     }
     setLoading(true);
     try {
-      // Fetch global settings
-      const settingsRes = await supabase
-        .from('settings')
-        .select('value')
-        .eq('key', 'global_settings')
-        .maybeSingle();
-
-      const badgesConfig = settingsRes.data?.value?.badges || {
-        enableDynamicBadges: true,
-        trendingCount: 15,
-        newArrivalCount: 5,
-        bestSellerCount: 5
-      };
-
-      // Fetch all active products
-      const { data, error } = await supabase
-        .from('products')
-        .select(`
-          *,
-          product_images (
-            image_url,
-            is_featured
-          )
-        `)
-        .eq('is_active', true);
-
-      if (data && !error) {
-        // Process all active products to calculate correct dynamic badges
-        const processed = applyDynamicBadges(data, badgesConfig);
-        // Filter search results locally
-        const filtered = processed.filter(p => p.name?.toLowerCase().includes(q.toLowerCase()));
-        setResults(filtered);
-      }
+      const { products } = await fetchStorefrontCatalog();
+      const filtered = products.filter(p => p.name?.toLowerCase().includes(q.toLowerCase()));
+      setResults(filtered);
     } catch (err) {
       console.error('Error fetching search results with badges:', err);
     }

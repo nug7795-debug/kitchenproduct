@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/button';
 import Link from 'next/link';
 import { cn } from '../../../lib/utils';
 import { supabase } from '../../../lib/supabase';
+import { proxyStorageUrl } from '../../../lib/image-url';
 
 const NAMES = [
   'Rahul Sharma', 'Soriful Islam', 'Ansarul Haque', 'Priya Patel', 'Amit Verma',
@@ -386,6 +387,7 @@ export default function ProductsPage() {
                 imageUrl = (p.product_images as any).image_url || imageUrl;
               }
             }
+            imageUrl = proxyStorageUrl(imageUrl) || imageUrl;
 
             return {
               id: p.id,
@@ -416,6 +418,19 @@ export default function ProductsPage() {
         <div className="bg-red-50 border-2 border-red-100 text-red-750 px-6 py-4 rounded-2xl text-xs font-bold leading-normal animate-pulse flex flex-col gap-1.5">
           <p className="font-black uppercase tracking-widest text-[10px]">Database Connection / Fetch Failure</p>
           <p>{errorMsg}</p>
+          {errorMsg.includes('exceed_cached_egress_quota') && (
+            <p className="text-[11px] font-semibold text-red-700">
+              Restore access in Supabase Billing:{' '}
+              <a
+                href="https://supabase.com/dashboard/project/rcsqcbrdfqgxqhnyqtoa/settings/billing/subscription"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-extrabold"
+              >
+                Open Supabase Billing Settings
+              </a>
+            </p>
+          )}
         </div>
       )}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

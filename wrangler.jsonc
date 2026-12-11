@@ -17,6 +17,13 @@
       "service": "electronics-home-deals"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dhamaka-offers-db",
+      "database_id": "952f3ff3-08ea-4226-9363-ca0dc76572b4"
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {

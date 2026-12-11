@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { getDynamicDeliveryDate } from '../../lib/utils';
+import { proxyStorageUrl } from '../../lib/image-url';
 
 interface ProductCardProps {
   product: any;
@@ -179,7 +180,8 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
   const displayPrice = price || product.price || 0;
   const displaySalePrice = sale_price || product.salePrice || displayPrice;
-  const imageUrl = product_images?.[0]?.image_url || product.imageUrl || 'https://via.placeholder.com/300';
+  const rawImageUrl = product_images?.[0]?.image_url || product.imageUrl || '';
+  const imageUrl = rawImageUrl ? proxyStorageUrl(rawImageUrl) : 'https://via.placeholder.com/300';
   
   const discount = (displaySalePrice && displayPrice && displayPrice > displaySalePrice) ? Math.round(((displayPrice - displaySalePrice) / displayPrice) * 100) : 99;
 

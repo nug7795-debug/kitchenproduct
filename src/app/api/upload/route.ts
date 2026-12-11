@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase-admin';
+import { uploadFile } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,39 +9,35 @@ export async function POST(req: NextRequest) {
     const file = formData.get('file') as File;
     const filename = formData.get('filename') as string;
     const bucket = (formData.get('bucket') as string) || 'kitchenproduct';
-    const folder = formData.get('folder') as string || '';
+    const folder = (formData.get('folder') as string) || '';
 
     if (!file) {
       return NextResponse.json({ success: false, error: 'No file provided' }, { status: 400 });
     }
 
-    // Generate filename if not provided
-    const targetFilename = filename || `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    // D1 row payload limit is ~1 MB; keep base64 safely under 1 MB (~700 KB binary)
+    if (file.size > 720 * 1024) {
+      return NextResponse.json(
+        { success: false, error: 'Image too large for free D1 storage (max ~700 KB).' },
+        { status: 413 }
+      );
+    }
+
+    const targetFilename =
+      filename || `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     const targetPath = folder ? `${folder}/${targetFilename}` : targetFilename;
 
     const buffer = Buffer.from(await file.arrayBuffer());
-
-    // Upload to Supabase Storage using admin client (bypasses RLS)
-    const { error: uploadError } = await supabaseAdmin.storage
-      .from(bucket)
-      .upload(targetPath, buffer, {
-        contentType: file.type || 'image/jpeg',
-        upsert: true
-      });
-
-    if (uploadError) {
-      console.error('Supabase admin storage upload error:', uploadError);
-      return NextResponse.json({ success: false, error: uploadError.message }, { status: 500 });
-    }
-
-    // Get public URL
-    const { data: { publicUrl } } = supabaseAdmin.storage
-      .from(bucket)
-      .getPublicUrl(targetPath);
+    const publicUrl = await uploadFile(
+      bucket,
+      targetPath,
+      buffer,
+      file.type || 'image/jpeg'
+    );
 
     return NextResponse.json({
       success: true,
-      publicUrl
+      publicUrl,
     });
   } catch (err: any) {
     console.error('Upload API Error:', err);

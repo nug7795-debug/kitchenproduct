@@ -9,7 +9,8 @@ import { Footer } from '../components/layout/Footer';
 import { Button } from '../components/ui/button';
 import { ArrowRight, ChevronRight, Smartphone, Monitor } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { applyDynamicBadges } from '../lib/badge-helper';
+import { fetchStorefrontCatalog } from '../lib/storefront-client';
+import { normalizeProductMedia } from '../lib/image-url';
 
 const GiftIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -277,12 +278,14 @@ export default function Home() {
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const validCached = parsed.filter(
-            (item: any) =>
-              item &&
-              item.is_active !== false &&
-              ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
-          );
+          const validCached = parsed
+            .filter(
+              (item: any) =>
+                item &&
+                item.is_active !== false &&
+                ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
+            )
+            .map((item: any) => normalizeProductMedia(item));
           if (validCached.length > 0) {
             setProducts(validCached);
             setLoading(false);
@@ -364,77 +367,8 @@ export default function Home() {
 
     const fetchData = async () => {
       try {
-        const settingsRes = await supabase
-          .from('settings')
-          .select('value')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-
-        const badgesConfig = settingsRes.data?.value?.badges || {
-          enableDynamicBadges: true,
-          trendingCount: 15,
-          newArrivalCount: 5,
-          bestSellerCount: 5
-        };
-
-        let response = await supabase
-          .from('products')
-          .select(`
-            id,
-            name,
-            price,
-            sale_price,
-            is_active,
-            is_limited_time_deal,
-            is_trending,
-            is_new_arrival,
-            is_best_seller,
-            categories (name, slug),
-            product_images (image_url, is_featured)
-          `)
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .order('id', { ascending: true });
-
-        let data = response.data;
-        let error = response.error;
-
-        if (error) {
-          if (error.message?.includes('is_limited_time_deal') || error.message?.includes('is_trending') || error.message?.includes('column')) {
-            const fallbackResponse = await supabase
-              .from('products')
-              .select(`
-                id,
-                name,
-                price,
-                sale_price,
-                is_active,
-                is_new_arrival,
-                is_best_seller,
-                categories (name, slug),
-                product_images (image_url, is_featured)
-              `)
-              .eq('is_active', true)
-              .order('created_at', { ascending: false })
-              .order('id', { ascending: true });
-            data = (fallbackResponse.data || []).map((item: any) => ({
-              ...item,
-              is_limited_time_deal: false,
-              is_trending: false
-            }));
-            error = fallbackResponse.error;
-          }
-        }
-
-        if (error) throw error;
-        if (active && data) {
-          const cleanData = data.filter(
-            (item: any) =>
-              item &&
-              item.is_active !== false &&
-              ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
-          );
-          const processed = applyDynamicBadges(cleanData, badgesConfig);
+        const { products: processed } = await fetchStorefrontCatalog();
+        if (active && processed) {
           setProducts(processed);
           try {
             localStorage.setItem('fast_cached_homepage_products_v2', JSON.stringify(processed));
@@ -453,16 +387,8 @@ export default function Home() {
 
     fetchData();
 
-    const channel = supabase
-      .channel('store-updates')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => fetchData())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'product_images' }, () => fetchData())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, () => fetchData())
-      .subscribe();
-
     return () => {
       active = false;
-      supabase.removeChannel(channel);
     };
   }, []);
 

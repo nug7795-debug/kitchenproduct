@@ -14,59 +14,59 @@ const CATEGORIES = [
 ];
 
 const TopStripForYouIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z" fill="#ffffff" />
-    <path d="M9 7a3 3 0 0 1 6 0" />
-    <path d="M9.5 11.5a2.5 2.5 0 0 0 5 0" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 7.5h12l1 11.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2l1-11.5z" fill="#3b82f6" stroke="#1d4ed8" strokeWidth="1.5" />
+    <path d="M9 7.5a3 3 0 0 1 6 0" stroke="#1d4ed8" strokeWidth="1.6" />
+    <path d="M9.5 11.5a2.5 2.5 0 0 0 5 0" stroke="#ffffff" strokeWidth="1.6" />
   </svg>
 );
 
 const TopStripFashionIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 4H8L4.5 7l2 3.5L9 9.5V20h6V9.5l2.5 1L19.5 7 16 4z" />
-    <path d="M9.5 4a2.5 2.5 0 0 0 5 0" fill="#ffd600" stroke="currentColor" strokeWidth="1.4" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 4H8L4.5 7l2 3.5L9 9.5V20h6V9.5l2.5 1L19.5 7 16 4z" fill="#fb7185" stroke="#be123c" strokeWidth="1.5" />
+    <path d="M9.5 4a2.5 2.5 0 0 0 5 0" fill="#fde047" stroke="#be123c" strokeWidth="1.4" />
   </svg>
 );
 
 const TopStripMobilesIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="7" y="2.5" width="10" height="19" rx="2" />
-    <rect x="8.8" y="5" width="6.4" height="11" rx="0.5" fill="#ffd600" stroke="none" />
-    <line x1="12" y1="18.5" x2="12.01" y2="18.5" strokeWidth="2.2" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="6.5" y="2.5" width="11" height="19" rx="2.3" fill="#0f172a" stroke="#0f172a" strokeWidth="1.3" />
+    <rect x="8" y="4.5" width="8" height="12.5" rx="0.8" fill="#38bdf8" />
+    <circle cx="12" cy="19.2" r="0.9" fill="#e2e8f0" />
   </svg>
 );
 
 const TopStripElectronicsIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="4" y="4.5" width="16" height="11" rx="1.5" />
-    <rect x="5.8" y="6.3" width="12.4" height="7.4" fill="#ffd600" stroke="none" />
-    <path d="M2 18h20v1.8H2z" fill="#ffd600" stroke="currentColor" strokeWidth="1.3" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="4.5" width="16" height="11" rx="1.6" fill="#4f46e5" stroke="#312e81" strokeWidth="1.4" />
+    <rect x="5.8" y="6.3" width="12.4" height="7.4" rx="0.6" fill="#a5b4fc" />
+    <path d="M2 17.8h20l-1 2.2H3l-1-2.2z" fill="#6366f1" stroke="#312e81" strokeWidth="1.3" />
   </svg>
 );
 
 const TopStripBeautyIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="8" y="11" width="8" height="10" rx="1" />
-    <path d="M9.5 11V7.5h5V11" />
-    <path d="M10.5 7.5V4l3-1.5v5" fill="#ffd600" stroke="currentColor" strokeWidth="1.3" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="8" y="12" width="8" height="9" rx="1.2" fill="#f59e0b" stroke="#92400e" strokeWidth="1.4" />
+    <path d="M9.5 12V8.5h5V12" fill="#fde68a" stroke="#92400e" strokeWidth="1.3" />
+    <path d="M10.5 8.5V4.5l3-1.8v5.8" fill="#ec4899" stroke="#9d174d" strokeWidth="1.3" />
   </svg>
 );
 
 const TopStripHomeIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M8.5 4h7l2 6.5h-11L8.5 4z" fill="#ffd600" stroke="currentColor" strokeWidth="1.5" />
-    <line x1="12" y1="10.5" x2="12" y2="19" />
-    <path d="M8.5 19h7" strokeWidth="1.8" />
+  <svg viewBox="0 0 24 24" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8.5 4h7l2.2 6.5H6.3L8.5 4z" fill="#fbbf24" stroke="#b45309" strokeWidth="1.4" />
+    <line x1="12" y1="10.5" x2="12" y2="19" stroke="#78350f" strokeWidth="1.8" />
+    <path d="M8.5 19h7" stroke="#78350f" strokeWidth="2" />
   </svg>
 );
 
 const TOP_STRIP_CATEGORIES = [
-  { name: 'For You', icon: TopStripForYouIcon },
-  { name: 'Fashion', icon: TopStripFashionIcon },
-  { name: 'Mobiles', icon: TopStripMobilesIcon },
-  { name: 'Electronics', icon: TopStripElectronicsIcon },
-  { name: 'Beauty', icon: TopStripBeautyIcon },
-  { name: 'Home', icon: TopStripHomeIcon },
+  { name: 'For You', icon: TopStripForYouIcon, tileBg: 'bg-gradient-to-br from-[#dbeafe] to-[#bfdbfe] border border-[#93c5fd]' },
+  { name: 'Fashion', icon: TopStripFashionIcon, tileBg: 'bg-[#fff1f2] border border-[#fecdd3]' },
+  { name: 'Mobiles', icon: TopStripMobilesIcon, tileBg: 'bg-[#f0f9ff] border border-[#bae6fd]' },
+  { name: 'Electronics', icon: TopStripElectronicsIcon, tileBg: 'bg-[#eef2ff] border border-[#c7d2fe]' },
+  { name: 'Beauty', icon: TopStripBeautyIcon, tileBg: 'bg-[#fdf2f8] border border-[#fbcfe8]' },
+  { name: 'Home', icon: TopStripHomeIcon, tileBg: 'bg-[#fffbeb] border border-[#fde68a]' },
 ];
 
 const FlipkartFIcon = ({ className }: { className?: string }) => (
@@ -201,7 +201,7 @@ export const HeroHeader = () => {
       </div>
 
       {/* Top Category Strip (fixed, non-scrollable, non-clickable, 6th item half-visible) */}
-      <div className="w-full bg-white border-b border-slate-100 pl-1.5 pr-0 pt-2.5 pb-0 select-none pointer-events-none overflow-hidden">
+      <div className="w-full bg-gradient-to-b from-[#f5f9ff] to-white border-b border-[#e5eef9] pl-1.5 pr-0 pt-2.5 pb-0 select-none pointer-events-none overflow-hidden">
         <div className="flex items-end flex-nowrap overflow-hidden">
           {TOP_STRIP_CATEGORIES.map((cat, idx) => {
             const isActive = idx === 0;
@@ -212,22 +212,20 @@ export const HeroHeader = () => {
                 className="flex flex-col items-center justify-end w-[18.4%] shrink-0"
               >
                 <div
-                  className={`w-[36px] h-[34px] flex items-center justify-center rounded-[10px] mb-1 ${
-                    isActive ? 'bg-[#e6f0ff]' : 'bg-transparent'
-                  }`}
+                  className={`w-[38px] h-[36px] flex items-center justify-center rounded-[12px] mb-1 shadow-2xs ${cat.tileBg}`}
                 >
-                  <Icon className="w-[22px] h-[22px] text-[#212121]" />
+                  <Icon className="w-[22px] h-[22px]" />
                 </div>
                 <span
-                  className={`text-[11.5px] leading-tight text-[#212121] whitespace-nowrap ${
-                    isActive ? 'font-bold text-[#111827]' : 'font-medium'
+                  className={`text-[11px] leading-tight whitespace-nowrap tracking-[-0.01em] ${
+                    isActive ? 'font-extrabold text-[#1d4ed8]' : 'font-semibold text-[#334155]'
                   }`}
                 >
                   {cat.name}
                 </span>
                 <div
-                  className={`h-[3px] w-[44px] mt-1.5 rounded-t-full ${
-                    isActive ? 'bg-[#2874f0]' : 'bg-transparent'
+                  className={`h-[3px] w-[42px] mt-1.5 rounded-t-full ${
+                    isActive ? 'bg-gradient-to-r from-[#2563eb] to-[#3b82f6]' : 'bg-transparent'
                   }`}
                 />
               </div>

@@ -221,7 +221,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           </div>
           <span className="count text-[11px] text-[#878787]">(1,000)</span>
           <img 
-            src="/fa_62673a.png" 
+            src="/fa_user_badge.png" 
             alt="Assured" 
             className="assured h-[14px] ml-[2px] max-w-[58px] object-contain inline-block shrink-0" 
           />

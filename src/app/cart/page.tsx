@@ -207,7 +207,7 @@ export default function CartPage() {
                      </div>
                      <span className="text-[10px] text-slate-400 font-medium">(66)</span>
                      <img 
-                       src="/uploads/fa_62673a.png" 
+                       src="/fa_user_badge.png" 
                        alt="fAssured" 
                        className="h-[13px] w-auto inline shrink-0" 
                      />

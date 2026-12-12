@@ -235,7 +235,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
                     ({ratingValue.toFixed(1)})
                   </span>
                   <img
-                    src="/uploads/fa_www.png"
+                    src="/fa_user_badge.png"
                     alt="Assured"
                     className="h-[14px] w-auto object-contain shrink-0 ml-0.5"
                   />

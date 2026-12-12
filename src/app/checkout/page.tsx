@@ -1556,7 +1556,7 @@ function CheckoutPageContent() {
                               <span className="bg-[#15803d] text-white text-[9.5px] font-bold px-1 py-0.5 rounded flex items-center gap-0.5">
                                 4.2 ★
                               </span>
-                              <img src="/uploads/fa_62673a.png" alt="Assured" className="h-3.5 w-auto object-contain" />
+                              <img src="/fa_user_badge.png" alt="Assured" className="h-3.5 w-auto object-contain" />
                             </div>
 
                             {/* Price */}

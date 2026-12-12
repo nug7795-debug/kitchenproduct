@@ -1,109 +1,80 @@
 'use client';
 
 import * as React from 'react';
-import { supabase } from '../../lib/supabase';
-import { RotateCcw, ShieldCheck, Mail } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
+import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
+import { useStoreSettings } from '../../lib/use-store-settings';
 
 export default function ReturnRefundPage() {
-  const [settings, setSettings] = React.useState({
-    storeName: 'Flpkart BigSale',
-    supportEmail: 'support@flpkartbigsale.online'
-  });
-
-  React.useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data } = await supabase
-          .from('settings')
-          .select('*')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-        if (data?.value) {
-          setSettings({
-            storeName: data.value.storeName || 'Flpkart BigSale',
-            supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    loadSettings();
-  }, []);
+  const settings = useStoreSettings();
 
   return (
-    <div className="bg-white min-h-screen py-6 px-4">
-      <div className="bg-white max-w-lg mx-auto">
-        <h1 className="text-[22px] font-black text-slate-900 tracking-tight border-b border-slate-100 pb-4 mb-6">
-          Return & Refund Policy
-        </h1>
+    <PolicyPageLayout title="Return & Refund Policy" subtitle="Returns & Refunds">
+      <p>
+        At <strong className="text-[#2874f0]">{settings.storeName}</strong> ({settings.websiteDomain}), we maintain a transparent return, replacement, and refund process for all eligible orders.
+      </p>
 
-        <div className="text-slate-700 text-xs leading-relaxed space-y-4 font-semibold">
-          <p className="text-slate-500 font-bold">Last Updated: 12 Jul 2016</p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        1. 7-Day Return &amp; Replacement Window
+      </h2>
+      <p>
+        We offer a <strong>7-Day Return and Replacement Policy</strong> from the date of delivery. If you receive an item that is physically damaged, defective, missing parts, or different from what you ordered, you can request a replacement or full refund within 7 days of delivery.
+      </p>
 
-          <p>
-            At <span className="text-[#2874f0] font-bold">{settings.storeName}</span>, customer satisfaction is our top priority. We offer a transparent and easy return and refund policy to ensure you have a seamless shopping experience.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        2. Eligibility Requirements
+      </h2>
+      <ul className="list-disc pl-5 space-y-1 text-slate-600">
+        <li>The return/replacement request is submitted within 7 days of delivery.</li>
+        <li>The product is unused and in its original condition (unless received damaged/defective).</li>
+        <li>Original packaging, tags, manuals, warranty cards, and included accessories are intact.</li>
+      </ul>
 
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">7-Day Return & Replacement Policy</h3>
-          <p>
-            We offer a **7-Day Return and Replacement Policy** for all purchases. If you receive a product that is damaged, defective, or different from what you ordered, you can request a replacement or refund within 7 days of receiving the delivery.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        3. Non-Returnable Items
+      </h2>
+      <ul className="list-disc pl-5 space-y-1 text-slate-600">
+        <li>Items showing customer-caused physical damage or misuse after delivery.</li>
+        <li>Personal care or consumable items once opened or unsealed (unless defective on arrival).</li>
+        <li>Items missing original serial numbers, barcodes, or major accessories.</li>
+      </ul>
 
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Eligibility Criteria for Returns</h3>
-          <p>
-            To be eligible for a return or replacement, please ensure:
-          </p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>The request is raised within 7 days of delivery.</li>
-            <li>The product is unused, unwashed, and in its original condition.</li>
-            <li>All original packaging, tags, user manuals, and warranty cards are intact.</li>
-            <li>The product must include all accessories or freebies that came with it.</li>
-          </ul>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Non-Returnable Items</h3>
-          <p>
-            Certain types of items cannot be returned due to hygiene and safety guidelines:
-          </p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Personal care products or items that come in direct contact with food once opened (unless defective).</li>
-            <li>Products that show signs of physical damage or misuse by the customer.</li>
-            <li>Any item that is missing its serial number or barcode.</li>
-          </ul>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">How to Request a Return</h3>
-          <p>
-            You can initiate a return or replacement by contacting our support team:
-          </p>
-          <div className="bg-slate-50 border border-slate-100 p-4 rounded-xl space-y-2">
-            <p className="flex items-center gap-2 font-bold text-slate-800">
-              <Mail className="h-4 w-4 text-[#2874f0]" /> Email:{' '}
-              <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline">
-                {settings.supportEmail}
-              </a>
-            </p>
-            <p className="text-[11px] text-slate-500 font-bold">
-              Please include your **Order ID**, clear photos or a short video showing the defect/damage, and a brief description of the issue.
-            </p>
-          </div>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Refund Process</h3>
-          <p>
-            Once your return request is approved and the product is picked up and inspected by our warehouse team, we will process your refund:
-          </p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>**Prepaid Orders**: Refunds will be credited back to your original payment method (UPI, Debit/Credit Card, Net Banking) within 3-5 business days.</li>
-            <li>**Cash on Delivery (COD) / Manual UPI**: You will be asked to provide your UPI ID or bank account details, and the refund will be transferred within 48 hours of product approval.</li>
-          </ul>
-
-          <p className="pt-4 border-t border-slate-100 text-[10px] text-slate-500 font-bold text-center">
-            If you have any further questions regarding returns or refunds, please reach out to us at{' '}
-            <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline">
-              {settings.supportEmail}
-            </a>.
-          </p>
-        </div>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        4. How to Initiate a Return
+      </h2>
+      <p>
+        Reach out to our support team with your <strong>Order ID</strong>, a brief description of the issue, and clear photos or an unboxing video showing the defect or mismatch:
+      </p>
+      <div className="bg-slate-50 border border-slate-100 p-4 rounded-xl space-y-1.5 text-[11px]">
+        <p className="flex items-center gap-2 font-bold text-slate-800">
+          <Mail className="h-4 w-4 text-[#2874f0] shrink-0" />
+          <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline">
+            {settings.supportEmail}
+          </a>
+        </p>
+        <p className="flex items-center gap-2 font-bold text-slate-800">
+          <Phone className="h-4 w-4 text-orange-500 shrink-0" />
+          <a href={`tel:${settings.supportPhone.replace(/\s+/g, '')}`} className="text-[#2874f0] hover:underline">
+            {settings.supportPhone}
+          </a>{' '}
+          <span className="font-normal text-slate-500">({settings.supportHours})</span>
+        </p>
       </div>
-    </div>
+
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        5. Refund Processing Timelines
+      </h2>
+      <ul className="list-disc pl-5 space-y-1 text-slate-600">
+        <li>
+          <strong>Prepaid / UPI Orders:</strong> Once the returned item is picked up and verified, refunds are credited back to the original payment source within <strong>3–5 business days</strong>.
+        </li>
+        <li>
+          <strong>Cash on Delivery (COD) Orders:</strong> After return verification, refunds are transferred via UPI or bank transfer within <strong>48 hours</strong> upon confirmation of your payout details.
+        </li>
+        <li>
+          <strong>Order Cancellations:</strong> Orders cancelled before dispatch are refunded in full within 2–3 business days.
+        </li>
+      </ul>
+    </PolicyPageLayout>
   );
 }

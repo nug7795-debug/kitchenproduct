@@ -1,71 +1,39 @@
 'use client';
 
 import * as React from 'react';
-import { supabase } from '../../lib/supabase';
+import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
+import { useStoreSettings } from '../../lib/use-store-settings';
 
 export default function AffiliateDisclosurePage() {
-  const [settings, setSettings] = React.useState({
-    storeName: 'Flpkart BigSale',
-    supportEmail: 'support@flpkartbigsale.online'
-  });
-
-  React.useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data } = await supabase
-          .from('settings')
-          .select('*')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-        if (data?.value) {
-          setSettings({
-            storeName: data.value.storeName || 'Flpkart BigSale',
-            supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    loadSettings();
-  }, []);
+  const settings = useStoreSettings();
 
   return (
-    <div className="bg-white min-h-screen py-6 px-4">
-      <div className="bg-white max-w-lg mx-auto">
-        <h1 className="text-[22px] font-black text-slate-900 tracking-tight border-b border-slate-100 pb-4 mb-6">
-          Affiliate Disclosure
-        </h1>
+    <PolicyPageLayout title="Affiliate & Commercial Disclosure" subtitle="Transparency">
+      <p>
+        <strong className="text-[#2874f0]">{settings.storeName}</strong> ({settings.websiteDomain}) believes in clear, transparent disclosure about how products and promotions are presented on our website.
+      </p>
 
-        <div className="text-slate-700 text-xs leading-relaxed space-y-4 font-semibold">
-          <p className="text-slate-500 font-bold">Last Updated: 12 Jul 2016</p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        1. Direct Orders &amp; Partner Links
+      </h2>
+      <p>
+        Products listed on {settings.websiteDomain} are offered directly through our online storefront checkout. Where any external partner or referral links appear on our website, we may earn a small referral commission if you complete a purchase through those links.
+      </p>
 
-          <p>
-            Welcome to <span className="text-[#2874f0] font-bold">{settings.storeName}</span>. In order to keep our website running and providing high-quality reviews, comparisons, and product listings, we participate in various affiliate marketing programs.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        2. No Extra Cost to Customers
+      </h2>
+      <p>
+        Any referral or partner commission never increases the price you pay. Total item pricing, discounts, and applicable shipping charges are displayed clearly before checkout confirmation.
+      </p>
 
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">What is an Affiliate Link?</h3>
-          <p>
-            An affiliate link is a special URL that contains a tracking code. When you click on one of our recommended products and purchase that item through our link, we receive a small commission from the seller/retailer. 
-          </p>
-          <p className="text-orange-600 font-bold">
-            Important Note: This commission comes at absolutely NO extra cost to you. The price of the product remains exactly the same whether you buy it through our link or directly from the merchant.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Our Standards & Honesty</h3>
-          <p>
-            Even though we receive compensation through affiliate programs, we are committed to providing honest, unbiased, and helpful product information. We only recommend products that we believe are of high quality, useful, and relevant to kitchen and home improvement needs.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Contact Us</h3>
-          <p>
-            If you have any questions regarding this disclosure or our affiliate partnerships, please feel free to reach out to us by email at{' '}
-            <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline">
-              {settings.supportEmail}
-            </a>.
-          </p>
-        </div>
+      <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-600">
+        For questions about this disclosure, contact{' '}
+        <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline font-bold">
+          {settings.supportEmail}
+        </a>
+        .
       </div>
-    </div>
+    </PolicyPageLayout>
   );
 }

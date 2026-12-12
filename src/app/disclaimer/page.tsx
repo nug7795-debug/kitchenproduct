@@ -1,81 +1,54 @@
 'use client';
 
 import * as React from 'react';
-import { supabase } from '../../lib/supabase';
+import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
+import { useStoreSettings } from '../../lib/use-store-settings';
 
 export default function DisclaimerPage() {
-  const [settings, setSettings] = React.useState({
-    storeName: 'Flpkart BigSale',
-    supportEmail: 'support@flpkartbigsale.online'
-  });
-
-  React.useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data } = await supabase
-          .from('settings')
-          .select('*')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-        if (data?.value) {
-          setSettings({
-            storeName: data.value.storeName || 'Flpkart BigSale',
-            supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    loadSettings();
-  }, []);
+  const settings = useStoreSettings();
 
   return (
-    <div className="bg-white min-h-screen py-6 px-4">
-      <div className="bg-white max-w-lg mx-auto">
-        <h1 className="text-[22px] font-black text-slate-900 tracking-tight border-b border-slate-100 pb-4 mb-6">
-          Disclaimer
-        </h1>
+    <PolicyPageLayout title="Disclaimer" subtitle="Legal Notice">
+      <p>
+        The product listings, specifications, and general information published on{' '}
+        <strong className="text-[#2874f0]">{settings.storeName}</strong> ({settings.websiteDomain}) are provided in good faith for informational and shopping purposes.
+      </p>
 
-        <div className="text-slate-700 text-xs leading-relaxed space-y-4 font-semibold">
-          <p className="text-slate-500 font-bold">Last Updated: 12 Jul 2016</p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        1. Product Information &amp; Visuals
+      </h2>
+      <p>
+        While we aim to keep product descriptions, dimensions, compatibility notes, and images accurate, minor variations in packaging, color rendering across screens, or manufacturer specifications may occur. Please review product specifications carefully before placing an order.
+      </p>
 
-          <p>
-            If you require any more information or have any questions about our site's disclaimer, please feel free to contact us by email at{' '}
-            <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline">
-              {settings.supportEmail}
-            </a>.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        2. Product Safety &amp; Usage
+      </h2>
+      <p>
+        Kitchen appliances, electrical/audio equipment, sharp utensils, and household tools sold through {settings.storeName} should be installed and operated strictly in accordance with the manufacturer&apos;s user manual and safety precautions. Keep sharp or electrical products away from children where appropriate.
+      </p>
 
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Disclaimers for {settings.storeName}</h3>
-          <p>
-            All the information on this website is published in good faith and for general information purpose only. {settings.storeName} does not make any warranties about the completeness, reliability, and accuracy of this information. Any action you take upon the information you find on this website ({settings.storeName}), is strictly at your own risk. {settings.storeName} will not be liable for any losses and/or damages in connection with the use of our website.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        3. Independent Storefront Notice
+      </h2>
+      <p>
+        {settings.storeName} ({settings.websiteDomain}) operates as an independent online retailer. Any third-party brand names, model numbers, or product trademarks mentioned in catalog listings belong to their respective owners and are used solely to identify the corresponding products.
+      </p>
 
-          <p>
-            From our website, you can visit other websites by following hyperlinks to such external sites. While we strive to provide only quality links to useful and ethical websites, we have no control over the content and nature of these sites. These links to other websites do not imply a recommendation for all the content found on these sites. Site owners and content may change without notice and may occur before we have the opportunity to remove a link which may have gone 'bad'.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        4. External Links
+      </h2>
+      <p>
+        Our website may link to third-party payment or courier tracking portals. We do not control the content or privacy practices of external websites and encourage you to review their respective policies.
+      </p>
 
-          <p>
-            Please be also aware that when you leave our website, other sites may have different privacy policies and terms which are beyond our control. Please be sure to check the Privacy Policies of these sites as well as their "Terms of Service" before engaging in any business or uploading any information.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Product Usage Disclaimer</h3>
-          <p>
-            The products sold on {settings.storeName} (including but not limited to electronic kitchen appliances, knives, sharp utensils, and gas stoves) should be operated only in accordance with the manufacturer's instruction manual. We are not liable for any injuries, accidents, fire hazards, or damages resulting from incorrect operation or negligent use of these products. Keep out of reach of children where appropriate.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Consent</h3>
-          <p>
-            By using our website, you hereby consent to our disclaimer and agree to its terms.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Update</h3>
-          <p>
-            Should we update, amend or make any changes to this document, those changes will be prominently posted here.
-          </p>
-        </div>
+      <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-600">
+        For questions regarding this Disclaimer, email{' '}
+        <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline font-bold">
+          {settings.supportEmail}
+        </a>
+        .
       </div>
-    </div>
+    </PolicyPageLayout>
   );
 }

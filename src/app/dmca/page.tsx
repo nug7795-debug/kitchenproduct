@@ -1,81 +1,49 @@
 'use client';
 
 import * as React from 'react';
-import { supabase } from '../../lib/supabase';
+import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
+import { useStoreSettings } from '../../lib/use-store-settings';
 
 export default function DmcaPage() {
-  const [settings, setSettings] = React.useState({
-    storeName: 'Flpkart BigSale',
-    supportEmail: 'support@flpkartbigsale.online'
-  });
-
-  React.useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data } = await supabase
-          .from('settings')
-          .select('*')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-        if (data?.value) {
-          setSettings({
-            storeName: data.value.storeName || 'Flpkart BigSale',
-            supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    loadSettings();
-  }, []);
+  const settings = useStoreSettings();
 
   return (
-    <div className="bg-white min-h-screen py-6 px-4">
-      <div className="bg-white max-w-lg mx-auto">
-        <h1 className="text-[22px] font-black text-slate-900 tracking-tight border-b border-slate-100 pb-4 mb-6">
-          DMCA Policy
-        </h1>
+    <PolicyPageLayout title="DMCA & IP Policy" subtitle="Intellectual Property">
+      <p>
+        <strong className="text-[#2874f0]">{settings.storeName}</strong> ({settings.websiteDomain}) respects the intellectual property rights of creators, brands, and rights holders. We respond promptly to valid notices of alleged copyright or trademark infringement.
+      </p>
 
-        <div className="text-slate-700 text-xs leading-relaxed space-y-4 font-semibold">
-          <p className="text-slate-500 font-bold">Last Updated: 12 Jul 2016</p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        1. Submitting an Infringement Notice
+      </h2>
+      <p>
+        If you are an intellectual property owner or an authorized representative and believe that any listing, image, or content on {settings.websiteDomain} infringes your rights, please send a written takedown notice containing:
+      </p>
+      <ul className="list-disc pl-5 space-y-1 text-slate-600">
+        <li>Identification of the copyrighted work or trademark claimed to be infringed.</li>
+        <li>Exact URL(s) on our website where the material appears.</li>
+        <li>Your full name, organization, email address, and phone number.</li>
+        <li>A good-faith statement and proof of authorization to act on behalf of the rights holder.</li>
+      </ul>
 
-          <p>
-            This Digital Millennium Copyright Act policy ("Policy") applies to the website and any of its related products and services (collectively, "Services") and outlines how this website operator ("Operator", "we", "us" or "our") addresses copyright infringement notifications and how you ("you" or "your") may submit a copyright infringement complaint.
-          </p>
-
-          <p>
-            Protection of intellectual property is of utmost importance to us. We respond to clear notices of alleged copyright infringement that comply with the Digital Millennium Copyright Act ("DMCA") of 1998.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">What to consider before submitting a copyright complaint</h3>
-          <p>
-            Please note that under 17 U.S.C. § 512(f), you may be liable for any damages, including costs and attorneys' fees incurred by us or our users, if you knowingly misrepresent that the material or activity is infringing. If you are unsure whether the material you are reporting is in fact infringing, you may wish to contact an attorney before filing a notification with us.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Notifications of infringement</h3>
-          <p>
-            If you are a copyright owner or an agent thereof, and you believe that any content on our Services infringes your copyrights, then you may submit a written copyright infringement notification ("Notification") using the contact details below. All such Notifications must comply with the DMCA requirements.
-          </p>
-          <p>
-            Filing a DMCA complaint is the start of a pre-defined legal process. Your complaint will be reviewed for accuracy, validity, and completeness. If your complaint has satisfied these requirements, our response may include the removal or restriction of access to allegedly infringing material.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Reporting copyright infringement</h3>
-          <p>
-            If you would like to notify us of the infringing material or activity, we encourage you to contact us by email at:
-          </p>
-          <p className="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center font-bold text-[#2874f0]">
-            <a href={`mailto:${settings.supportEmail}`} className="hover:underline">
-              {settings.supportEmail}
-            </a>
-          </p>
-
-          <p className="text-[10px] text-slate-500 mt-4">
-            Please allow 2-5 business days for an email response. Note that email notifications must include precise URL links to the allegedly infringing material, proof of authority to act on behalf of the copyright owner, and direct contact details.
-          </p>
-        </div>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        2. Designated Contact for Notices
+      </h2>
+      <div className="bg-slate-50 border border-slate-100 p-3.5 rounded-xl text-[11px] space-y-1">
+        <p>
+          <strong>Email:</strong>{' '}
+          <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline font-bold">
+            {settings.supportEmail}
+          </a>
+        </p>
+        <p>
+          <strong>Address:</strong> {settings.businessAddress}
+        </p>
       </div>
-    </div>
+
+      <p className="text-[11px] text-slate-500">
+        Valid notices are typically reviewed within 2–3 business days, and verified infringing content is removed or restricted promptly.
+      </p>
+    </PolicyPageLayout>
   );
 }

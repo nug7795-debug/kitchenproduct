@@ -1,93 +1,67 @@
 'use client';
 
 import * as React from 'react';
-import { supabase } from '../../lib/supabase';
+import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
+import { useStoreSettings } from '../../lib/use-store-settings';
 
 export default function TermsPage() {
-  const [settings, setSettings] = React.useState({
-    storeName: 'Flpkart BigSale',
-    supportEmail: 'support@flpkartbigsale.online'
-  });
-
-  React.useEffect(() => {
-    async function loadSettings() {
-      try {
-        const { data } = await supabase
-          .from('settings')
-          .select('*')
-          .eq('key', 'global_settings')
-          .maybeSingle();
-        if (data?.value) {
-          setSettings({
-            storeName: data.value.storeName || 'Flpkart BigSale',
-            supportEmail: data.value.supportEmail || 'support@flpkartbigsale.online'
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    loadSettings();
-  }, []);
+  const settings = useStoreSettings();
 
   return (
-    <div className="bg-white min-h-screen py-6 px-4">
-      <div className="bg-white max-w-lg mx-auto">
-        <h1 className="text-[22px] font-black text-slate-900 tracking-tight border-b border-slate-100 pb-4 mb-6">
-          Terms & Conditions
-        </h1>
+    <PolicyPageLayout title="Terms & Conditions" subtitle="Store Terms">
+      <p>
+        Welcome to <strong className="text-[#2874f0]">{settings.storeName}</strong> ({settings.websiteDomain}). By accessing our website or placing an order, you agree to comply with and be bound by the following Terms &amp; Conditions.
+      </p>
 
-        <div className="text-slate-700 text-xs leading-relaxed space-y-4 font-semibold">
-          <p className="text-slate-500 font-bold">Last Updated: 12 Jul 2016</p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        1. Eligibility &amp; Store Use
+      </h2>
+      <p>
+        You confirm that you are at least 18 years of age (or using the site under parental/guardian supervision) and that all contact, shipping, and billing information provided during checkout is accurate and complete.
+      </p>
 
-          <p>
-            Welcome to <span className="text-[#2874f0] font-bold">{settings.storeName}</span>!
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        2. Product Information, Pricing &amp; Orders
+      </h2>
+      <p>
+        We strive to display product descriptions, specifications, images, availability, and prices (including applicable taxes in INR) accurately. In the event of a typographical pricing error, stock unavailability, or suspected fraudulent activity, we reserve the right to cancel or refuse an order and initiate a full refund for any prepaid amount.
+      </p>
 
-          <p>
-            These terms and conditions outline the rules and regulations for the use of {settings.storeName}'s Website, located at our web address.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        3. Payments &amp; Billing
+      </h2>
+      <p>
+        Supported payment options (such as UPI or Cash on Delivery where available) are displayed transparently at checkout prior to order confirmation. No hidden charges are added after order placement.
+      </p>
 
-          <p>
-            By accessing this website, we assume you accept these terms and conditions. Do not continue to use {settings.storeName} if you do not agree to take all of the terms and conditions stated on this page.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        4. Shipping, Returns &amp; Refunds
+      </h2>
+      <p>
+        Order dispatch, delivery timelines, and return/refund eligibility are governed by our published Shipping Policy and Return &amp; Refund Policy.
+      </p>
 
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">License</h3>
-          <p>
-            Unless otherwise stated, {settings.storeName} and/or its licensors own the intellectual property rights for all material on {settings.storeName}. All intellectual property rights are reserved. You may access this from {settings.storeName} for your own personal use subjected to restrictions set in these terms and conditions.
-          </p>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        5. Intellectual Property
+      </h2>
+      <p>
+        All website design, layout, and original content on {settings.websiteDomain} belong to {settings.storeName} or their respective rights holders. Third-party product names and brands, where referenced, remain the property of their respective owners. You may not copy, scrape, or republish site material for commercial use without prior written permission.
+      </p>
 
-          <p className="font-bold text-slate-800">You must not:</p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Copy or republish material from {settings.storeName}</li>
-            <li>Sell, rent, or sub-license material from {settings.storeName}</li>
-            <li>Reproduce, duplicate or copy material from {settings.storeName}</li>
-            <li>Redistribute content from {settings.storeName}</li>
-          </ul>
+      <h2 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-1">
+        6. Limitation of Liability &amp; Governing Law
+      </h2>
+      <p>
+        To the maximum extent permitted under applicable Indian law, {settings.storeName} shall not be liable for indirect or consequential damages arising from website use or courier delays beyond our reasonable control. These terms are governed by the laws of India.
+      </p>
 
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Hyperlinking to our Content</h3>
-          <p>
-            The following organizations may link to our Website without prior written approval: Government agencies, Search engines, News organizations, Online directory distributors, and System-wide Accredited Businesses.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Product Information & Orders</h3>
-          <p>
-            We attempt to display product details, descriptions, images, and prices as accurately as possible. However, we do not warrant that product descriptions or other content are error-free. We reserve the right to refuse or cancel any orders placed for products listed at incorrect prices or containing incorrect details.
-          </p>
-
-          <h3 className="text-sm font-black uppercase text-slate-900 tracking-wide pt-2">Disclaimer of Liability</h3>
-          <p>
-            To the maximum extent permitted by applicable law, we exclude all representations, warranties, and conditions relating to our website and the use of this website. Nothing in this disclaimer will limit or exclude our or your liability for death or personal injury resulting from negligence, fraud, or misrepresentation.
-          </p>
-
-          <p className="pt-4 border-t border-slate-100 text-[10px] text-slate-500 font-bold text-center">
-            For any queries or concerns regarding these Terms, please contact us at{' '}
-            <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline">
-              {settings.supportEmail}
-            </a>.
-          </p>
-        </div>
+      <div className="pt-3 border-t border-slate-100 text-[11px] text-slate-600">
+        For questions regarding these Terms, contact{' '}
+        <a href={`mailto:${settings.supportEmail}`} className="text-[#2874f0] hover:underline font-bold">
+          {settings.supportEmail}
+        </a>{' '}
+        or call {settings.supportPhone}.
       </div>
-    </div>
+    </PolicyPageLayout>
   );
 }

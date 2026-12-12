@@ -1,14 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 
-const HERO_BANNERS = [
-  { src: '/banners/promo_banner_1.jpg', alt: 'Trolley Fest Up To 90% Off' },
-  { src: '/banners/home_banner_2.jpg', alt: 'Flipkart The Big Billion Days Sale' },
-  { src: '/banners/home_banner_3.jpg', alt: 'Big Billion Sale Is Live' },
-  { src: '/banners/home_banner_4.jpg', alt: 'Big Billion Days Sale Up To 80% Off' },
-];
+const HERO_BANNER = { src: '/banners/home_banner_3.jpg', alt: 'Big Billion Sale Is Live' };
 
 const CATEGORIES = [
   { name: 'Mobiles', img: '/cat_mobiles.jpg' },
@@ -157,47 +152,6 @@ const TravelPlaneIcon = ({ className }: { className?: string }) => (
 );
 
 export const HeroHeader = () => {
-  const [currentSlide, setCurrentSlide] = React.useState(0);
-  const [activeTopCat, setActiveTopCat] = React.useState('For You');
-  const touchStartXRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_BANNERS.length);
-    }, 3500);
-    return () => clearTimeout(timer);
-  }, [currentSlide]);
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + HERO_BANNERS.length) % HERO_BANNERS.length);
-  };
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % HERO_BANNERS.length);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    touchStartXRef.current = e.touches[0]?.clientX ?? null;
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (touchStartXRef.current === null) return;
-    const endX = e.changedTouches[0]?.clientX;
-    if (typeof endX !== 'number') {
-      touchStartXRef.current = null;
-      return;
-    }
-    const diff = touchStartXRef.current - endX;
-    if (Math.abs(diff) >= 40) {
-      if (diff > 0) {
-        nextSlide();
-      } else {
-        prevSlide();
-      }
-    }
-    touchStartXRef.current = null;
-  };
-
   const scrollToProducts = () => {
     const el = document.getElementById('homeList') || document.getElementById('products-section');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -246,112 +200,59 @@ export const HeroHeader = () => {
         </div>
       </div>
 
-      {/* Top Category Strip (above Hero Banner) */}
-      <div className="w-full bg-white border-b border-slate-100 px-2 pt-2.5 pb-0 select-none">
-        <div className="flex items-end justify-between gap-1 overflow-x-auto no-scrollbar">
-          {TOP_STRIP_CATEGORIES.map((cat) => {
-            const isActive = activeTopCat === cat.name;
+      {/* Top Category Strip (fixed, non-scrollable, non-clickable, 6th item half-visible) */}
+      <div className="w-full bg-white border-b border-slate-100 pl-1.5 pr-0 pt-2.5 pb-0 select-none pointer-events-none overflow-hidden">
+        <div className="flex items-end flex-nowrap overflow-hidden">
+          {TOP_STRIP_CATEGORIES.map((cat, idx) => {
+            const isActive = idx === 0;
             const Icon = cat.icon;
             return (
-              <button
+              <div
                 key={cat.name}
-                type="button"
-                onClick={() => {
-                  setActiveTopCat(cat.name);
-                  scrollToProducts();
-                }}
-                className="flex flex-col items-center justify-end min-w-[60px] flex-1 shrink-0 cursor-pointer group"
+                className="flex flex-col items-center justify-end w-[18.4%] shrink-0"
               >
                 <div
-                  className={`w-[36px] h-[34px] flex items-center justify-center rounded-[10px] mb-1 transition-colors ${
-                    isActive ? 'bg-[#e6f0ff]' : 'bg-transparent group-hover:bg-slate-50'
+                  className={`w-[36px] h-[34px] flex items-center justify-center rounded-[10px] mb-1 ${
+                    isActive ? 'bg-[#e6f0ff]' : 'bg-transparent'
                   }`}
                 >
                   <Icon className="w-[22px] h-[22px] text-[#212121]" />
                 </div>
                 <span
-                  className={`text-[11.5px] leading-tight text-[#212121] max-w-[66px] truncate ${
+                  className={`text-[11.5px] leading-tight text-[#212121] whitespace-nowrap ${
                     isActive ? 'font-bold text-[#111827]' : 'font-medium'
                   }`}
                 >
                   {cat.name}
                 </span>
                 <div
-                  className={`h-[3px] w-[44px] mt-1.5 rounded-t-full transition-colors ${
+                  className={`h-[3px] w-[44px] mt-1.5 rounded-t-full ${
                     isActive ? 'bg-[#2874f0]' : 'bg-transparent'
                   }`}
                 />
-              </button>
+              </div>
             );
           })}
         </div>
       </div>
 
-      {/* Hero Banner Carousel (4 banners) */}
+      {/* Single Static Hero Banner */}
       <div
-        className="fk-banner-carousel max-w-[520px] mx-auto pt-1 pb-1 px-2.5"
+        className="fk-banner-carousel max-w-[520px] mx-auto pt-1.5 pb-2 px-2.5"
         style={{
           background:
             'linear-gradient(180deg, #E3F2FF 0%, #EEF7FF 38%, #FFFFFF 75%, #FFFFFF 100%)',
         }}
       >
-        <div
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="relative w-full rounded-[10px] overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.10)] bg-white aspect-[37/20]"
-        >
-          <div
-            className="flex h-full w-full transition-transform duration-500 ease-out"
-            style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-          >
-            {HERO_BANNERS.map((banner, index) => (
-              <div key={banner.src} className="w-full h-full shrink-0">
-                <img
-                  src={banner.src}
-                  alt={banner.alt}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  fetchPriority={index === 0 ? 'high' : 'auto'}
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                />
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            aria-label="Previous banner"
-            onClick={prevSlide}
-            className="absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/35 text-white flex items-center justify-center hover:bg-black/55 transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-          </button>
-
-          <button
-            type="button"
-            aria-label="Next banner"
-            onClick={nextSlide}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/35 text-white flex items-center justify-center hover:bg-black/55 transition-colors cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4 stroke-[2.5]" />
-          </button>
-        </div>
-
-        {/* Slide Indicator Dots below banner */}
-        <div className="flex justify-center items-center mt-2 gap-1.5">
-          {HERO_BANNERS.map((banner, i) => (
-            <button
-              key={banner.src}
-              type="button"
-              aria-label={`Go to banner ${i + 1}`}
-              onClick={() => setCurrentSlide(i)}
-              className={`transition-all duration-300 rounded-full cursor-pointer ${
-                currentSlide === i
-                  ? 'w-5 h-1.5 bg-[#2874f0]'
-                  : 'w-1.5 h-1.5 bg-[#cbd5e1] hover:bg-[#94a3b8]'
-              }`}
-            />
-          ))}
+        <div className="relative w-full rounded-[10px] overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.10)] bg-white aspect-[37/20]">
+          <img
+            src={HERO_BANNER.src}
+            alt={HERO_BANNER.alt}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="w-full h-full object-cover select-none pointer-events-none"
+          />
         </div>
       </div>
 

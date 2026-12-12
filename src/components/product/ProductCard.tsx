@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { getDynamicDeliveryDate } from '../../lib/utils';
 import { proxyStorageUrl } from '../../lib/image-url';
+import { FAssurdBadge } from '../ui/f-assurd-badge';
 
 interface ProductCardProps {
   product: any;
@@ -220,11 +221,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             ★★★★★
           </div>
           <span className="count text-[11px] text-[#878787]">(1,000)</span>
-          <img 
-            src="/fa_user_badge.png" 
-            alt="Assured" 
-            className="assured h-[14px] ml-[2px] max-w-[58px] object-contain inline-block shrink-0" 
-          />
+          <FAssurdBadge className="assured h-[14px] ml-[2px] w-auto inline-block shrink-0" />
         </div>
 
         {/* Price Row (Discount % + Strikethrough Price + Sale Price) */}

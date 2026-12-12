@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '../../components/ui/button';
+import { FAssurdBadge } from '../../components/ui/f-assurd-badge';
 import { 
   Smartphone, 
   CheckCircle2, 
@@ -1556,7 +1557,7 @@ function CheckoutPageContent() {
                               <span className="bg-[#15803d] text-white text-[9.5px] font-bold px-1 py-0.5 rounded flex items-center gap-0.5">
                                 4.2 ★
                               </span>
-                              <img src="/fa_user_badge.png" alt="Assured" className="h-3.5 w-auto object-contain" />
+                              <FAssurdBadge className="h-3.5 w-auto inline-block shrink-0" />
                             </div>
 
                             {/* Price */}

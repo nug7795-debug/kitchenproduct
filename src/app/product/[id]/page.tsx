@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ShoppingCart, Heart, Search, ArrowLeft, Star, ChevronRight, ChevronDown, ChevronUp, MapPin, Tag, ShieldCheck, X, Upload, Share2, Wrench, CircleSlash, Truck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/button';
+import { FAssurdBadge } from '../../../components/ui/f-assurd-badge';
 import { cn, getDynamicDeliveryDate } from "../../../lib/utils";
 import { fetchStorefrontCatalog, fetchStorefrontProduct } from '../../../lib/storefront-client';
 import { proxyStorageUrl } from '../../../lib/image-url';
@@ -21,11 +22,7 @@ const formatReviewDate = (_dateStr?: string) => {
 
 
 const AssuredBadgeBig = () => (
-  <img 
-    src="/fa_user_badge.png" 
-    alt="fAssured" 
-    className="h-[21px] w-auto shrink-0 select-none align-middle inline-block ml-3" 
-  />
+  <FAssurdBadge className="h-[21px] w-auto shrink-0 select-none align-middle inline-block ml-3" />
 );
 
 // Slanted WOW! bank offer badge
@@ -234,11 +231,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
                   <span className="text-[11px] font-medium text-[#878787] shrink-0">
                     ({ratingValue.toFixed(1)})
                   </span>
-                  <img
-                    src="/fa_user_badge.png"
-                    alt="Assured"
-                    className="h-[14px] w-auto object-contain shrink-0 ml-0.5"
-                  />
+                  <FAssurdBadge className="h-[14px] w-auto inline-block shrink-0 ml-0.5" />
                 </div>
               </Link>
             </div>
@@ -1195,11 +1188,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               
               {/* Assured Row */}
               <div className="flex items-center gap-1.5 mt-2 select-none flex-wrap">
-                <img 
-                  src="/fa_user_badge.png" 
-                  alt="Assured" 
-                  className="h-[18px] w-auto select-none align-middle inline-block" 
-                />
+                <FAssurdBadge className="h-[18px] w-auto select-none align-middle inline-block" />
               </div>
 
               <div className="p-pricedet">
@@ -1323,15 +1312,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </span>
                 </div>
 
-                {/* Flpkart Assured */}
+                {/* Flpkart Assurd */}
                 <div className="flex-1 flex flex-col items-center text-center cursor-pointer">
                   <img 
                     src="/uploads/trust_badge_assured.png" 
-                    alt="Flpkart Assured" 
+                    alt="Flpkart Assurd" 
                     className="w-[38px] h-[38px] object-contain mb-2" 
                   />
                   <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                    Flpkart <br/> Assured <span className="text-[8px] text-slate-400 font-black ml-0.5">❯</span>
+                    Flpkart <br/> Assurd <span className="text-[8px] text-slate-400 font-black ml-0.5">❯</span>
                   </span>
                 </div>
               </div>

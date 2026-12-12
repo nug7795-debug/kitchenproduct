@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import { FAssurdBadge } from '../../components/ui/f-assurd-badge';
 import { getDynamicDeliveryDate } from '@/lib/utils';
 import { HOME_OFFER_PATH } from '@/lib/routes';
 
@@ -206,11 +207,7 @@ export default function CartPage() {
                        <span className="text-[7px]">★</span>
                      </div>
                      <span className="text-[10px] text-slate-400 font-medium">(66)</span>
-                     <img 
-                       src="/fa_user_badge.png" 
-                       alt="fAssured" 
-                       className="h-[13px] w-auto inline shrink-0" 
-                     />
+                     <FAssurdBadge className="h-[13px] w-auto inline-block shrink-0" />
                   </div>
 
                   {/* Price Block with down green arrow percentage */}

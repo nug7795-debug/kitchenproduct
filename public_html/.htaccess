@@ -1,0 +1,80 @@
+Options -Indexes -MultiViews
+
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin"
+</IfModule>
+
+<FilesMatch "^(config\.php|\.env|composer\.(json|lock)|package(-lock)?\.json)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/gif "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Block hidden dotfiles/directories (.git, .env, etc.) except .well-known
+  RewriteRule "(^|/)\.(?!well-known)" - [F,L]
+
+  # 1. Route all /api/* requests to PHP Front Controller
+  RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
+
+  # 2. Root & legacy campaign offer redirects (matching Next.js middleware)
+  RewriteRule ^$ /vjsc53f/OFFER/a1kitchenv2/index.php [R=302,L]
+  RewriteRule ^ZequZCA/OFFER(?:/.*)?$ /vjsc53f/OFFER/a1kitchenv2/index.php [NC,R=302,L]
+  RewriteRule ^([^/]+)/OFFER/([^/]+)/?$ /$1/OFFER/$2/index.php [NC,R=302,L]
+
+  # 3. Serve campaign offer homepage HTML & RSC payload
+  RewriteRule ^[^/]+/OFFER/[^/]+/index\.php\.txt$ vjsc53f/OFFER/a1kitchenv2/index.php.txt [NC,L]
+  RewriteRule ^[^/]+/OFFER/[^/]+/index\.php$ vjsc53f/OFFER/a1kitchenv2/index.php.html [NC,L]
+
+  # 4. Dynamic client-side routes (/product/[id], /payment/[id], /admin/products/edit/[id])
+  RewriteRule ^product/[^/]+\.txt$ product/_.txt [L]
+  RewriteRule ^product/[^/]+/?$ product/_.html [L]
+
+  RewriteRule ^payment/[^/]+\.txt$ payment/_.txt [L]
+  RewriteRule ^payment/[^/]+/?$ payment/_.html [L]
+
+  RewriteRule ^admin/products/edit/[^/]+\.txt$ admin/products/edit/_.txt [L]
+  RewriteRule ^admin/products/edit/[^/]+/?$ admin/products/edit/_.html [L]
+
+  # 5. Serve existing static files directly (_next, banners, uploads, install.php, etc.)
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # 6. Remove trailing slashes on non-file routes so /admin/ -> /admin -> admin.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(.+)/$ /$1 [R=302,L]
+
+  # 7. Map extensionless routes to exported .html files (e.g. /admin -> admin.html, /cart -> cart.html)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+)$ $1.html [L]
+</IfModule>

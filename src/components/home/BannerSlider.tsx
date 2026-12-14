@@ -5,10 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 const BANNERS = [
-  { src: '/banners/promo_banner_1.jpg', alt: 'Trolley Fest Up To 90% Off' },
-  { src: '/banners/home_banner_2.jpg', alt: 'Flipkart The Big Billion Days Sale' },
-  { src: '/banners/home_banner_3.jpg', alt: 'Big Billion Sale Is Live' },
-  { src: '/banners/home_banner_4.jpg', alt: 'Big Billion Days Sale Up To 80% Off' },
+  { src: '/banners/promo_electronics_sale.jpg', alt: 'Festive Flash Deals - Mega Electronics & Audio Sale' },
+  { src: '/banners/promo_kitchen_home.jpg', alt: 'Home & Kitchen Special - Smart Home & Kitchen Deals' },
 ];
 
 export const BannerSlider = () => {

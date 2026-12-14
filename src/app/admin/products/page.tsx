@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Package, Plus, Search, Filter, Edit2, Trash2, ExternalLink, Upload, Loader2, Star } from 'lucide-react';
+import { Package, Plus, Search, Filter, Edit2, Trash2, Copy, ExternalLink, Upload, Loader2, Star, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import Link from 'next/link';
 import { cn } from '../../../lib/utils';
@@ -131,10 +131,88 @@ const STOVE_REVIEWS = [
   }
 ];
 
+interface AdminProductRow {
+  id: string;
+  name: string;
+  category: string;
+  mrp: string;
+  salePrice: string;
+  stock: number;
+  status: 'In Stock' | 'Low Stock' | 'Out of Stock';
+  image: string;
+  [key: string]: any;
+}
+
+function transformAdminProduct(p: any): AdminProductRow {
+  let categoryName = 'Uncategorized';
+  if (p.categories) {
+    if (Array.isArray(p.categories)) {
+      categoryName = p.categories[0]?.name || 'Uncategorized';
+    } else {
+      categoryName = p.categories.name || 'Uncategorized';
+    }
+  }
+
+  let mrpValue = '';
+  try {
+    if (p.price) {
+      mrpValue = `₹${parseFloat(p.price).toLocaleString('en-IN')}`;
+    }
+  } catch {
+    mrpValue = p.price ? `₹${p.price}` : '';
+  }
+
+  let salePriceValue = '₹0';
+  try {
+    if (p.sale_price) {
+      salePriceValue = `₹${parseFloat(p.sale_price).toLocaleString('en-IN')}`;
+    } else if (p.price) {
+      salePriceValue = `₹${parseFloat(p.price).toLocaleString('en-IN')}`;
+    }
+  } catch {
+    salePriceValue = p.sale_price ? `₹${p.sale_price}` : (p.price ? `₹${p.price}` : '₹0');
+  }
+
+  let imageUrl = 'https://via.placeholder.com/200';
+  if (p.product_images) {
+    if (Array.isArray(p.product_images)) {
+      const featured = p.product_images.find((img: any) => img.is_featured);
+      imageUrl = featured?.image_url || p.product_images[0]?.image_url || imageUrl;
+    } else if (typeof p.product_images === 'object') {
+      imageUrl = (p.product_images as any).image_url || imageUrl;
+    }
+  }
+  imageUrl = proxyStorageUrl(imageUrl) || imageUrl;
+
+  const stockCount = p.stock_quantity || 0;
+  return {
+    id: p.id,
+    name: p.name || 'Unnamed Product',
+    category: categoryName,
+    mrp: mrpValue,
+    salePrice: salePriceValue,
+    stock: stockCount,
+    status: stockCount > 10 ? 'In Stock' : stockCount > 0 ? 'Low Stock' : 'Out of Stock',
+    image: imageUrl,
+  };
+}
+
+function clearStorefrontProductCache() {
+  try {
+    localStorage.removeItem('fast_cached_homepage_products_v2');
+    localStorage.removeItem('fast_cached_homepage_products');
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export default function ProductsPage() {
-  const [products, setProducts] = React.useState<any[]>([]);
+  const [products, setProducts] = React.useState<AdminProductRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [errorMsg, setErrorMsg] = React.useState('');
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [duplicatingId, setDuplicatingId] = React.useState<string | null>(null);
+  const [duplicateNotice, setDuplicateNotice] = React.useState<{ id: string; name: string } | null>(null);
 
   // Reviews Generator States
   const [selectedProduct, setSelectedProduct] = React.useState<any | null>(null);
@@ -291,6 +369,36 @@ export default function ProductsPage() {
     }
   };
 
+  const handleDuplicate = async (id: string) => {
+    if (duplicatingId) return;
+    setDuplicatingId(id);
+    setDuplicateNotice(null);
+
+    try {
+      const res = await fetch('/api/products/duplicate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({ id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.product) {
+        throw new Error(json.error || 'Failed to duplicate product');
+      }
+
+      const duplicatedRow = transformAdminProduct(json.product);
+      setProducts(prev => [duplicatedRow, ...prev]);
+      clearStorefrontProductCache();
+      fetch('/api/storefront/catalog', { cache: 'no-store' }).catch(() => {});
+      setDuplicateNotice({ id: duplicatedRow.id, name: duplicatedRow.name });
+    } catch (err: any) {
+      console.error('Error duplicating product:', err);
+      alert('Error duplicating product: ' + (err?.message || 'Unknown error'));
+    } finally {
+      setDuplicatingId(null);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this product?')) return;
     
@@ -306,12 +414,7 @@ export default function ProductsPage() {
         throw new Error(json.error || 'Failed to delete product');
       }
 
-      // Clear cached homepage products so deleted product disappears immediately
-      try {
-        localStorage.removeItem('fast_cached_homepage_products');
-      } catch (e) {
-        // Ignore storage errors
-      }
+      clearStorefrontProductCache();
     } catch (err: any) {
       console.error('Error deleting product:', err);
       alert('Error deleting product: ' + err.message);
@@ -348,58 +451,7 @@ export default function ProductsPage() {
         if (data) {
           const transformed = data
             .filter((p: any) => p.is_active !== false)
-            .map(p => {
-            let categoryName = 'Uncategorized';
-            if (p.categories) {
-              if (Array.isArray(p.categories)) {
-                categoryName = p.categories[0]?.name || 'Uncategorized';
-              } else {
-                categoryName = p.categories.name || 'Uncategorized';
-              }
-            }
-            
-            let mrpValue = '';
-            try {
-              if (p.price) {
-                mrpValue = `₹${parseFloat(p.price).toLocaleString('en-IN')}`;
-              }
-            } catch (e) {
-              mrpValue = p.price ? `₹${p.price}` : '';
-            }
-
-            let salePriceValue = '₹0';
-            try {
-              if (p.sale_price) {
-                salePriceValue = `₹${parseFloat(p.sale_price).toLocaleString('en-IN')}`;
-              } else if (p.price) {
-                salePriceValue = `₹${parseFloat(p.price).toLocaleString('en-IN')}`;
-              }
-            } catch (e) {
-              salePriceValue = p.sale_price ? `₹${p.sale_price}` : (p.price ? `₹${p.price}` : '₹0');
-            }
-
-            let imageUrl = 'https://via.placeholder.com/200';
-            if (p.product_images) {
-              if (Array.isArray(p.product_images)) {
-                const featured = p.product_images.find((img: any) => img.is_featured);
-                imageUrl = featured?.image_url || p.product_images[0]?.image_url || imageUrl;
-              } else if (typeof p.product_images === 'object') {
-                imageUrl = (p.product_images as any).image_url || imageUrl;
-              }
-            }
-            imageUrl = proxyStorageUrl(imageUrl) || imageUrl;
-
-            return {
-              id: p.id,
-              name: p.name || 'Unnamed Product',
-              category: categoryName,
-              mrp: mrpValue,
-              salePrice: salePriceValue,
-              stock: p.stock_quantity || 0,
-              status: (p.stock_quantity || 0) > 10 ? 'In Stock' : (p.stock_quantity || 0) > 0 ? 'Low Stock' : 'Out of Stock',
-              image: imageUrl
-            };
-          });
+            .map(transformAdminProduct);
           setProducts(transformed);
         }
       } catch (err: any) {
@@ -412,8 +464,44 @@ export default function ProductsPage() {
     fetchProducts();
   }, []);
 
+  const filteredProducts = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      p =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q)
+    );
+  }, [products, searchQuery]);
+
   return (
     <div className="space-y-8">
+      {duplicateNotice && (
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 px-5 py-3.5 rounded-2xl text-xs font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+            <span>
+              Duplicated <b className="font-extrabold">{duplicateNotice.name}</b> — store par turant live ho gaya hai.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href={`/admin/products/edit/${duplicateNotice.id}`}
+              className="px-3 py-1 rounded-full bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors"
+            >
+              Edit Copy
+            </Link>
+            <Link
+              href={`/product/${duplicateNotice.id}`}
+              target="_blank"
+              className="px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-800 font-bold hover:bg-emerald-100 transition-colors inline-flex items-center gap-1"
+            >
+              View in Store <ExternalLink className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+      )}
       {errorMsg && (
         <div className="bg-red-50 border-2 border-red-100 text-red-750 px-6 py-4 rounded-2xl text-xs font-bold leading-normal animate-pulse flex flex-col gap-1.5">
           <p className="font-black uppercase tracking-widest text-[10px]">Database Connection / Fetch Failure</p>
@@ -455,6 +543,8 @@ export default function ProductsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input 
             type="text" 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search products..." 
             className="w-full pl-10 pr-4 py-2 rounded-full border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/20 transition-all bg-white"
           />
@@ -485,13 +575,13 @@ export default function ProductsPage() {
                     <p className="mt-4 text-xs font-black text-slate-400 uppercase tracking-widest">Loading Inventory...</p>
                   </td>
                 </tr>
-              ) : products.length === 0 ? (
+              ) : filteredProducts.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-20 text-center text-slate-500 font-bold uppercase text-[10px] tracking-widest">
                     No products found in database
                   </td>
                 </tr>
-              ) : products.map((product) => (
+              ) : filteredProducts.map((product) => (
                 <tr key={product.id} className="hover:bg-slate-50/50 transition-colors group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-4">
@@ -538,6 +628,20 @@ export default function ProductsPage() {
                         className="h-8 w-8 p-0 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-100"
                       >
                         <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
+                      </Button>
+                      <Button
+                        onClick={() => handleDuplicate(product.id)}
+                        disabled={duplicatingId === product.id}
+                        variant="ghost"
+                        size="sm"
+                        title="Duplicate product"
+                        className="h-8 w-8 p-0 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-100"
+                      >
+                        {duplicatingId === product.id ? (
+                          <Loader2 className="h-4 w-4 text-blue-600 animate-spin" />
+                        ) : (
+                          <Copy className="h-4 w-4 text-blue-600" />
+                        )}
                       </Button>
                       <Link href={`/admin/products/edit/${product.id}`}>
                         <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200">

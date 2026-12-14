@@ -52,3 +52,9 @@ next-env.d.ts
 # Cloudflare Workers / OpenNext
 .open-next/
 .wrangler/
+
+# Hostinger / PHP build & runtime artifacts
+/.api_route_backup/
+/public_html/storage/*.sqlite*
+/public_html/storage/cache/*
+/public_html/storage/ratelimit/*

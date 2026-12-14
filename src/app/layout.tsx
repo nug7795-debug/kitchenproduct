@@ -3,6 +3,7 @@ import "./globals.css";
 import { LayoutWrapper } from "../components/layout/LayoutWrapper";
 import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
+import { HOME_OFFER_PATH } from "../lib/routes";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.dhamaka-offers.store"),
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: "Big Discounts & Fast Delivery",
   manifest: "/manifest.json",
   alternates: {
-    canonical: "https://www.dhamaka-offers.store/ZequZCA/OFFER/deal99",
+    canonical: `https://www.dhamaka-offers.store${HOME_OFFER_PATH}`,
   },
   icons: {
     icon: "/fk_logo.jpg",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Big Sale is Live",
     description: "Big Discounts & Fast Delivery",
-    url: "https://www.dhamaka-offers.store/ZequZCA/OFFER/deal99",
+    url: `https://www.dhamaka-offers.store${HOME_OFFER_PATH}`,
     type: "website",
   },
   twitter: {
@@ -44,13 +45,10 @@ export default function RootLayout({
     <html lang="en">
       <head>
         {/* Preload critical above-the-fold header & hero banner images for instant rendering */}
-        <link rel="preload" href="/uploads/product_ready_placeholder.png" as="image" />
-        <link rel="preload" href="/banner_freedom_site.jpg" as="image" />
-        <link rel="preload" href="/cat_mobiles.jpg" as="image" />
-        <link rel="preload" href="/cat_electronics.jpg" as="image" />
-        <link rel="preload" href="/cat_appliances.png" as="image" />
-        <link rel="preload" href="/cat_furniture.jpg" as="image" />
-        <link rel="preload" href="/cat_grocery.png" as="image" />
+        <link rel="preload" href="/banners/home_top_header_winter.jpg" as="image" />
+        <link rel="preload" href="/banners/maha_home_sale_banner.jpg" as="image" />
+        <link rel="preload" href="/wow_ref_badge.png" as="image" />
+        <link rel="preload" href="/fa_62673a.png" as="image" />
         {/* Suppress and permanently remove Netlify badge/HUD iframe */}
         <script
           dangerouslySetInnerHTML={{

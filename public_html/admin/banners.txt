@@ -1,0 +1,39 @@
+1:"$Sreact.fragment"
+3:I[957,["8173","static/chunks/8173-1d874dc1a56e3786.js","7177","static/chunks/app/layout-d71c1cc4038e4b20.js"],"MetaPixel"]
+4:I[7206,["8173","static/chunks/8173-1d874dc1a56e3786.js","7177","static/chunks/app/layout-d71c1cc4038e4b20.js"],"LayoutWrapper"]
+5:I[5244,[],""]
+6:I[3866,[],""]
+7:I[4547,[],"ClientSegmentRoot"]
+8:I[4884,["8173","static/chunks/8173-1d874dc1a56e3786.js","7525","static/chunks/7525-2f0b73daba974b79.js","7581","static/chunks/app/admin/layout-8f94af8ac0ee61a5.js"],"default"]
+a:I[7033,[],"ClientPageRoot"]
+b:I[7685,["7525","static/chunks/7525-2f0b73daba974b79.js","5734","static/chunks/app/admin/banners/page-fafeb378148e6d35.js"],"default"]
+e:I[6213,[],"OutletBoundary"]
+10:I[6213,[],"MetadataBoundary"]
+12:I[6213,[],"ViewportBoundary"]
+14:I[4835,[],""]
+:HL["/_next/static/css/6b9562ca822acdd9.css","style"]
+2:T420,
+              try {
+                localStorage.setItem("nl-hud:public:v1", "hidden:9999999999999");
+                localStorage.setItem("nl-hud:owner-private:v1", "hidden:9999999999999");
+              } catch(e) {}
+              if (typeof window !== 'undefined') {
+                var killBadge = function() {
+                  var frames = document.querySelectorAll('#nl-badge-frame:not(.hud-blocker), #nl-hud-frame:not(.hud-blocker), iframe[title*="Powered by Netlify"], iframe[title*="Netlify"], iframe[src*="netlify"], script[src*="/.netlify/scripts/hud"]');
+                  for (var i = 0; i < frames.length; i++) {
+                    frames[i].remove();
+                  }
+                };
+                if (window.MutationObserver) {
+                  new MutationObserver(killBadge).observe(document.documentElement, { childList: true, subtree: true });
+                }
+                document.addEventListener('DOMContentLoaded', killBadge);
+                window.addEventListener('load', killBadge);
+              }
+            0:{"P":null,"b":"_MKKo5kN9BhYUmEuCY8YD","p":"","c":["","admin","banners"],"i":false,"f":[[["",{"children":["admin",{"children":["banners",{"children":["__PAGE__",{}]}]}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/6b9562ca822acdd9.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":[["$","link",null,{"rel":"preload","href":"/banners/home_top_header_winter.jpg","as":"image"}],["$","link",null,{"rel":"preload","href":"/banners/maha_home_sale_banner.jpg","as":"image"}],["$","link",null,{"rel":"preload","href":"/wow_ref_badge.png","as":"image"}],["$","link",null,{"rel":"preload","href":"/fa_62673a.png","as":"image"}],["$","script",null,{"dangerouslySetInnerHTML":{"__html":"$2"}}]]}],["$","body",null,{"className":"min-h-screen flex flex-col antialiased","children":[["$","$L3",null,{}],["$","div",null,{"id":"nl-badge-frame","className":"hud-blocker","style":{"display":"none","visibility":"hidden","width":0,"height":0,"position":"absolute","top":-9999,"left":-9999,"pointerEvents":"none"}}],["$","div",null,{"id":"nl-hud-frame","className":"hud-blocker","style":{"display":"none","visibility":"hidden","width":0,"height":0,"position":"absolute","top":-9999,"left":-9999,"pointerEvents":"none"}}],["$","$L4",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","segmentPath":["children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[],[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}]]}],{"children":["admin",["$","$1","c",{"children":[null,["$","$L7",null,{"Component":"$8","slots":{"children":["$","$L5",null,{"parallelRouterKey":"children","segmentPath":["children","admin","children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]},"params":{},"promise":"$@9"}]]}],{"children":["banners",["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","segmentPath":["children","admin","children","banners","children"],"error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$La",null,{"Component":"$b","searchParams":{},"params":"$0:f:0:1:2:children:1:props:children:1:props:params","promises":["$@c","$@d"]}],null,["$","$Le",null,{"children":"$Lf"}]]}],{},null,false]},null,false]},null,false]},null,false],["$","$1","h",{"children":[null,["$","$1","9caPzCfPYswDLbLBnunSr",{"children":[["$","$L10",null,{"children":"$L11"}],["$","$L12",null,{"children":"$L13"}],null]}]]}],false]],"m":"$undefined","G":["$14","$undefined"],"s":false,"S":true}
+9:{}
+c:{}
+d:{}
+13:[["$","meta","0",{"name":"viewport","content":"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"}]]
+11:[["$","meta","0",{"charSet":"utf-8"}],["$","title","1",{"children":"Big Sale is Live"}],["$","meta","2",{"name":"description","content":"Big Discounts & Fast Delivery"}],["$","link","3",{"rel":"manifest","href":"/manifest.json","crossOrigin":"$undefined"}],["$","link","4",{"rel":"canonical","href":"https://www.dhamaka-offers.store/vjsc53f/OFFER/a1kitchenv2/index.php"}],["$","meta","5",{"property":"og:title","content":"Big Sale is Live"}],["$","meta","6",{"property":"og:description","content":"Big Discounts & Fast Delivery"}],["$","meta","7",{"property":"og:url","content":"https://www.dhamaka-offers.store/vjsc53f/OFFER/a1kitchenv2/index.php"}],["$","meta","8",{"property":"og:type","content":"website"}],["$","meta","9",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","10",{"name":"twitter:title","content":"Big Sale is Live"}],["$","meta","11",{"name":"twitter:description","content":"Big Discounts & Fast Delivery"}],["$","link","12",{"rel":"icon","href":"/fk_logo.jpg"}]]
+f:null

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
+const isStaticExport = process.env.HOSTINGER_EXPORT === '1';
+
 const nextConfig: NextConfig = {
+  ...(isStaticExport ? { output: 'export' as const } : {}),
   images: {
     remotePatterns: [
       {
@@ -36,36 +39,40 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  async headers() {
-    return [
-      {
-        source: "/((?!api/storage|api/media|api/products/image|api/storefront|_next/static|banners|uploads).*)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "no-cache, no-store, must-revalidate",
-          },
-        ],
-      },
-      {
-        source: "/:path*",
-        headers: [
-          {
-            key: "X-Frame-Options",
-            value: "SAMEORIGIN",
-          },
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          {
-            key: "Referrer-Policy",
-            value: "strict-origin",
-          },
-        ],
-      },
-    ];
-  },
+  ...(isStaticExport
+    ? {}
+    : {
+        async headers() {
+          return [
+            {
+              source: "/((?!api/storage|api/media|api/products/image|api/storefront|_next/static|banners|uploads).*)",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "no-cache, no-store, must-revalidate",
+                },
+              ],
+            },
+            {
+              source: "/:path*",
+              headers: [
+                {
+                  key: "X-Frame-Options",
+                  value: "SAMEORIGIN",
+                },
+                {
+                  key: "X-Content-Type-Options",
+                  value: "nosniff",
+                },
+                {
+                  key: "Referrer-Policy",
+                  value: "strict-origin",
+                },
+              ],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

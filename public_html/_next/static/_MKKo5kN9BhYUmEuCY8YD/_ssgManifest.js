@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002F[campaign]\u002FOFFER\u002F[offer]","\u002F[campaign]\u002FOFFER\u002F[offer]\u002Findex.php","\u002Fadmin\u002Fproducts\u002Fedit\u002F[id]","\u002Fpayment\u002F[id]","\u002Fproduct\u002F[id]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

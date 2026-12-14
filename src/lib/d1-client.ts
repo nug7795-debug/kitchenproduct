@@ -8,6 +8,13 @@ type QueryResult<T = any> = {
 
 async function runDescriptor<T = any>(desc: D1QueryDescriptor): Promise<QueryResult<T>> {
   if (typeof window === 'undefined') {
+    if (process.env.HOSTINGER_EXPORT === '1') {
+      return {
+        data: (desc.mode === 'single' || desc.mode === 'maybeSingle' ? null : []) as T,
+        error: null,
+        count: 0,
+      };
+    }
     const { executeD1Query } = await import('./d1-engine');
     return executeD1Query(desc) as Promise<QueryResult<T>>;
   }

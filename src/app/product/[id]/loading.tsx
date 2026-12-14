@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { FAssurdBadge } from '../../../components/ui/f-assurd-badge';
 
 export function ProductPreloaderShell() {
   return (
@@ -59,7 +58,7 @@ export function ProductPreloaderShell() {
               <span>4.5</span>
               <span className="text-[10px]">★</span>
             </div>
-            <FAssurdBadge className="h-[21px] ml-auto w-auto inline-block shrink-0" />
+            <img src="/fa_62673a.png" alt="Assured" className="h-[21px] ml-auto w-auto object-contain inline-block shrink-0" />
           </div>
           <div className="flex items-center my-2 gap-2">
             <span className="text-[#388e3c] font-bold text-[16px]">0% off</span>

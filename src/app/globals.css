@@ -303,6 +303,23 @@ iframe[title*="Netlify"],
   clip-path: path("M0 0Z") !important;
 }
 
+/* Homepage Deal Bar Pulse */
+.deal-dot {
+  box-shadow: 0 0 0 rgba(0, 200, 83, 0.6);
+  animation: dealPulse 1.4s infinite;
+}
+@keyframes dealPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(0, 200, 83, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 200, 83, 0);
+  }
+}
+
 /* Homepage 3-dot loader */
 .premium-loader {
   padding: 16px 0 20px;

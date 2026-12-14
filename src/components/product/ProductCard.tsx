@@ -2,161 +2,20 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { getDynamicDeliveryDate } from '../../lib/utils';
 import { proxyStorageUrl } from '../../lib/image-url';
-import { FAssurdBadge } from '../ui/f-assurd-badge';
 
 interface ProductCardProps {
   product: any;
 }
 
-// Crisp inline WOW! speech-bubble badge SVG matching Flipkart
-const WowBadge = () => (
-  <svg 
-    viewBox="0 0 38 16" 
-    className="h-[15px] w-auto shrink-0 select-none align-middle inline-block" 
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path 
-      d="M 3 1 L 35 1 C 36.5 1, 37 1.5, 37 3 L 37 11 C 37 12.5, 36.5 13, 35 13 L 9 13 L 5 15.5 L 6.5 13 L 3 13 C 1.5 13, 1 12.5, 1 11 L 1 3 C 1 1.5, 1.5 1, 3 1 Z" 
-      fill="#FFFFFF" 
-      stroke="#1c54d4" 
-      strokeWidth="1.1" 
-      strokeLinejoin="round"
-    />
-    <text 
-      x="19" 
-      y="10.2" 
-      fontFamily="system-ui, -apple-system, sans-serif" 
-      fontSize="8.5" 
-      fontWeight="900" 
-      fontStyle="italic" 
-      fill="#1c54d4" 
-      textAnchor="middle"
-      letterSpacing="-0.1"
-    >
-      WOW!
-    </text>
-  </svg>
-);
-
-// High-fidelity Star Rating (4 filled stars + 1 hollow star)
-const StarRating = () => (
-  <div className="flex items-center gap-[1px] shrink-0 text-[#26a541] font-bold text-[11px]">
-    ★★★★☆
-  </div>
-);
-
-// Helper to identify Trolley Bags and Luggage products strictly
-export const isTrolleyOrLuggageProduct = (prod: any): boolean => {
-  if (!prod) return false;
-  const name = (prod.name || '').toLowerCase();
-  const slug = (prod.slug || '').toLowerCase();
-  const desc = (prod.description || '').toLowerCase();
-  const cat = (prod.categoryName || prod.categories?.name || prod.category || '').toLowerCase();
-
-  // Exclude kitchen/utility rolling storage racks
-  if (name.includes('utility trolley') || name.includes('storage rack') || name.includes('kitchen trolley')) {
-    return false;
-  }
-
-  const keywords = [
-    'trolley', 
-    'luggage', 
-    'suitcase', 
-    'strolley', 
-    'cabin', 
-    'check-in', 
-    'checkin',
-    'spinner', 
-    'wheels set',
-    'travel bag',
-    'safari pentagon',
-    'rover combo',
-    'transit luggage',
-    'lumolite',
-    'urban jungle',
-    'nasher miles',
-    'mokobara',
-    'kamiliant',
-    'aristocrat'
-  ];
-  return keywords.some(k => name.includes(k) || slug.includes(k) || desc.includes(k) || cat.includes(k));
-};
-
-// Live synchronized countdown timer badge for Trolley Bags / Luggage with Soft Peach (#FFF1E3) background
-const TrolleyCountdownBadge = () => {
-  const [timeLeft, setTimeLeft] = React.useState(15 * 60);
-
-  React.useEffect(() => {
-    const getOrSetLiveSaleTime = () => {
-      const stored = localStorage.getItem('shared_offer_ends_at');
-      const now = Date.now();
-
-      if (stored) {
-        const endsAt = parseInt(stored, 10);
-        const remaining = Math.floor((endsAt - now) / 1000);
-        if (remaining > 0) {
-          return { endsAt, remaining };
-        }
-      }
-
-      const endsAt = now + 15 * 60 * 1000;
-      localStorage.setItem('shared_offer_ends_at', endsAt.toString());
-      return { endsAt, remaining: 15 * 60 };
-    };
-
-    const init = getOrSetLiveSaleTime();
-    setTimeLeft(init.remaining);
-
-    const timer = setInterval(() => {
-      const now = Date.now();
-      const stored = localStorage.getItem('shared_offer_ends_at');
-      if (stored) {
-        const endsAt = parseInt(stored, 10);
-        const remaining = Math.floor((endsAt - now) / 1000);
-        if (remaining > 0) {
-          setTimeLeft(remaining);
-        } else {
-          const newEndsAt = now + 15 * 60 * 1000;
-          localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
-          setTimeLeft(15 * 60);
-        }
-      } else {
-        const newEndsAt = now + 15 * 60 * 1000;
-        localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
-        setTimeLeft(15 * 60);
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  const minutes = Math.floor(timeLeft / 60);
-  const seconds = timeLeft % 60;
-  const secondsStr = seconds < 10 ? `0${seconds}` : seconds;
-  const minutesStr = minutes < 10 ? `0${minutes}` : minutes;
-
-  return (
-    <div className="w-full flex justify-center mb-[6px]">
-      <div 
-        className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
-        style={{ backgroundColor: '#FFF1E3' }}
-      >
-        <span className="font-extrabold text-[#e65100] tabular-nums leading-none whitespace-nowrap">
-          00h : {minutesStr}m : {secondsStr}s
-        </span>
-      </div>
-    </div>
-  );
-};
-
 const PRODUCT_TAGS = [
-  { label: 'Only 2 left', color: '#d32f2f' },
-  { label: 'Hot Deal', color: '#388e3c' },
-  { label: 'Only 3 left', color: '#d32f2f' },
-  { label: 'Special offer', color: '#388e3c' },
-  { label: 'Best deals', color: '#388e3c' },
+  { label: 'Only 8 left', color: '#b90000' },
+  { label: 'Best deals', color: '#008c00' },
+  { label: 'Super deals', color: '#008c00' },
+  { label: 'Only 2 left', color: '#b90000' },
+  { label: 'Hot deal', color: '#008c00' },
+  { label: 'Only 3 left', color: '#b90000' },
+  { label: 'Only 9 left', color: '#b90000' },
 ] as const;
 
 const getProductTag = (productId?: string | number) => {
@@ -167,6 +26,18 @@ const getProductTag = (productId?: string | number) => {
   }
   return PRODUCT_TAGS[Math.abs(hash) % PRODUCT_TAGS.length];
 };
+
+const FilledStar = () => (
+  <svg viewBox="0 0 16 16" className="w-[11px] h-[11px] fill-[#26a541] shrink-0" aria-hidden="true">
+    <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+  </svg>
+);
+
+const OutlineStar = () => (
+  <svg viewBox="0 0 16 16" className="w-[11px] h-[11px] fill-[#26a541] shrink-0" aria-hidden="true">
+    <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z" />
+  </svg>
+);
 
 export const ProductCard = ({ product }: ProductCardProps) => {
   if (!product) return null;
@@ -183,27 +54,29 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const displaySalePrice = sale_price || product.salePrice || displayPrice;
   const rawImageUrl = product_images?.[0]?.image_url || product.imageUrl || '';
   const imageUrl = rawImageUrl ? proxyStorageUrl(rawImageUrl) : 'https://via.placeholder.com/300';
-  
-  const discount = (displaySalePrice && displayPrice && displayPrice > displaySalePrice) ? Math.round(((displayPrice - displaySalePrice) / displayPrice) * 100) : 99;
 
-  const totalRatings = product.total_ratings || 500;
+  const discount =
+    displaySalePrice && displayPrice && displayPrice > displaySalePrice
+      ? Math.round(((displayPrice - displaySalePrice) / displayPrice) * 100)
+      : 99;
 
   const offerPrice = displaySalePrice;
   const productTag = getProductTag(id);
 
   return (
-    <Link 
-      href={`/product/${id}`} 
-      className="item flex flex-col w-full h-full text-left bg-white p-[10px] rounded-lg border border-slate-100/80 shadow-2xs active:shadow-md cursor-pointer overflow-hidden select-none transition-all"
+    <Link
+      href={`/product/${id}`}
+      className="item flex flex-col w-full h-full text-left bg-white p-[8px] rounded-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.1)] active:shadow-[0_2px_8px_rgba(0,0,0,0.15)] cursor-pointer overflow-hidden select-none transition-shadow duration-150 min-w-0"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
       {/* Product Image Wrapper */}
-      <div className="img-wrap w-full h-[160px] flex items-center justify-center mb-[10px] overflow-hidden">
-        <img 
-          src={imageUrl} 
+      <div className="img-wrap w-full h-[120px] flex items-center justify-center mb-[6px] overflow-hidden">
+        <img
+          src={imageUrl}
           alt={name}
           loading="lazy"
           decoding="async"
+          draggable={false}
           className="max-w-full max-h-full w-auto h-auto object-contain"
         />
       </div>
@@ -211,21 +84,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       {/* Product Details */}
       <div className="details flex flex-col flex-1 w-full min-w-0">
         {/* Title */}
-        <div className="title text-[13px] font-medium text-[#212121] leading-[1.4] line-clamp-2 mb-[6px] break-words">
+        <div className="title text-[12px] font-medium text-[#212121] leading-[1.35] line-clamp-2 mb-[4px] break-words">
           {name}
         </div>
 
-        {/* Rating Row (5 green filled stars + (1,000) + F-Assured Badge inline matching goats-sale.com) */}
-        <div className="rating-row flex items-center gap-[4px] mb-[6px] min-w-0 max-w-full flex-wrap">
-          <div className="stars text-[#26a541] text-[11px] flex gap-[1px] shrink-0 font-bold">
-            ★★★★★
-          </div>
-          <span className="count text-[11px] text-[#878787]">(1,000)</span>
-          <FAssurdBadge className="assured h-[14px] ml-[2px] w-auto inline-block shrink-0" />
-        </div>
-
-        {/* Price Row (Discount % + Strikethrough Price + Sale Price) */}
-        <div className="price-row flex items-center gap-[6px] mb-[4px] min-w-0 flex-wrap">
+        {/* Price Row (Discount % + Strikethrough MRP + Sale Price) */}
+        <div className="price-row flex items-center gap-[6px] mb-[2px] min-w-0 flex-wrap">
           <span className="disc text-[14px] font-bold text-[#388e3c] shrink-0">
             ↓{discount}%
           </span>
@@ -239,12 +103,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           </span>
         </div>
 
-        {/* WOW! Offer Row matching goats-sale.com */}
-        <div className="wow flex items-center gap-[5px] mb-[6px] min-w-0 flex-wrap">
-          <img 
-            src="/wow_user_badge.png" 
-            alt="WOW!" 
-            className="h-[15px] shrink-0 object-contain inline-block" 
+        {/* WOW! Offer Row */}
+        <div className="wow flex items-center gap-[5px] mb-[4px] min-w-0 flex-wrap">
+          <img
+            src="/wow_ref_badge.png"
+            alt="WOW"
+            className="h-[15px] w-auto shrink-0 object-contain inline-block"
           />
           <span className="wow-price text-[14px] font-bold text-[#1a4fb8]">
             ₹{offerPrice.toLocaleString('en-IN')}
@@ -254,23 +118,30 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           </span>
         </div>
 
-        {/* Tag (Only 2 left / Only 3 left / Hot Deal / Special offer / Best deals) */}
+        {/* Stock / Deal Tag */}
         <div
-          className="stock-text text-[12px] font-semibold mb-[4px]"
+          className="stock-text text-[12px] font-semibold mb-[2px]"
           style={{ color: productTag.color }}
         >
           {productTag.label}
         </div>
+      </div>
 
-        {/* Delivery Row */}
-        <div className="delivery text-[12px] text-[#212121] mt-auto break-words">
-          Delivery by <b className="font-semibold">{getDynamicDeliveryDate(id)}</b>
-        </div>
+      {/* Rating & Assured Row at Bottom */}
+      <div className="rating-row flex items-center flex-wrap gap-[4px] mt-auto pt-[2px] min-w-0 max-w-full">
+        <span className="stars flex items-center gap-[1px] shrink-0" aria-label="4 out of 5 stars">
+          <FilledStar />
+          <FilledStar />
+          <FilledStar />
+          <FilledStar />
+          <OutlineStar />
+        </span>
+        <img
+          src="/fa_62673a.png"
+          alt="Assured"
+          className="assured h-[14px] ml-[2px] max-w-[55px] w-auto object-contain inline-block shrink-0"
+        />
       </div>
     </Link>
   );
 };
-
-
-
-

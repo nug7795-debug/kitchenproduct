@@ -41,7 +41,7 @@ export const StorefrontView = ({
 }: StorefrontViewProps) => {
   const displayedProducts = initialProducts;
 
-  const dealLabel = activeCategory ? `${activeCategory.name.toUpperCase()} DEALS` : 'SALE LIVE';
+  const dealLabel = activeCategory ? `${activeCategory.name.toUpperCase()} DEALS` : 'Sale is Now Live';
 
   return (
     <div className="flex flex-col bg-[#f1f3f6] min-h-screen">

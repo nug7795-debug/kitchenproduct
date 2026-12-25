@@ -25,14 +25,6 @@ const LiveSaleTimer = () => {
     );
   }
 
-  if (timeLeft <= 0) {
-    return (
-      <span className="deal-timer text-[#5f6368] font-normal">
-        <b className="font-extrabold text-[#e65100]">Time is up!</b>
-      </span>
-    );
-  }
-
   return (
     <span className="deal-timer text-[#5f6368] font-normal">
       Ends in{' '}

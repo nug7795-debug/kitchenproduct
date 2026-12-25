@@ -1178,24 +1178,6 @@ export default function ProductDetailClient() {
             )}
            </div>
 
-            {/* Social Proof Strip (Exact match to reference product-2) */}
-            <div className="w-full bg-[#f1f2f4] p-[12px] select-none">
-              <div className="flex justify-center items-center gap-[12px]">
-                <img
-                  src="/uploads/ref_sold_trend.png"
-                  alt="Trending"
-                  width={33}
-                  height={32}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[32px] w-auto object-contain shrink-0"
-                />
-                <span className="text-[12px] font-normal leading-[1.5] text-[#212529]">
-                  <b className="font-bold text-[#212529]">{orderedCount}</b> people ordered this in the last 30 days
-                </span>
-              </div>
-            </div>
-
             {/* Product Info Section */}
             <div className="bg-white flex flex-col">
             {/* product-data1 block */}
@@ -1591,11 +1573,6 @@ export default function ProductDetailClient() {
                 </button>
               )}
             </section>
-
-            <div className="w-full h-2 bg-[#f1f3f6]" />
-
-            {/* All Homepage Products at the End of Reviews */}
-            <MoreProductsForYou currentProductId={product.id} initialProducts={catalogProducts} />
 
           </div>
         </div>

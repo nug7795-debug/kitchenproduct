@@ -6,5 +6,11 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2874f0",
-  "icons": []
+  "icons": [
+    {
+      "src": "/fk_logo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg"
+    }
+  ]
 }

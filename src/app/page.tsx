@@ -5,14 +5,14 @@ import { getStorefrontCatalogFromD1 } from '../lib/storefront-server';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Flipkart',
+  title: 'Flipkart - Sale is Now Live',
   description:
     'Shop deals across Travel & Luggage, Home, Electronics, Kitchen & Lifestyle with fast delivery across India.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'Flipkart',
+    title: 'Flipkart - Sale is Now Live',
     description:
       'Shop deals across Travel & Luggage, Home, Electronics, Kitchen & Lifestyle with fast delivery across India.',
     url: '/',

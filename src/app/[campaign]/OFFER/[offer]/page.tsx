@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: OfferPageProps): Promise<Meta
   const category = await resolveOfferCategory(offer, campaign).catch(() => null);
   const canonicalPath = `/${encodeURIComponent(campaign)}/OFFER/${encodeURIComponent(offer)}`;
   const categoryName = category?.name || 'Special';
-  const title = `${categoryName} Deals — Flipkart`;
+  const title = `${categoryName} Deals — Flipkart - Sale is Now Live`;
   const description = `Shop ${categoryName} deals. Big Discounts & Fast Delivery across India.`;
 
   return {

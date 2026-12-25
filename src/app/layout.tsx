@@ -6,7 +6,7 @@ import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.flpkartbigsale.online"),
-  title: "Flipkart",
+  title: "Flipkart - Sale is Now Live",
   description: "Big Discounts & Fast Delivery",
   manifest: "/manifest.json",
   icons: {
@@ -15,13 +15,13 @@ export const metadata: Metadata = {
     apple: "/fk_logo.jpg",
   },
   openGraph: {
-    title: "Flipkart",
+    title: "Flipkart - Sale is Now Live",
     description: "Big Discounts & Fast Delivery",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Flipkart",
+    title: "Flipkart - Sale is Now Live",
     description: "Big Discounts & Fast Delivery",
   }
 };

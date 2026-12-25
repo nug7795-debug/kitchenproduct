@@ -58,7 +58,7 @@ export default function SettingsPage() {
       upi: '',
       upi2: '',
       upi3: '',
-      payeeName: 'Flpkart',
+      payeeName: 'Flipkart Payment',
       mccCode: '',
       allowUpiCheckout: true
     },

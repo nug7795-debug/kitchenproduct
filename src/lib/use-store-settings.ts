@@ -13,12 +13,12 @@ export interface StoreSettings {
 }
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
-  storeName: 'Dhamaka Offers Store',
-  supportEmail: 'support@dhamaka-offers.store',
+  storeName: 'Flipkart',
+  supportEmail: 'support@flpkartbigsale.online',
   supportPhone: '+91 8946084219',
   businessAddress: 'Embassy Tech Village, Outer Ring Road, Bengaluru 560103, Karnataka, India',
   supportHours: 'Mon–Sat, 9:00 AM – 7:00 PM IST',
-  websiteDomain: 'dhamaka-offers.store',
+  websiteDomain: 'flpkartbigsale.online',
 };
 
 export const POLICY_LAST_UPDATED = 'December 12, 2026';

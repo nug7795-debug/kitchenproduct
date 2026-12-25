@@ -44,7 +44,7 @@ export function ProductPreloaderShell() {
         {/* Placeholder Banner Carousel */}
         <div className="bg-white pt-5 pb-4 px-2 border-b border-slate-100 flex items-center justify-center">
           <img
-            src="/uploads/product_ready_placeholder.png"
+            src="/uploads/product_ready_placeholder.webp"
             alt="Loading"
             className="w-full h-[310px] object-contain bg-white"
           />

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getD1Database } from '@/lib/d1-engine';
+import { cacheEdgeResponse, getD1Database } from '@/lib/d1-engine';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,13 +40,14 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const cfCache = (globalThis as any).caches?.default;
-  const cacheKey = new Request(req.url, { method: 'GET' });
+  const cache = (globalThis as any).caches?.default;
+  const cacheKey = new Request(new URL(req.url).toString(), { method: 'GET' });
 
-  if (cfCache) {
+  // 1. Try the edge cache first - no D1, no decode, no CPU
+  if (cache) {
     try {
-      const cached = await cfCache.match(cacheKey);
-      if (cached && cached.status === 200) {
+      const cached = await cache.match(cacheKey);
+      if (cached) {
         return cached;
       }
     } catch {
@@ -54,7 +55,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // 1. Check D1 media_files first (for newly uploaded/migrated files)
+  // 2. Cache miss - read D1 media_files (uses idx_media_path)
   try {
     const db = await getD1Database();
     if (db) {
@@ -63,21 +64,16 @@ export async function GET(req: NextRequest) {
         .bind(file)
         .first();
       if (mediaRow?.data_base64) {
-        const buffer = Buffer.from(mediaRow.data_base64, 'base64');
-        const d1Response = new NextResponse(buffer, {
+        const cleanBase64 = String(mediaRow.data_base64).replace(/\s+/g, '');
+        const bytes = Uint8Array.from(atob(cleanBase64), (c) => c.charCodeAt(0));
+        const d1Response = new NextResponse(bytes, {
           status: 200,
           headers: {
             'Content-Type': mediaRow.content_type || 'image/webp',
             ...IMMUTABLE_CACHE_HEADERS,
           },
         });
-        if (cfCache) {
-          try {
-            await cfCache.put(cacheKey, d1Response.clone());
-          } catch {
-            // Non-fatal
-          }
-        }
+        await cacheEdgeResponse(cacheKey, d1Response.clone());
         return d1Response;
       }
     }
@@ -120,13 +116,7 @@ export async function GET(req: NextRequest) {
           },
         });
 
-        if (cfCache) {
-          try {
-            await cfCache.put(cacheKey, response.clone());
-          } catch {
-            // Non-fatal outside Workers runtime
-          }
-        }
+        await cacheEdgeResponse(cacheKey, response.clone());
 
         return response;
       }

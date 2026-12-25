@@ -3,28 +3,20 @@ import "./globals.css";
 import { LayoutWrapper } from "../components/layout/LayoutWrapper";
 import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
-import { HOME_OFFER_PATH } from "../lib/routes";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.dhamaka-offers.store"),
-  title: "Big Sale is Live",
+  metadataBase: new URL("https://www.flpkartbigsale.online"),
+  title: "Flipkart",
   description: "Big Discounts & Fast Delivery",
   manifest: "/manifest.json",
-  alternates: {
-    canonical: `https://www.dhamaka-offers.store${HOME_OFFER_PATH}`,
-  },
-  icons: {
-    icon: "/fk_logo.jpg",
-  },
   openGraph: {
-    title: "Big Sale is Live",
+    title: "Flipkart",
     description: "Big Discounts & Fast Delivery",
-    url: `https://www.dhamaka-offers.store${HOME_OFFER_PATH}`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Big Sale is Live",
+    title: "Flipkart",
     description: "Big Discounts & Fast Delivery",
   }
 };
@@ -44,9 +36,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href="data:," />
         {/* Preload critical above-the-fold header & hero banner images for instant rendering */}
-        <link rel="preload" href="/banners/home_top_header_winter.jpg" as="image" />
-        <link rel="preload" href="/banners/maha_home_sale_banner.jpg" as="image" />
+        <link rel="preload" href="/banners/home_top_header_winter.webp?v=2" as="image" />
+        <link rel="preload" href="/banners/maha_home_sale_banner.webp" as="image" />
         <link rel="preload" href="/wow_ref_badge.png" as="image" />
         <link rel="preload" href="/fa_62673a.png" as="image" />
         {/* Suppress and permanently remove Netlify badge/HUD iframe */}

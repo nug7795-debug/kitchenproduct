@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { proxyStorageUrl } from '../../lib/image-url';
+import { buildMediaSrcSet, proxyStorageUrl } from '../../lib/image-url';
 
 interface ProductCardProps {
   product: any;
@@ -74,6 +74,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         <img
           src={imageUrl}
           alt={name}
+          srcSet={buildMediaSrcSet(imageUrl)}
+          sizes="(max-width: 520px) 50vw, 240px"
+          width={240}
+          height={240}
           loading="lazy"
           decoding="async"
           draggable={false}
@@ -108,6 +112,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           <img
             src="/wow_ref_badge.png"
             alt="WOW"
+            width={88}
+            height={39}
+            loading="lazy"
+            decoding="async"
             className="h-[15px] w-auto shrink-0 object-contain inline-block"
           />
           <span className="wow-price text-[14px] font-bold text-[#1a4fb8]">
@@ -139,6 +147,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         <img
           src="/fa_62673a.png"
           alt="Assured"
+          width={109}
+          height={32}
+          loading="lazy"
+          decoding="async"
           className="assured h-[14px] ml-[2px] max-w-[55px] w-auto object-contain inline-block shrink-0"
         />
       </div>

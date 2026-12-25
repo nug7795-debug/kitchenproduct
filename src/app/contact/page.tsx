@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Mail, MapPin, Phone, Send, CheckCircle, Clock } from 'lucide-react';
+import { Mail, MapPin, Phone, Send, CheckCircle, Clock, Building2 } from 'lucide-react';
 import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
 import { useStoreSettings } from '../../lib/use-store-settings';
 
@@ -34,6 +34,18 @@ export default function ContactPage() {
   return (
     <PolicyPageLayout title="Contact Us" subtitle="Customer Support">
       <div className="space-y-4">
+        <div className="flex items-center gap-3 text-slate-700">
+          <div className="h-9 w-9 bg-indigo-500/10 rounded-lg flex items-center justify-center text-indigo-600 shrink-0">
+            <Building2 className="h-5 w-5" />
+          </div>
+          <div>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Business Name</p>
+            <p className="text-sm font-bold text-slate-800">
+              {settings.storeName} ({settings.websiteDomain})
+            </p>
+          </div>
+        </div>
+
         <div className="flex items-center gap-3 text-slate-700">
           <div className="h-9 w-9 bg-[#2874f0]/10 rounded-lg flex items-center justify-center text-[#2874f0] shrink-0">
             <Mail className="h-5 w-5" />

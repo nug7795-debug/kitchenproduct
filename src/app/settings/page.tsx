@@ -80,7 +80,7 @@ export default function AccountPage() {
 
           <div className="bg-white p-3 border-b border-slate-200/80 flex items-center justify-center">
             <img 
-              src="/uploads/airtel_finance_banner.png" 
+              src="/uploads/airtel_finance_banner.webp" 
               alt="Airtel Finance - Pay. Borrow. Bank." 
               className="w-full h-auto object-contain rounded-xl shadow-2xs select-none"
             />

@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../lib/utils';
 
 const BANNERS = [
-  { src: '/banners/promo_electronics_sale.jpg', alt: 'Festive Flash Deals - Mega Electronics & Audio Sale' },
-  { src: '/banners/promo_kitchen_home.jpg', alt: 'Home & Kitchen Special - Smart Home & Kitchen Deals' },
+  { src: '/banners/promo_electronics_sale.webp', alt: 'Festive Flash Deals - Mega Electronics & Audio Sale' },
+  { src: '/banners/promo_kitchen_home.webp', alt: 'Home & Kitchen Special - Smart Home & Kitchen Deals' },
 ];
 
 export const BannerSlider = () => {
@@ -34,6 +34,10 @@ export const BannerSlider = () => {
             <img
               src={BANNERS[current].src}
               alt={BANNERS[current].alt}
+              width={1344}
+              height={756}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover select-none pointer-events-none"
               referrerPolicy="no-referrer"
               crossOrigin="anonymous"

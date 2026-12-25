@@ -9,11 +9,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../components/ui/button';
 import { cn, getDynamicDeliveryDate } from "../../../lib/utils";
 import { fetchStorefrontCatalog, fetchStorefrontProduct } from '../../../lib/storefront-client';
-import { proxyStorageUrl } from '../../../lib/image-url';
+import { buildMediaSrcSet, proxyStorageUrl } from '../../../lib/image-url';
 import { ProductCard } from '../../../components/product/ProductCard';
 import { HOME_OFFER_PATH } from '../../../lib/routes';
 import { ProductPreloaderShell } from './loading';
 import { getProductReviewsBundle, ProductReviewItem } from '../../../lib/product-reviews';
+import { formatOfferTimerShort, useSharedOfferTimer } from '../../../lib/offer-timer';
+import { getBaseProductOrderCount } from '../../../lib/order-count';
+import { compressImageForUpload, create400wVariant } from '../../../lib/compress-image';
 
 const formatReviewDate = (_dateStr?: string) => {
   return 'Today';
@@ -206,6 +209,10 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
                   <img
                     src={imageUrl}
                     alt={item.name}
+                    srcSet={buildMediaSrcSet(imageUrl)}
+                    sizes="172px"
+                    width={172}
+                    height={135}
                     loading="lazy"
                     decoding="async"
                     className="max-w-full max-h-full w-auto h-auto object-contain"
@@ -237,6 +244,10 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
                   <img
                     src="/fa_62673a.png"
                     alt="Assured"
+                    width={109}
+                    height={32}
+                    loading="lazy"
+                    decoding="async"
                     className="h-[14px] w-auto object-contain inline-block shrink-0 ml-0.5"
                   />
                 </div>
@@ -251,23 +262,47 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
   );
 };
 
-const MoreProductsForYou = ({ currentProductId }: { currentProductId: string }) => {
-  const [products, setProducts] = React.useState<any[]>([]);
-  const [loading, setLoading] = React.useState(true);
+const MoreProductsForYou = ({
+  currentProductId,
+  initialProducts,
+}: {
+  currentProductId: string;
+  initialProducts?: any[];
+}) => {
+  const formatItems = React.useCallback(
+    (items: any[]) =>
+      items
+        .filter((p: any) => p.id !== currentProductId)
+        .map((item: any) => ({
+          ...item,
+          categoryName: item.categories?.name || 'Kitchen',
+          images:
+            item.product_images?.length > 0
+              ? item.product_images.map((img: any) => proxyStorageUrl(img.image_url))
+              : ['https://via.placeholder.com/600'],
+        })),
+    [currentProductId]
+  );
+
+  const [products, setProducts] = React.useState<any[]>(() =>
+    initialProducts && initialProducts.length > 0 ? formatItems(initialProducts) : []
+  );
+  const [loading, setLoading] = React.useState(!(initialProducts && initialProducts.length > 0));
 
   React.useEffect(() => {
+    if (initialProducts && initialProducts.length > 0) {
+      setProducts(formatItems(initialProducts));
+      setLoading(false);
+      return;
+    }
+
     const fetchAll = async () => {
       try {
         setLoading(true);
         const { products: processed } = await fetchStorefrontCatalog();
 
         if (processed) {
-          const filtered = processed.filter((p: any) => p.id !== currentProductId);
-          setProducts(filtered.map((item: any) => ({
-            ...item,
-            categoryName: item.categories?.name || 'Kitchen',
-            images: item.product_images?.length > 0 ? item.product_images.map((img: any) => proxyStorageUrl(img.image_url)) : ['https://via.placeholder.com/600']
-          })));
+          setProducts(formatItems(processed));
         }
       } catch (err) {
         console.error('Error fetching more products:', err);
@@ -276,17 +311,17 @@ const MoreProductsForYou = ({ currentProductId }: { currentProductId: string }) 
       }
     };
     fetchAll();
-  }, [currentProductId]);
+  }, [currentProductId, initialProducts, formatItems]);
 
   if (loading) return null;
   if (products.length === 0) return null;
 
   return (
-    <div className="w-full bg-[#f1f3f6] pb-2">
-      <div className="bg-white w-full py-3.5 px-4 select-none">
+    <div id="more-products-section" className="w-full bg-[#f1f3f6] pb-3">
+      <div className="bg-white w-full py-3.5 px-4 select-none border-b border-slate-100">
         <h2 className="text-[16px] font-extrabold text-[#111111] tracking-tight">More products for you</h2>
       </div>
-      <div className="grid grid-cols-2 gap-2 p-2 bg-[#f1f3f6]">
+      <div className="grid grid-cols-2 gap-[6px] p-[6px] bg-[#f1f3f6]">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
@@ -382,16 +417,6 @@ const isApparelProduct = (prod: any): boolean => {
     /\btop\b/i.test(name) || /\btops\b/i.test(name);
 };
 
-const getBaseOrderCount = (productId: string | number) => {
-  const idStr = String(productId);
-  let hash = 0;
-  for (let i = 0; i < idStr.length; i++) {
-    hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  // deterministic number between 1500 and 4500
-  return 1500 + (Math.abs(hash) % 3000);
-};
-
 export default function ProductDetailClient() {
   const router = useRouter();
   const pathname = usePathname();
@@ -409,12 +434,14 @@ export default function ProductDetailClient() {
     return paramId && paramId !== '_' ? String(paramId) : '';
   }, [pathname, routeParams]);
   const [product, setProduct] = React.useState<any>(null);
+  const [catalogProducts, setCatalogProducts] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [selectedImage, setSelectedImage] = React.useState(0);
   const [isInCart, setIsInCart] = React.useState(false);
   const [cartCount, setCartCount] = React.useState(0);
   const [showFullTitle, setShowFullTitle] = React.useState(false);
-  const [orderedCount, setOrderedCount] = React.useState(3300);
+  const [orderedCount, setOrderedCount] = React.useState<number>(() => getBaseProductOrderCount(id || 'product'));
+  const trackedVisitorIdsRef = React.useRef<Set<string>>(new Set());
   const [selectedSize, setSelectedSize] = React.useState<string>('M');
   const [selectedVariantId, setSelectedVariantId] = React.useState<string | null>(null);
   const [variants, setVariants] = React.useState<any[]>([]);
@@ -446,80 +473,19 @@ export default function ProductDetailClient() {
     };
   }, [loading, id]);
 
-  React.useEffect(() => {
-    if (id) {
-      const storageKey = `order_count_${id}`;
-      const baseCount = getBaseOrderCount(id);
-      const stored = localStorage.getItem(storageKey);
-      let currentCount = stored ? parseInt(stored, 10) : baseCount;
-      // Increment on this visit
-      currentCount += 1;
-      localStorage.setItem(storageKey, currentCount.toString());
-      setOrderedCount(currentCount);
-    }
-  }, [id]);
-  
   // Header visibility scroll states
   const [showHeader, setShowHeader] = React.useState(true);
   const [lastScrollY, setLastScrollY] = React.useState(0);
   
-  // Custom Timer for product-data2 countdown timer
-  const [timeLeft, setTimeLeft] = React.useState(15 * 60);
+  // Synchronized countdown timer shared across homepage, product, checkout, and payment pages
+  const offerSeconds = useSharedOfferTimer();
 
-  React.useEffect(() => {
-    const getOrSetOfferEndTime = () => {
-      const stored = localStorage.getItem('shared_offer_ends_at');
-      const now = Date.now();
-      
-      if (stored) {
-        const endsAt = parseInt(stored, 10);
-        const remaining = Math.floor((endsAt - now) / 1000);
-        if (remaining > 0) {
-          return { endsAt, remaining };
-        }
-      }
-      
-      const endsAt = now + 15 * 60 * 1000;
-      localStorage.setItem('shared_offer_ends_at', endsAt.toString());
-      return { endsAt, remaining: 15 * 60 };
-    };
-
-    const init = getOrSetOfferEndTime();
-    setTimeLeft(init.remaining);
-
-    const timer = setInterval(() => {
-      const now = Date.now();
-      const stored = localStorage.getItem('shared_offer_ends_at');
-      if (stored) {
-        const endsAt = parseInt(stored, 10);
-        const remaining = Math.floor((endsAt - now) / 1000);
-        if (remaining > 0) {
-          setTimeLeft(remaining);
-        } else {
-          const newEndsAt = now + 15 * 60 * 1000;
-          localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
-          setTimeLeft(15 * 60);
-        }
-      } else {
-        const newEndsAt = now + 15 * 60 * 1000;
-        localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
-        setTimeLeft(15 * 60);
-      }
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  const minutes = Math.floor(timeLeft / 60);
-  const seconds = timeLeft % 60;
-  const timeStr = `${minutes}m ${seconds.toString().padStart(2, '0')}s`;
 
   const getDeliveryDateStr = () => {
     if (!product) return '';
     return getDynamicDeliveryDate(product.id);
   };
 
-  
   const getDynamicHighlights = () => {
     if (!product) return [];
     
@@ -625,8 +591,8 @@ export default function ProductDetailClient() {
   const handleShare = async () => {
     const homeOfferUrl = `${window.location.origin}${HOME_OFFER_PATH}`;
     const shareData = {
-      title: 'Big Sale is Live',
-      text: product ? `Big Sale is Live - ${product.name}` : 'Big Discounts & Fast Delivery',
+      title: 'Flipkart',
+      text: product ? `Flipkart - ${product.name}` : 'Big Discounts & Fast Delivery',
       url: homeOfferUrl,
     };
     try {
@@ -744,12 +710,16 @@ export default function ProductDetailClient() {
 
     setReviewForm(prev => ({ ...prev, uploadingImage: true }));
     try {
-      const file = files[0];
+      const file = await compressImageForUpload(files[0]);
+      const variant400 = await create400wVariant(file);
       const fileExt = file.name.split('.').pop();
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
 
       const formData = new FormData();
       formData.append('file', file);
+      if (variant400) {
+        formData.append('variant400', variant400);
+      }
       formData.append('filename', fileName);
       formData.append('bucket', 'kitchenproduct');
       formData.append('folder', 'reviews');
@@ -820,10 +790,38 @@ export default function ProductDetailClient() {
   const fetchProduct = async () => {
     setLoading(true);
     try {
-      const [{ product: data, variants: vData }, catalogRes] = await Promise.all([
-        fetchStorefrontProduct(id),
+      const visitKey = `order_count_visited_${id}`;
+      let isNewVisitor = false;
+      if (id && !trackedVisitorIdsRef.current.has(id)) {
+        try {
+          isNewVisitor = !localStorage.getItem(visitKey);
+        } catch {
+          isNewVisitor = true;
+        }
+        if (isNewVisitor) {
+          trackedVisitorIdsRef.current.add(id);
+        }
+      }
+
+      const [{ product: data, variants: vData, orderedCount: serverOrderedCount }, catalogRes] = await Promise.all([
+        fetchStorefrontProduct(id, { trackNewVisitor: isNewVisitor }),
         fetchStorefrontCatalog().catch(() => null),
       ]);
+
+      if (typeof serverOrderedCount === 'number' && serverOrderedCount > 0) {
+        setOrderedCount(serverOrderedCount);
+        if (isNewVisitor) {
+          try {
+            localStorage.setItem(visitKey, '1');
+          } catch {}
+        }
+      } else if (id) {
+        setOrderedCount(getBaseProductOrderCount(id));
+      }
+
+      if (catalogRes?.products) {
+        setCatalogProducts(catalogRes.products);
+      }
 
       if (data) {
         const catalogMatch = catalogRes?.products?.find((p: any) => p.id === id);
@@ -1096,7 +1094,7 @@ export default function ProductDetailClient() {
         <div className="w-full flex flex-col">
           
            {/* Image Section */}
-           <div className="relative bg-white pt-2 pb-6 flex flex-col items-center border-b border-slate-100 w-full">
+           <div className="relative bg-white pt-2 pb-4 flex flex-col items-center border-b border-slate-100 w-full">
             {/* Wishlist Button (Top-Right) */}
             <button className="absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-white flex items-center justify-center shadow-md active:scale-90 transition-transform border border-slate-100">
               <Heart className="h-5 w-5 text-slate-400" />
@@ -1155,12 +1153,17 @@ export default function ProductDetailClient() {
                   transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   className="relative w-full h-full"
                 >
-                  <Image
+                  <img
                     src={product.images[selectedImage]}
                     alt={product.name}
-                    fill
-                    className="object-contain p-4 pointer-events-none"
-                    priority
+                    srcSet={buildMediaSrcSet(product.images[selectedImage])}
+                    sizes="(max-width: 460px) 100vw, 400px"
+                    width={400}
+                    height={400}
+                    loading={selectedImage === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={selectedImage === 0 ? 'high' : 'auto'}
+                    decoding="async"
+                    className="w-full h-full object-contain p-4 pointer-events-none"
                   />
                 </motion.div>
               </AnimatePresence>
@@ -1175,10 +1178,28 @@ export default function ProductDetailClient() {
             )}
            </div>
 
+            {/* Social Proof Strip (Exact match to reference product-2) */}
+            <div className="w-full bg-[#f1f2f4] p-[12px] select-none">
+              <div className="flex justify-center items-center gap-[12px]">
+                <img
+                  src="/uploads/ref_sold_trend.png"
+                  alt="Trending"
+                  width={33}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[32px] w-auto object-contain shrink-0"
+                />
+                <span className="text-[12px] font-normal leading-[1.5] text-[#212529]">
+                  <b className="font-bold text-[#212529]">{orderedCount}</b> people ordered this in the last 30 days
+                </span>
+              </div>
+            </div>
+
             {/* Product Info Section */}
             <div className="bg-white flex flex-col">
             {/* product-data1 block */}
-            <div className="product-data1 bg-white pt-2">
+            <div className="product-data1 bg-white pt-1 !mt-0">
 
               <div className="product-title text-[#212121]">
                 {product.name.length > 55 && !showFullTitle ? (
@@ -1206,12 +1227,50 @@ export default function ProductDetailClient() {
                 )}
               </div>
               
-              {/* Assured Row */}
-              <div className="flex items-center gap-1.5 mt-2 select-none flex-wrap">
+              {/* Ratings Badge Pill + Reviews Count + Assured Row */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  const el = document.getElementById('ratings-reviews');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const el = document.getElementById('ratings-reviews');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className="flex items-center gap-2 my-[6px] select-none cursor-pointer w-full"
+              >
+                <span className="bg-[#388e3c] text-white text-[12px] font-bold px-[7px] py-[2px] rounded-[4px] inline-flex items-center gap-[3px] shrink-0 leading-tight">
+                  <span>{product.rating ? Number(product.rating).toFixed(1) : '4.5'}</span>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="11"
+                    height="11"
+                    fill="#ffffff"
+                    viewBox="0 0 16 16"
+                    aria-hidden="true"
+                  >
+                    <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+                  </svg>
+                </span>
+                <span className="text-[13px] font-medium text-[#878787] whitespace-nowrap">
+                  {(product.reviews_count && Number(product.reviews_count) > 0
+                    ? Number(product.reviews_count)
+                    : reviewBundle.totalRatings) || 500}{' '}
+                  Ratings &amp; Reviews
+                </span>
                 <img
                   src="/fa_62673a.png"
                   alt="Assured"
-                  className="h-[18px] w-auto object-contain select-none align-middle inline-block"
+                  width={109}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-[19px] w-auto object-contain select-none ml-auto shrink-0"
                 />
               </div>
 
@@ -1221,9 +1280,12 @@ export default function ProductDetailClient() {
                 <span className="price">₹{Math.round(displaySalePrice).toLocaleString('en-IN')}</span>
               </div>
 
-              {/* Packaging subtext */}
+              {/* Packaging & Free delivery subtext */}
               <div className="mt-2 text-[13.5px] text-slate-800 leading-normal font-medium select-none">
                 <div>+ <del className="text-slate-400">₹99</del> Secured Packaging Free</div>
+                <div className="mt-1 font-normal text-[#212121]">
+                  Free delivery by <strong className="font-bold text-[#212121]">2 Days</strong>
+                </div>
               </div>
             </div>
 
@@ -1278,80 +1340,124 @@ export default function ProductDetailClient() {
               </div>
             )}
 
-            {/* 1. Delivery & Offer Countdown Box (Exact copy from goats-sale.com) */}
+            {/* Express Free Delivery Box */}
             <div className="bg-white border border-slate-200 rounded-[6px] mt-2 shadow-sm select-none">
               <div className="flex p-3 gap-3.5 items-center">
-                <div>
-                  <img src="https://i.ibb.co/cK2M2f5z/truck.webp" alt="Truck" style={{ width: '40px' }} className="shrink-0" />
+                <div className="shrink-0 w-[40px] h-[40px] flex items-center justify-center">
+                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M2 11H8M0 16H6M2 21H7" stroke="#2874f0" strokeWidth="2" strokeLinecap="round" />
+                    <rect x="9" y="9" width="15" height="14" rx="1.5" fill="#2874f0" />
+                    <path d="M24 13H29.5L33 17.5V23H24V13Z" fill="#1e5bc6" />
+                    <path d="M25.5 14.5H28.8L31.2 17.5H25.5V14.5Z" fill="#ffffff" />
+                    <circle cx="14" cy="25" r="3" fill="#212121" stroke="#ffffff" strokeWidth="1.2" />
+                    <circle cx="28" cy="25" r="3" fill="#212121" stroke="#ffffff" strokeWidth="1.2" />
+                  </svg>
                 </div>
                 <div>
                   <p className="text-[14px] m-0 text-slate-800 font-medium">
-                    <span className="text-[15px] text-black font-bold">Express</span> <span className="text-green-600 font-semibold">Free</span> <del className="text-slate-400">₹40</del> Delivery
+                    <span className="text-[15px] text-black font-bold">Express</span>{' '}
+                    <span className="text-green-600 font-semibold">Free</span>{' '}
+                    <del className="text-slate-400">₹40</del> Delivery
                   </p>
                   <p className="text-[13px] m-0.5 text-slate-800">
                     Delivery by <span className="font-bold text-[#212121]">{getDeliveryDateStr()}</span>
                   </p>
                   <p className="text-[13px] m-0 text-slate-600 font-medium">
-                    Offer ends in <span className="font-bold text-[#c2185b] tabular-nums">{timeStr}</span>
+                    Offer ends in{' '}
+                    <span className="font-bold text-[#c2185b] tabular-nums">
+                      {offerSeconds === null ? '\u00A0' : formatOfferTimerShort(offerSeconds)}
+                    </span>
                   </p>
                 </div>
               </div>
             </div>
-            
-            {/* 2. WOW Price Strip */}
-            <div className="w-full bg-white mt-2 flex items-center p-3 select-none" style={{ fontFamily: 'Arial, sans-serif' }}>
-              <img src="https://i.ibb.co/4MtgWPp/Wow-Deal300ppi.png" alt="Wow" style={{ height: '35px', marginRight: '15px' }} className="shrink-0" />
-              <div>
-                <div style={{ color: '#000', fontWeight: 'bold', fontSize: '17px', display: 'inline' }}>Get at </div>
-                <span style={{ fontSize: '18px', fontWeight: 'bold', color: 'rgb(0,140,0)', marginLeft: '4px' }}>
-                  <span>₹{Math.round(displaySalePrice).toLocaleString('en-IN')}</span>
-                </span>
-                <div style={{ color: '#878787', fontSize: '11px' }}>With UPI Payment & More</div>
+
+            {/* 4. Trust Badges, Warranty & Flipkart Pay Later */}
+            <div className="w-full bg-[#f1f2f4] mt-3 select-none">
+              <div className="w-full bg-white px-[6px] py-[12px] flex flex-row items-center justify-evenly border-t border-slate-200/70">
+                {/* 7 days Replacement */}
+                <div className="w-1/3 flex flex-col items-center px-[3px]">
+                  <img
+                    src="/uploads/ref_replacement.webp"
+                    alt="7 days Replacement"
+                    width={30}
+                    height={30}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[30px] h-[30px] object-contain mb-[12px]"
+                  />
+                  <span className="text-[12px] font-normal leading-[16px] tracking-[0.3px] text-[#111112] text-center">
+                    7 days Replacement
+                  </span>
+                </div>
+
+                {/* No Cash On Delivery */}
+                <div className="w-1/3 flex flex-col items-center px-[3px]">
+                  <img
+                    src="/uploads/ref_non_cod.webp"
+                    alt="No Cash On Delivery"
+                    width={30}
+                    height={30}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[30px] h-[30px] object-contain mb-[12px]"
+                  />
+                  <span className="text-[12px] font-normal leading-[16px] tracking-[0.3px] text-[#111112] text-center">
+                    No Cash On Delivery
+                  </span>
+                </div>
+
+                {/* F-Assured */}
+                <div className="w-1/3 flex flex-col items-center px-[3px]">
+                  <img
+                    src="/uploads/ref_assured.png"
+                    alt="F-Assured"
+                    width={80}
+                    height={21}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[80px] h-auto object-contain mt-[6px] mb-[12px]"
+                  />
+                  <span className="text-[12px] font-normal leading-[16px] tracking-[0.3px] text-[#111112] text-center">
+                    F-Assured
+                  </span>
+                </div>
               </div>
-            </div>
-            {/* 4. Trust Badges */}
-            <div className="w-full bg-white py-4.5 px-4 select-none border-t border-slate-200 mt-2 border-b border-slate-100">
-              <div className="flex items-center justify-between gap-2">
-                {/* 10-Day Return */}
-                <div className="flex-1 flex flex-col items-center text-center cursor-pointer">
-                  <img 
-                    src="/uploads/trust_badge_return.png" 
-                    alt="10-Day Return" 
-                    className="w-[38px] h-[38px] object-contain mb-2" 
-                  />
-                  <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                    10-Day <br/> Return <span className="text-[8px] text-slate-400 font-black ml-0.5">❯</span>
-                  </span>
-                </div>
 
-                {/* No cash on delivery */}
-                <div className="flex-1 flex flex-col items-center text-center cursor-pointer">
-                  <img 
-                    src="/uploads/trust_badge_cod.png" 
-                    alt="No cash on delivery" 
-                    className="w-[38px] h-[38px] object-contain mb-2" 
+              {/* 1 Year Manufacturer Warranty */}
+              <div className="w-full p-[12px]">
+                <div className="flex items-center justify-center gap-[12px]">
+                  <img
+                    src="/uploads/ref_warranty_fk.png"
+                    alt="1 Year Manufacturer Warranty"
+                    width={28}
+                    height={28}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[28px] w-[28px] object-contain shrink-0"
                   />
-                  <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                    No cash <br/> on delivery <span className="text-[8px] text-slate-400 font-black ml-0.5">❯</span>
+                  <span className="text-[15px] font-normal leading-[1.5] text-[#212529]">
+                    1 Year Manufacturer Warranty
                   </span>
                 </div>
+              </div>
 
-                {/* Flpkart Assured */}
-                <div className="flex-1 flex flex-col items-center text-center cursor-pointer">
-                  <img 
-                    src="/uploads/trust_badge_assured.png" 
-                    alt="Flpkart Assured" 
-                    className="w-[38px] h-[38px] object-contain mb-2" 
-                  />
-                  <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                    Flpkart <br/> Assured <span className="text-[8px] text-slate-400 font-black ml-0.5">❯</span>
-                  </span>
-                </div>
+              {/* Flipkart Pay Later Banner */}
+              <div className="w-full bg-white p-[12px] mb-[3px] rounded-[3px]">
+                <img
+                  src="/uploads/ref_pay_later.webp"
+                  alt="Flipkart Pay Later"
+                  width={436}
+                  height={60}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-auto my-[6px] block object-contain"
+                />
               </div>
             </div>
 
             {/* Gray divider section block (gap) */}
-            <div className="w-full h-2 bg-[#f1f3f6] mt-2" />
+            <div className="w-full h-2 bg-[#f1f3f6]" />
 
             {/* Highlights Section */}
             {product.highlights && product.highlights.trim() && (
@@ -1389,8 +1495,13 @@ export default function ProductDetailClient() {
                   key={idx} 
                   src={imgUrl} 
                   alt={`Product image stack ${idx + 1}`} 
-                  className="w-full object-contain" 
+                  srcSet={buildMediaSrcSet(imgUrl)}
+                  sizes="(max-width: 460px) 100vw, 460px"
+                  width={460}
+                  height={460}
+                  className="w-full h-auto object-contain" 
                   loading="lazy"
+                  decoding="async"
                 />
               ))}
             </div>
@@ -1431,8 +1542,13 @@ export default function ProductDetailClient() {
                           <img
                             src={review.image_url}
                             alt="Customer uploaded review photo"
+                            srcSet={buildMediaSrcSet(review.image_url)}
+                            sizes="64px"
+                            width={64}
+                            height={64}
                             className="w-full h-full object-cover"
                             loading="lazy"
+                            decoding="async"
                           />
                         </button>
                       )}
@@ -1476,6 +1592,10 @@ export default function ProductDetailClient() {
               )}
             </section>
 
+            <div className="w-full h-2 bg-[#f1f3f6]" />
+
+            {/* All Homepage Products at the End of Reviews */}
+            <MoreProductsForYou currentProductId={product.id} initialProducts={catalogProducts} />
 
           </div>
         </div>
@@ -1528,92 +1648,6 @@ export default function ProductDetailClient() {
          </button>
       </div>
 
-      {/* Flipkart-style Footer (Compact - No Empty White Spacing) */}
-      <div className="w-full bg-white border-t border-slate-100 mt-1">
-        {/* Links Grid */}
-        <div className="grid grid-cols-2 gap-0 border-b border-slate-100">
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 px-3 py-1.5 border-r border-b border-slate-100 active:bg-slate-50 bg-transparent text-left cursor-pointer"
-          >
-            <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <rect x="3" y="7" width="18" height="13" rx="2" fill="#f4a43a"/>
-                <path d="M8 7V5a4 4 0 018 0v2" stroke="#e07b00" strokeWidth="1.5" strokeLinecap="round"/>
-                <rect x="7" y="11" width="4" height="3" rx="0.5" fill="#fff" opacity="0.8"/>
-              </svg>
-            </span>
-            <span className="text-[12px] font-bold text-[#212121]">Become a Seller</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 px-3 py-1.5 border-b border-slate-100 active:bg-slate-50 bg-transparent text-left cursor-pointer"
-          >
-            <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#f4a43a" stroke="#e07b00" strokeWidth="1"/>
-              </svg>
-            </span>
-            <span className="text-[12px] font-bold text-[#212121]">Advertise</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 px-3 py-1.5 border-r border-slate-100 active:bg-slate-50 bg-transparent text-left cursor-pointer"
-          >
-            <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <rect x="2" y="10" width="20" height="11" rx="2" fill="#f4a43a"/>
-                <path d="M8 10V8a4 4 0 018 0v2" stroke="#e07b00" strokeWidth="1.5" strokeLinecap="round"/>
-                <path d="M12 2v6" stroke="#e07b00" strokeWidth="1.5" strokeLinecap="round"/>
-                <circle cx="12" cy="16" r="2" fill="#fff" opacity="0.85"/>
-              </svg>
-            </span>
-            <span className="text-[12px] font-bold text-[#212121]">Gift Cards</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 px-3 py-1.5 active:bg-slate-50 bg-transparent text-left cursor-pointer"
-          >
-            <span className="w-6 h-6 rounded-full bg-[#fff8e1] flex items-center justify-center shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" fill="#f4a43a"/>
-                <path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2.5-2.5 4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
-                <circle cx="12" cy="17" r="0.8" fill="#fff"/>
-              </svg>
-            </span>
-            <span className="text-[12px] font-bold text-[#212121]">Help Center</span>
-          </button>
-        </div>
-
-        {/* Copyright Bar */}
-        <div className="py-2.5 text-center text-[12px] text-slate-400 font-normal select-none">
-          © 2015–2026 Flpkart.com — All Rights Reserved
-        </div>
-
-        {/* Payment Icons - Static and Compact (No auto slide) */}
-        <div className="bg-white py-1 px-2 overflow-hidden">
-          <div className="flex items-center justify-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0" style={{height:'15px'}}><svg viewBox="0 0 50 16" height="7" width="20"><text x="0" y="13" fontFamily="Arial" fontWeight="bold" fontSize="14" fill="#1a1f71">VISA</text></svg></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0" style={{height:'15px'}}><svg viewBox="0 0 38 24" height="9" width="15"><circle cx="13" cy="12" r="9" fill="#eb001b"/><circle cx="25" cy="12" r="9" fill="#f79e1b"/><path d="M19 5.8a9 9 0 010 12.4A9 9 0 0119 5.8z" fill="#ff5f00"/></svg></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0" style={{height:'15px'}}><svg viewBox="0 0 38 24" height="9" width="15"><circle cx="13" cy="12" r="9" fill="#0099df"/><circle cx="25" cy="12" r="9" fill="#e31837"/><path d="M19 5.8a9 9 0 010 12.4A9 9 0 0119 5.8z" fill="#6c2c91"/></svg></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-[#016fd0] shrink-0" style={{height:'15px'}}><svg viewBox="0 0 44 14" height="6" width="18"><text x="0" y="11" fontFamily="Arial" fontWeight="bold" fontSize="10" fill="white">AMEX</text></svg></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0" style={{height:'15px'}}><svg viewBox="0 0 32 22" height="9" width="15"><circle cx="16" cy="11" r="9" fill="none" stroke="#1a1f71" strokeWidth="1.5"/><circle cx="11" cy="11" r="6" fill="#1a1f71" opacity="0.5"/><circle cx="21" cy="11" r="6" fill="#1a1f71" opacity="0.5"/></svg></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0" style={{height:'15px'}}><svg viewBox="0 0 54 16" height="7" width="22"><text x="0" y="13" fontFamily="Arial" fontWeight="bold" fontSize="12" fill="#1a6b3c">Ru</text><text x="20" y="13" fontFamily="Arial" fontWeight="bold" fontSize="12" fill="#f47920">Pay</text></svg></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0 gap-0.5" style={{height:'15px'}}><svg viewBox="0 0 20 14" height="7" width="10"><rect x="1" y="3" width="18" height="10" rx="1.5" fill="none" stroke="#555" strokeWidth="1.2"/><line x1="1" y1="6" x2="19" y2="6" stroke="#555" strokeWidth="1.2"/><rect x="3" y="8" width="5" height="2" rx="0.5" fill="#555"/></svg><span className="text-[6.5px] font-bold text-slate-500">NET</span></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0 gap-0.5" style={{height:'15px'}}><svg viewBox="0 0 16 16" height="7" width="7"><circle cx="8" cy="8" r="7" fill="#4caf50" opacity="0.15"/><text x="4" y="12" fontFamily="Arial" fontWeight="bold" fontSize="9" fill="#388e3c">₹</text></svg><span className="text-[6.5px] font-bold text-slate-500">COD</span></span>
-            <span className="inline-flex items-center justify-center border border-slate-200 rounded px-1 py-0.5 bg-white shrink-0" style={{height:'15px'}}><span className="text-[7px] font-black text-slate-500">EMI</span></span>
-          </div>
-        </div>
-      </div>
-
-
-
-
-      
 
       {/* Review Image Zoom Lightbox */}
       {previewReviewImage && (

@@ -1,12 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_CAMPAIGN, DEFAULT_OFFER } from "./lib/routes";
 
 /**
- * Patched middleware for dhamaka-offers.store
+ * Middleware for this site
  *
- * Fixes applied vs. the previous build:
- *  1. "/" is REWRITTEN (not 307-redirected) to the offer page -> reviewer gets a 200.
- *  2. Fake ".php" extension removed from the public URL; clean /<campaign>/OFFER/<offer> allowed.
+ *  1. "/" serves the normal storefront homepage (all categories) directly.
+ *  2. Legacy .php offer URLs redirect cleanly (308) to /<campaign>/OFFER/<offer>.
  *  3. User-agent based blocking is limited to /api/* only. Page HTML is never blocked by UA.
  *     "meta-externalagent" added to the crawler allowlist.
  *  4. Rate limiting applies to /api/* only; page requests are not rate limited.
@@ -78,14 +76,7 @@ export function middleware(req: NextRequest) {
   const isApi = pathname.startsWith("/api/");
   const isWebhook = pathname.startsWith("/api/payments/webhook");
 
-  // --- 1. Root: rewrite to the offer page. No redirect, so the ad URL stays the final URL.
-  if (pathname === "/") {
-    const url = req.nextUrl.clone();
-    url.pathname = `/${DEFAULT_CAMPAIGN}/OFFER/${DEFAULT_OFFER}`;
-    return NextResponse.rewrite(url);
-  }
-
-  // --- 2. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
+  // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
   if (/^\/[^/]+\/OFFER\/[^/]+\/index\.php\/?$/i.test(pathname)) {
     const url = req.nextUrl.clone();
     url.pathname = pathname.replace(/\/index\.php\/?$/i, "");

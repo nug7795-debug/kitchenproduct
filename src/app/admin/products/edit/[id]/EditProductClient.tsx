@@ -27,7 +27,7 @@ import { Button } from '../../../../../components/ui/button';
 import Link from 'next/link';
 import { cn } from '../../../../../lib/utils';
 import { supabase } from '../../../../../lib/supabase';
-import { compressImageForUpload } from '../../../../../lib/compress-image';
+import { compressImageForUpload, create400wVariant } from '../../../../../lib/compress-image';
 
 export default function EditProductClient() {
   const router = useRouter();
@@ -190,12 +190,16 @@ export default function EditProductClient() {
     try {
       for (const rawFile of Array.from(files)) {
         const file = await compressImageForUpload(rawFile);
+        const variant400 = await create400wVariant(file);
         const fileExt = file.name.split('.').pop();
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
         const filePath = `${fileName}`;
 
         const formData = new FormData();
         formData.append('file', file);
+        if (variant400) {
+          formData.append('variant400', variant400);
+        }
         formData.append('filename', fileName);
         formData.append('bucket', 'products');
 

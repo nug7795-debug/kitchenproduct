@@ -89,6 +89,10 @@ export const CategoriesBar = () => {
                <img 
                  src={getIcon(cat)} 
                  alt={cat.name} 
+                 width={52}
+                 height={52}
+                 loading="lazy"
+                 decoding="async"
                  className="w-full h-full object-contain drop-shadow-sm"
                />
             </div>

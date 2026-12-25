@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { normalizeProductMedia } from '@/lib/image-url';
+import { trackAndGetProductOrderCount } from '@/lib/d1-engine';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,10 +10,11 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const trackNewVisitor = req.nextUrl.searchParams.get('track') === '1';
 
   if (!id) {
     return NextResponse.json(
@@ -22,7 +24,7 @@ export async function GET(
   }
 
   try {
-    const [productRes, variantsRes] = await Promise.all([
+    const [productRes, variantsRes, orderedCount] = await Promise.all([
       supabaseAdmin
         .from('products')
         .select(`
@@ -36,6 +38,7 @@ export async function GET(
         .from('product_variants')
         .select('*')
         .eq('product_id', id),
+      trackAndGetProductOrderCount(id, trackNewVisitor),
     ]);
 
     if (productRes.error) {
@@ -60,7 +63,7 @@ export async function GET(
     const variants = Array.isArray(variantsRes.data) ? variantsRes.data : [];
 
     return NextResponse.json(
-      { product: normalizedProduct, variants },
+      { product: normalizedProduct, variants, orderedCount },
       { status: 200, headers: NO_STORE_HEADERS }
     );
   } catch (err: any) {

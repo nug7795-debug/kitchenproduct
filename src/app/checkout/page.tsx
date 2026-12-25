@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '../../components/ui/button';
+import { formatOfferTimerVerbose, useSharedOfferTimer } from '../../lib/offer-timer';
+import { buildMediaSrcSet } from '../../lib/image-url';
 import { 
   Smartphone, 
   CheckCircle2, 
@@ -25,7 +27,7 @@ import {
   Ticket
 } from 'lucide-react';
 import { cn, getDynamicDeliveryDate } from '../../lib/utils';
-import { HOME_OFFER_PATH } from '../../lib/routes';
+import { STOREFRONT_HOME_PATH } from '../../lib/routes';
 import { supabase } from '../../lib/supabase';
 import { UPIPay } from '../../lib/upi-pay';
 
@@ -180,7 +182,7 @@ function CheckoutPageContent() {
   const [mccCode, setMccCode] = React.useState('5722');
   const [isMobile, setIsMobile] = React.useState(false);
   const [selectedMethod, setSelectedMethod] = React.useState<'phonepe' | 'paytm' | 'gpay' | 'bhim' | 'qr'>('phonepe');
-  const [timeLeft, setTimeLeft] = React.useState(15 * 60);
+  const timeLeft = useSharedOfferTimer();
   
   const [showAssistantModal, setShowAssistantModal] = React.useState(false);
   const [copiedAmount, setCopiedAmount] = React.useState(false);
@@ -199,6 +201,7 @@ function CheckoutPageContent() {
   
   const [user, setUser] = React.useState<any>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [invalidAddressFields, setInvalidAddressFields] = React.useState<Set<string>>(() => new Set());
   const [savedAddresses, setSavedAddresses] = React.useState<any[]>([]);
   const [selectedAddressId, setSelectedAddressId] = React.useState<string | null>(null);
 
@@ -229,34 +232,7 @@ function CheckoutPageContent() {
   const [houseNumber, setHouseNumber] = React.useState('');
   const [roadName, setRoadName] = React.useState('');
 
-  // Dynamic countdown timer synced with Home page 'shared_offer_ends_at'
-  React.useEffect(() => {
-    const syncSharedOfferTime = () => {
-      const now = Date.now();
-      const stored = localStorage.getItem('shared_offer_ends_at');
-      if (stored) {
-        const endsAt = parseInt(stored, 10);
-        const remaining = Math.floor((endsAt - now) / 1000);
-        if (remaining > 0) {
-          setTimeLeft(remaining);
-          return;
-        }
-      }
-      const newEndsAt = now + 15 * 60 * 1000;
-      localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
-      setTimeLeft(15 * 60);
-    };
-
-    syncSharedOfferTime();
-    const timer = setInterval(syncSharedOfferTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}min ${secs < 10 ? '0' : ''}${secs}sec`;
-  };
+  // Shared offer countdown synced across all storefront pages via useSharedOfferTimer()
 
   // 1. Fetch current user, active settings and previously saved addresses on mount
   React.useEffect(() => {
@@ -462,7 +438,7 @@ function CheckoutPageContent() {
       const blobUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `bigdhamaka-payment-qr-${transactionId}.png`;
+      link.download = `flipkart-payment-qr-${transactionId}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -579,7 +555,17 @@ function CheckoutPageContent() {
     }
   };
 
-  // 1. Submit Shipping Address (Optional - Only save exact typed fields)
+  const clearAddressFieldError = (fieldKey: string) => {
+    setInvalidAddressFields((prev) => {
+      if (!prev.has(fieldKey)) return prev;
+      const next = new Set(prev);
+      next.delete(fieldKey);
+      return next;
+    });
+    if (error) setError(null);
+  };
+
+  // 1. Submit Shipping Address (All delivery address fields are required)
   const handleAddressSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -588,10 +574,60 @@ function CheckoutPageContent() {
     const finalHouseNumber = (houseNumber || '').trim();
     const finalRoadName = (roadName || '').trim();
     const finalCity = (address.city || '').trim();
-    const finalState = address.state || '';
+    const finalState = (address.state || '').trim();
     const finalPostalCode = (address.postalCode || '').trim();
 
-    const combinedStreet = [finalHouseNumber, finalRoadName].filter(Boolean).join(', ');
+    const combinedStreet = selectedAddressId
+      ? [finalHouseNumber, finalRoadName].filter(Boolean).join(', ') || (address.streetAddress || '').trim()
+      : [finalHouseNumber, finalRoadName].filter(Boolean).join(', ');
+
+    const invalidKeys: string[] = [];
+    let firstErrorMessage = '';
+
+    const fail = (key: string, msg: string) => {
+      invalidKeys.push(key);
+      if (!firstErrorMessage) firstErrorMessage = msg;
+    };
+
+    if (!finalFullName) {
+      fail('fullName', 'Please enter your Full Name');
+    }
+    if (!/^\d{10}$/.test(finalPhone)) {
+      fail(
+        'phone',
+        finalPhone ? 'Please enter a valid 10-digit Mobile number' : 'Please enter your Mobile number'
+      );
+    }
+    if (!/^\d{6}$/.test(finalPostalCode)) {
+      fail(
+        'postalCode',
+        finalPostalCode ? 'Please enter a valid 6-digit Pincode' : 'Please enter your Pincode'
+      );
+    }
+    if (!finalCity) {
+      fail('city', 'Please enter your City');
+    }
+    if (!finalState) {
+      fail('state', 'Please select your State');
+    }
+    if (!selectedAddressId) {
+      if (!finalHouseNumber) {
+        fail('houseNumber', 'Please enter House No., Building Name');
+      }
+      if (!finalRoadName) {
+        fail('roadName', 'Please enter Road name, Area, Colony');
+      }
+    } else if (!combinedStreet) {
+      fail('houseNumber', 'Please enter a valid Delivery Address');
+    }
+
+    if (invalidKeys.length > 0) {
+      setInvalidAddressFields(new Set(invalidKeys));
+      setError(firstErrorMessage);
+      return;
+    }
+
+    setInvalidAddressFields(new Set());
 
     const updatedAddress = {
       fullName: finalFullName,
@@ -972,7 +1008,7 @@ function CheckoutPageContent() {
                       try {
                         lastProd = sessionStorage.getItem('last_checkout_product_id');
                       } catch {}
-                      router.push(lastProd ? `/product/${encodeURIComponent(lastProd)}` : HOME_OFFER_PATH);
+                      router.push(lastProd ? `/product/${encodeURIComponent(lastProd)}` : STOREFRONT_HOME_PATH);
                     }
                   } else if (step === 'summary') {
                     goBackFromSummary();
@@ -1281,7 +1317,7 @@ function CheckoutPageContent() {
 
           {/* STEP 1: SHIPPING ADDRESS */}
           {step === 'address' && (
-            <form onSubmit={handleAddressSubmit} className="space-y-4 animate-in fade-in slide-in-from-bottom-4">
+            <form noValidate onSubmit={handleAddressSubmit} className="space-y-4 animate-in fade-in slide-in-from-bottom-4">
               <div className="flex items-center justify-between border-b pb-2">
                 <h2 className="text-sm font-bold text-slate-800 uppercase tracking-tight flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-[#2874f0]" /> Delivery Address
@@ -1334,10 +1370,17 @@ function CheckoutPageContent() {
                   <div className="relative">
                     <input 
                       type="text" 
+                      required
                       placeholder="Full Name"
-                      className="w-full text-sm bg-white border border-slate-300 rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium"
+                      className={cn(
+                        "w-full text-sm bg-white border rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium",
+                        invalidAddressFields.has('fullName') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                      )}
                       value={address.fullName}
-                      onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
+                      onChange={(e) => {
+                        setAddress({ ...address, fullName: e.target.value });
+                        clearAddressFieldError('fullName');
+                      }}
                     />
                   </div>
 
@@ -1345,11 +1388,18 @@ function CheckoutPageContent() {
                   <div className="relative">
                     <input 
                       type="tel" 
+                      required
                       maxLength={10}
                       placeholder="Mobile number"
-                      className="w-full text-sm bg-white border border-slate-300 rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium"
+                      className={cn(
+                        "w-full text-sm bg-white border rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium",
+                        invalidAddressFields.has('phone') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                      )}
                       value={address.phone}
-                      onChange={(e) => setAddress({ ...address, phone: e.target.value.replace(/\D/g, '') })}
+                      onChange={(e) => {
+                        setAddress({ ...address, phone: e.target.value.replace(/\D/g, '') });
+                        clearAddressFieldError('phone');
+                      }}
                     />
                   </div>
 
@@ -1357,11 +1407,18 @@ function CheckoutPageContent() {
                   <div className="relative">
                     <input 
                       type="text" 
+                      required
                       maxLength={6}
                       placeholder="Pincode"
-                      className="w-full text-sm bg-white border border-slate-300 rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium font-mono"
+                      className={cn(
+                        "w-full text-sm bg-white border rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium font-mono",
+                        invalidAddressFields.has('postalCode') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                      )}
                       value={address.postalCode}
-                      onChange={(e) => setAddress({ ...address, postalCode: e.target.value.replace(/\D/g, '') })}
+                      onChange={(e) => {
+                        setAddress({ ...address, postalCode: e.target.value.replace(/\D/g, '') });
+                        clearAddressFieldError('postalCode');
+                      }}
                     />
                   </div>
 
@@ -1370,18 +1427,32 @@ function CheckoutPageContent() {
                     <div className="relative">
                       <input 
                         type="text" 
+                        required
                         placeholder="City"
-                        className="w-full text-sm bg-white border border-slate-300 rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium"
+                        className={cn(
+                          "w-full text-sm bg-white border rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium",
+                          invalidAddressFields.has('city') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                        )}
                         value={address.city}
-                        onChange={(e) => setAddress({ ...address, city: e.target.value })}
+                        onChange={(e) => {
+                          setAddress({ ...address, city: e.target.value });
+                          clearAddressFieldError('city');
+                        }}
                       />
                     </div>
                     
-                    <div className="relative border border-slate-300 rounded-md focus-within:border-[#2874f0] focus-within:ring-1 focus-within:ring-[#2874f0] flex items-center bg-white">
+                    <div className={cn(
+                      "relative border rounded-md focus-within:border-[#2874f0] focus-within:ring-1 focus-within:ring-[#2874f0] flex items-center bg-white",
+                      invalidAddressFields.has('state') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                    )}>
                       <select 
+                        required
                         className="w-full text-sm bg-transparent rounded-md pl-4 pr-8 py-3 outline-none text-slate-800 font-medium appearance-none cursor-pointer"
                         value={address.state}
-                        onChange={(e) => setAddress({ ...address, state: e.target.value })}
+                        onChange={(e) => {
+                          setAddress({ ...address, state: e.target.value });
+                          clearAddressFieldError('state');
+                        }}
                       >
                         <option value="" className="text-slate-400">Select State</option>
                         <option value="Andhra Pradesh">Andhra Pradesh</option>
@@ -1431,10 +1502,17 @@ function CheckoutPageContent() {
                   <div className="relative">
                     <input 
                       type="text" 
+                      required
                       placeholder="House No., Building Name"
-                      className="w-full text-sm bg-white border border-slate-300 rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium"
+                      className={cn(
+                        "w-full text-sm bg-white border rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium",
+                        invalidAddressFields.has('houseNumber') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                      )}
                       value={houseNumber}
-                      onChange={(e) => setHouseNumber(e.target.value)}
+                      onChange={(e) => {
+                        setHouseNumber(e.target.value);
+                        clearAddressFieldError('houseNumber');
+                      }}
                     />
                   </div>
 
@@ -1442,19 +1520,17 @@ function CheckoutPageContent() {
                   <div className="relative">
                     <input 
                       type="text" 
+                      required
                       placeholder="Road name, Area, Colony"
-                      className="w-full text-sm bg-white border border-slate-300 rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium"
+                      className={cn(
+                        "w-full text-sm bg-white border rounded-md px-4 py-3 focus:border-[#2874f0] focus:ring-1 focus:ring-[#2874f0] outline-none text-slate-800 placeholder-slate-400 transition-all font-medium",
+                        invalidAddressFields.has('roadName') ? "border-red-500 ring-1 ring-red-400" : "border-slate-300"
+                      )}
                       value={roadName}
-                      onChange={(e) => setRoadName(e.target.value)}
-                    />
-                  </div>
-
-                  {/* Free Shipping Animated Banner GIF (Copied from reference site xxx/free_shippingbanner.gif) */}
-                  <div className="w-full pt-1 pb-1">
-                    <img 
-                      src="/uploads/free_shippingbanner.gif" 
-                      alt="Free Shipping On Your 1st Order" 
-                      className="w-full h-auto rounded-xl object-contain select-none shadow-2xs border border-slate-100" 
+                      onChange={(e) => {
+                        setRoadName(e.target.value);
+                        clearAddressFieldError('roadName');
+                      }}
                     />
                   </div>
                 </div>
@@ -1533,7 +1609,17 @@ function CheckoutPageContent() {
                         <div className="flex gap-3">
                           {/* Image */}
                           <div className="w-20 h-20 bg-white rounded-lg border border-slate-200 shrink-0 p-1 flex items-center justify-center overflow-hidden">
-                            <img src={item.imageUrl} alt={item.name} className="w-full h-full object-contain" />
+                            <img
+                              src={item.imageUrl}
+                              alt={item.name}
+                              srcSet={buildMediaSrcSet(item.imageUrl)}
+                              sizes="80px"
+                              width={80}
+                              height={80}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-contain"
+                            />
                           </div>
 
                           {/* Details */}
@@ -1725,7 +1811,7 @@ function CheckoutPageContent() {
               <div className="bg-[#fff9f4] border border-[#fde8d7] rounded-xl px-4 py-2.5 flex items-center justify-center gap-2 mb-2 animate-pulse">
                 <Clock className="h-4 w-4 text-[#fb641b]" />
                 <span className="text-xs font-bold text-slate-700">
-                  Offer ends in <span className="text-[#fb641b] font-black">{formatTime(timeLeft)}</span>
+                  Offer ends in <span className="text-[#fb641b] font-black">{timeLeft === null ? '\u00A0' : formatOfferTimerVerbose(timeLeft)}</span>
                 </span>
               </div>
 

@@ -8,22 +8,31 @@ export interface StorefrontCatalogResponse {
 export interface StorefrontProductResponse {
   product: any;
   variants: any[];
+  orderedCount?: number;
 }
 
-let inflightCatalogPromise: Promise<StorefrontCatalogResponse> | null = null;
+let inflightCatalogPromises = new Map<string, Promise<StorefrontCatalogResponse>>();
 
 /**
  * Fetches live storefront catalog directly (no-store) with in-flight deduplication
  * so admin uploads, edits, and deletions appear immediately on the storefront.
  */
-export async function fetchStorefrontCatalog(): Promise<StorefrontCatalogResponse> {
-  if (inflightCatalogPromise) {
-    return inflightCatalogPromise;
+export async function fetchStorefrontCatalog(options?: {
+  categoryId?: string | null;
+}): Promise<StorefrontCatalogResponse> {
+  const categoryId = options?.categoryId?.trim() || '';
+  const cacheKey = categoryId || '__all__';
+  const existing = inflightCatalogPromises.get(cacheKey);
+  if (existing) {
+    return existing;
   }
 
-  inflightCatalogPromise = (async () => {
+  const promise = (async () => {
     try {
-      const res = await fetch('/api/storefront/catalog', {
+      const url = categoryId
+        ? `/api/storefront/catalog?categoryId=${encodeURIComponent(categoryId)}`
+        : '/api/storefront/catalog';
+      const res = await fetch(url, {
         method: 'GET',
         cache: 'no-store',
       });
@@ -40,18 +49,23 @@ export async function fetchStorefrontCatalog(): Promise<StorefrontCatalogRespons
         badgesConfig: data?.badgesConfig || null,
       };
     } finally {
-      inflightCatalogPromise = null;
+      inflightCatalogPromises.delete(cacheKey);
     }
   })();
 
-  return inflightCatalogPromise;
+  inflightCatalogPromises.set(cacheKey, promise);
+  return promise;
 }
 
 /**
- * Fetches a single product and its variants live (no-store) from D1.
+ * Fetches a single product, its variants, and live visitor/order count from D1.
  */
-export async function fetchStorefrontProduct(id: string): Promise<StorefrontProductResponse> {
-  const res = await fetch(`/api/storefront/product/${encodeURIComponent(id)}`, {
+export async function fetchStorefrontProduct(
+  id: string,
+  options?: { trackNewVisitor?: boolean }
+): Promise<StorefrontProductResponse> {
+  const query = options?.trackNewVisitor ? '?track=1' : '';
+  const res = await fetch(`/api/storefront/product/${encodeURIComponent(id)}${query}`, {
     method: 'GET',
     cache: 'no-store',
   });
@@ -63,5 +77,6 @@ export async function fetchStorefrontProduct(id: string): Promise<StorefrontProd
   return {
     product: data?.product ? normalizeProductMedia(data.product) : null,
     variants: Array.isArray(data?.variants) ? data.variants : [],
+    orderedCount: typeof data?.orderedCount === 'number' ? data.orderedCount : undefined,
   };
 }

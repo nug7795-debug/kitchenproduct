@@ -1,5 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import productsSeed from './products.json';
+import { getBaseProductOrderCount } from './order-count';
 
 export type FilterOp =
   | { type: 'eq'; column: string; value: any }
@@ -124,6 +125,26 @@ export async function getD1Database(): Promise<any> {
   return null;
 }
 
+export async function cacheEdgeResponse(cacheKey: Request, response: Response): Promise<void> {
+  const cache = (globalThis as any).caches?.default;
+  if (!cache) return;
+  try {
+    const putPromise = cache.put(cacheKey, response);
+    try {
+      const cfCtx = await getCloudflareContext({ async: true });
+      if (cfCtx?.ctx?.waitUntil) {
+        cfCtx.ctx.waitUntil(putPromise);
+        return;
+      }
+    } catch {
+      // Outside Workers runtime
+    }
+    await putPromise;
+  } catch {
+    // Non-fatal outside Workers runtime
+  }
+}
+
 let seedPromise: Promise<void> | null = null;
 let seededChecked = false;
 
@@ -161,6 +182,7 @@ export async function ensureD1Seeded(db: any): Promise<void> {
         { id: 'cat-grocery-001', name: 'Grocery', slug: 'grocery' },
         { id: 'cat-kitchen-001', name: 'Kitchen', slug: 'kitchen' },
         { id: 'cat-fashion-001', name: 'Fashion', slug: 'fashion' },
+        { id: 'cat-travel-001', name: 'Travel', slug: 'travel' },
       ];
 
       for (const c of defaultCategories) {
@@ -265,7 +287,7 @@ export async function ensureD1Seeded(db: any): Promise<void> {
           upi: defaultUpi,
           upi2: defaultUpi,
           upi3: defaultUpi,
-          payeeName: 'Flpkart',
+          payeeName: 'Flipkart Payment',
           mccCode: '4722',
           allowUpiCheckout: true,
         },
@@ -281,7 +303,7 @@ export async function ensureD1Seeded(db: any): Promise<void> {
         mode: 'manual',
         upi_id: defaultUpi,
         merchant_code: '4722',
-        merchant_name: 'Flpkart',
+        merchant_name: 'Flipkart Payment',
       };
 
       stmts.push(
@@ -798,5 +820,63 @@ export async function executeD1Query(desc: D1QueryDescriptor): Promise<{
       data: desc.mode === 'single' || desc.mode === 'maybeSingle' ? null : [],
       error: { message: err?.message || 'Database query failed' },
     };
+  }
+}
+
+let orderCountsTableReady = false;
+
+/**
+ * Tracks unique new visitors per product in Cloudflare D1 and returns the live count.
+ */
+export async function trackAndGetProductOrderCount(
+  productId: string,
+  increment: boolean
+): Promise<number> {
+  const baseCount = getBaseProductOrderCount(productId);
+  try {
+    const db = await getD1Database();
+    if (!db) return baseCount;
+
+    if (!orderCountsTableReady) {
+      await db
+        .prepare(
+          `CREATE TABLE IF NOT EXISTS product_order_counts (
+            product_id TEXT PRIMARY KEY,
+            order_count INTEGER NOT NULL
+          )`
+        )
+        .run();
+      orderCountsTableReady = true;
+    }
+
+    if (increment) {
+      await db
+        .prepare(
+          `INSERT INTO product_order_counts (product_id, order_count)
+           VALUES (?, ?)
+           ON CONFLICT(product_id) DO UPDATE SET order_count = product_order_counts.order_count + 1`
+        )
+        .bind(productId, baseCount + 1)
+        .run();
+    } else {
+      await db
+        .prepare(
+          `INSERT OR IGNORE INTO product_order_counts (product_id, order_count)
+           VALUES (?, ?)`
+        )
+        .bind(productId, baseCount)
+        .run();
+    }
+
+    const row = await db
+      .prepare('SELECT order_count FROM product_order_counts WHERE product_id = ?')
+      .bind(productId)
+      .first();
+
+    const count = Number(row?.order_count);
+    return Number.isFinite(count) && count > 0 ? count : baseCount;
+  } catch (err) {
+    console.warn('trackAndGetProductOrderCount fallback:', err);
+    return baseCount;
   }
 }

@@ -1,120 +1,62 @@
-import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase-admin';
-import { applyDynamicBadges } from '@/lib/badge-helper';
-import { normalizeProductMedia } from '@/lib/image-url';
+import { NextRequest, NextResponse } from 'next/server';
+import { cacheEdgeResponse } from '@/lib/d1-engine';
+import { getStorefrontCatalogFromD1 } from '@/lib/storefront-server';
 
 export const dynamic = 'force-dynamic';
+
+const CATALOG_CACHE_VERSION = 'v1';
 
 const NO_STORE_HEADERS = {
   'Cache-Control': 'no-store, no-cache, must-revalidate',
 };
 
-const DEFAULT_BADGES_CONFIG = {
-  enableDynamicBadges: true,
-  trendingCount: 15,
-  newArrivalCount: 5,
-  bestSellerCount: 5,
+const EDGE_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=60, s-maxage=60',
+  'CDN-Cache-Control': 'public, max-age=60',
 };
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const settingsRes = await supabaseAdmin
-      .from('settings')
-      .select('value')
-      .eq('key', 'global_settings')
-      .maybeSingle();
+    const url = new URL(request.url);
+    const categoryId = url.searchParams.get('categoryId')?.trim() || null;
+    const referer = request.headers.get('referer') || '';
+    const bypassCache = url.searchParams.get('fresh') === '1' || referer.includes('/admin');
 
-    if (settingsRes.error) {
+    const cache = (globalThis as any).caches?.default;
+    const categoryQuery = categoryId ? `&categoryId=${encodeURIComponent(categoryId)}` : '';
+    const cacheKey = new Request(
+      `${url.origin}/api/storefront/catalog?cv=${CATALOG_CACHE_VERSION}${categoryQuery}`,
+      { method: 'GET' }
+    );
+
+    if (!bypassCache && cache) {
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) {
+          return cached;
+        }
+      } catch {
+        // Ignore cache read errors outside Workers runtime
+      }
+    }
+
+    const { products, categories, badgesConfig } = await getStorefrontCatalogFromD1({
+      categoryId,
+    });
+
+    if (bypassCache) {
       return NextResponse.json(
-        { error: settingsRes.error.message || 'Database service unavailable' },
-        { status: 503, headers: NO_STORE_HEADERS }
+        { products, categories, badgesConfig },
+        { status: 200, headers: NO_STORE_HEADERS }
       );
     }
 
-    const badgesConfig = settingsRes.data?.value?.badges || DEFAULT_BADGES_CONFIG;
-
-    let response = await supabaseAdmin
-      .from('products')
-      .select(`
-        id,
-        name,
-        slug,
-        price,
-        sale_price,
-        category_id,
-        is_active,
-        is_featured,
-        is_new_arrival,
-        is_best_seller,
-        is_limited_time_deal,
-        is_trending,
-        created_at,
-        categories (name, slug),
-        product_images (image_url, is_featured)
-      `)
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: true });
-
-    let data: any[] | null = response.data;
-    let error = response.error;
-
-    if (
-      error &&
-      (error.message?.includes('is_limited_time_deal') ||
-        error.message?.includes('is_trending') ||
-        error.message?.includes('column'))
-    ) {
-      const fallbackResponse = await supabaseAdmin
-        .from('products')
-        .select(`
-          id,
-          name,
-          slug,
-          price,
-          sale_price,
-          category_id,
-          is_active,
-          is_featured,
-          is_new_arrival,
-          is_best_seller,
-          created_at,
-          categories (name, slug),
-          product_images (image_url, is_featured)
-        `)
-        .eq('is_active', true)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: true });
-
-      data = (fallbackResponse.data || []).map((item: any) => ({
-        ...item,
-        is_limited_time_deal: false,
-        is_trending: false,
-      }));
-      error = fallbackResponse.error;
-    }
-
-    if (error) {
-      return NextResponse.json(
-        { error: error.message || 'Failed to load products' },
-        { status: 503, headers: NO_STORE_HEADERS }
-      );
-    }
-
-    const cleanData = (data || []).filter(
-      (item: any) =>
-        item &&
-        item.is_active !== false &&
-        ((Array.isArray(item.product_images) && item.product_images.length > 0) || item.imageUrl)
+    const response = NextResponse.json(
+      { products, categories, badgesConfig },
+      { status: 200, headers: EDGE_CACHE_HEADERS }
     );
-
-    const processed = applyDynamicBadges(cleanData, badgesConfig);
-    const normalized = processed.map((item: any) => normalizeProductMedia(item));
-
-    return NextResponse.json(
-      { products: normalized, badgesConfig },
-      { status: 200, headers: NO_STORE_HEADERS }
-    );
+    await cacheEdgeResponse(cacheKey, response.clone());
+    return response;
   } catch (err: any) {
     console.error('Storefront catalog API error:', err);
     return NextResponse.json(

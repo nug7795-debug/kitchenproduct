@@ -28,11 +28,21 @@ export async function POST(req: NextRequest) {
     const targetPath = folder ? `${folder}/${targetFilename}` : targetFilename;
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    const rawVariant400 = formData.get('variant400');
+    let variant400: { buffer: Buffer; contentType: string } | undefined;
+    if (rawVariant400 instanceof File && rawVariant400.size > 0 && rawVariant400.size <= 720 * 1024) {
+      variant400 = {
+        buffer: Buffer.from(await rawVariant400.arrayBuffer()),
+        contentType: rawVariant400.type || 'image/webp',
+      };
+    }
+
     const publicUrl = await uploadFile(
       bucket,
       targetPath,
       buffer,
-      file.type || 'image/jpeg'
+      file.type || 'image/jpeg',
+      variant400
     );
 
     return NextResponse.json({

@@ -47,6 +47,15 @@ export function proxyStorageUrl(url?: string | null): string {
   return trimmed;
 }
 
+export function buildMediaSrcSet(url?: string | null): string | undefined {
+  if (!url || typeof url !== 'string') return undefined;
+  const trimmed = url.trim();
+  if (!trimmed.startsWith('/api/media/') || trimmed.includes('?')) {
+    return undefined;
+  }
+  return `${trimmed}?w=400 400w, ${trimmed}?w=900 900w`;
+}
+
 /**
  * Returns a shallow copy of a product with its media fields rewritten through `proxyStorageUrl`.
  */

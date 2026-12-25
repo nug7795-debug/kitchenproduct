@@ -2,12 +2,12 @@
 
 import { useEffect, useState, useRef, useCallback, useMemo, Suspense } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Download, Share2, Loader2 } from 'lucide-react';
+import { X } from 'lucide-react';
+import { formatOfferTimerColon, useSharedOfferTimer } from '../../../lib/offer-timer';
 
 const o = {
   PHONEPE: 1,
-  PAYTM: 2,
-  QR: 3
+  PAYTM: 2
 };
 
 function getUrlParam(key: string): string | null {
@@ -32,9 +32,9 @@ function getRouteIdFromUrl(): string {
   return '';
 }
 
-function formatRupeeDecimal(amount: number): string {
-  const clean = Number.isFinite(amount) ? amount : 0;
-  return `₹${clean.toLocaleString('en-IN')}.00`;
+function formatRupeeWhole(amount: number): string {
+  const clean = Number.isFinite(amount) ? Math.round(amount) : 0;
+  return `₹${clean.toLocaleString('en-IN')}`;
 }
 
 function PaymentPageContent() {
@@ -99,45 +99,70 @@ function PaymentPageContent() {
   });
 
   const [selectedMethod, setSelectedMethod] = useState<number>(o.PHONEPE);
+  const [upiMethodOpen, setUpiMethodOpen] = useState(true);
+  const [showPriceDetails, setShowPriceDetails] = useState(false);
 
   // Payment settings & backend intent states (100% preserved from /api/initiate-payment)
   const [txnid, setTxnid] = useState('');
   const [paytmIntent, setPaytmIntent] = useState('');
   const [phonepeIntent, setPhonepeIntent] = useState('');
   const [gpayIntent, setGpayIntent] = useState('');
-  const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [upiUrl, setUpiUrl] = useState('');
 
   const [upiId, setUpiId] = useState('03400C123L@mairtel');
   const [phonepeUpiId, setPhonepeUpiId] = useState('03400C123L@mairtel');
   const [paytmUpiId, setPaytmUpiId] = useState('03400C123L@mairtel');
-  const [merchantName, setMerchantName] = useState('Flpkart');
+  const [merchantName, setMerchantName] = useState('Flipkart Payment');
 
   const [isLoaded, setIsLoaded] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [activeVerificationApp, setActiveVerificationApp] = useState<string | null>(null);
-  const [showQrModal, setShowQrModal] = useState(false);
+  const [paymentFailedModalOpen, setPaymentFailedModalOpen] = useState(false);
 
-  // Synchronized countdown timer shared with Home page ('shared_offer_ends_at' - same start & same end time)
-  const [offerTimer, setOfferTimer] = useState<number>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem('shared_offer_ends_at');
-        if (stored) {
-          const remaining = Math.floor((parseInt(stored, 10) - Date.now()) / 1000);
-          if (remaining > 0) return remaining;
-        }
-      } catch {}
-    }
-    return 15 * 60;
-  });
+  // Synchronized countdown timer shared with Home & Product pages (same start & same end time)
+  const offerTimer = useSharedOfferTimer();
   const pollingRef = useRef(false);
   const initiatingRef = useRef(false);
+  const paymentTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const paymentStartedAtRef = useRef<number | null>(null);
 
-  // Dynamic Extra Discount calculation matching reference payment page (6% / 4% / 2%)
-  const discountPct = selectedMethod === o.PHONEPE ? 6 : selectedMethod === o.PAYTM ? 4 : 2;
-  const extraDiscount = selling > 0 ? Math.floor(selling * (discountPct / 100)) : 0;
-  const finalPayable = selling > 0 ? Math.max(1, selling - extraDiscount) : 0;
+  const clearPaymentWaitingTimer = useCallback(() => {
+    if (paymentTimeoutRef.current) {
+      clearTimeout(paymentTimeoutRef.current);
+      paymentTimeoutRef.current = null;
+    }
+    paymentStartedAtRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearPaymentWaitingTimer();
+    };
+  }, [clearPaymentWaitingTimer]);
+
+  useEffect(() => {
+    if (!activeVerificationApp || paymentFailedModalOpen) return;
+    const checkElapsedOnReturn = () => {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible' &&
+        paymentStartedAtRef.current &&
+        Date.now() - paymentStartedAtRef.current >= 25000 &&
+        !pollingRef.current
+      ) {
+        clearPaymentWaitingTimer();
+        setPaymentFailedModalOpen(true);
+      }
+    };
+    document.addEventListener('visibilitychange', checkElapsedOnReturn);
+    window.addEventListener('focus', checkElapsedOnReturn);
+    return () => {
+      document.removeEventListener('visibilitychange', checkElapsedOnReturn);
+      window.removeEventListener('focus', checkElapsedOnReturn);
+    };
+  }, [activeVerificationApp, paymentFailedModalOpen, clearPaymentWaitingTimer]);
+
+  const finalPayable = selling > 0 ? selling : 0;
 
   useEffect(() => {
     try {
@@ -149,28 +174,7 @@ function PaymentPageContent() {
     }
   }, []);
 
-  // Sync every second with exact same 'shared_offer_ends_at' timestamp as Home & Product pages
-  useEffect(() => {
-    const syncSharedOfferTime = () => {
-      const now = Date.now();
-      const stored = localStorage.getItem('shared_offer_ends_at');
-      if (stored) {
-        const endsAt = parseInt(stored, 10);
-        const remaining = Math.floor((endsAt - now) / 1000);
-        if (remaining > 0) {
-          setOfferTimer(remaining);
-          return;
-        }
-      }
-      const newEndsAt = now + 15 * 60 * 1000;
-      localStorage.setItem('shared_offer_ends_at', newEndsAt.toString());
-      setOfferTimer(15 * 60);
-    };
-
-    syncSharedOfferTime();
-    const timer = setInterval(syncSharedOfferTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
+  // Payment intent initialization follows below
 
   // Initiate Payment Intent using existing backend settings (/api/initiate-payment)
   useEffect(() => {
@@ -200,7 +204,6 @@ function PaymentPageContent() {
             setPaytmIntent(t.paytmIntent);
             setPhonepeIntent(t.phonepeIntent);
             setGpayIntent(t.gpayIntent);
-            setQrCodeUrl(t.qrCodeUrl);
             setUpiUrl(t.upiUrl);
             if (t.upiId) setUpiId(t.upiId);
             if (t.phonepeUpi) setPhonepeUpiId(t.phonepeUpi);
@@ -244,7 +247,6 @@ function PaymentPageContent() {
         setPaytmIntent(t.paytmIntent);
         setPhonepeIntent(t.phonepeIntent);
         setGpayIntent(t.gpayIntent);
-        setQrCodeUrl(t.qrCodeUrl);
         setUpiUrl(t.upiUrl);
         if (t.upiId) setUpiId(t.upiId);
         if (t.phonepeUpi) setPhonepeUpiId(t.phonepeUpi);
@@ -259,13 +261,16 @@ function PaymentPageContent() {
     initiateTransaction();
   }, [selling, user, cartData, isLoaded, errorMessage, initialTxnId, initialOrderId]);
 
-  // Real-time Automated Verification Polling loop (every 1 second)
+  // Poll verification only after UPI app launch (5s interval, max 12 attempts = 60s)
   useEffect(() => {
-    if (!txnid || !isLoaded) return;
+    if (!txnid || !isLoaded || !activeVerificationApp) return;
 
     let isActive = true;
+    const MAX_POLL_ATTEMPTS = 12;
+    let attempts = 0;
     const pollVerification = async () => {
-      while (isActive && !pollingRef.current) {
+      while (isActive && !pollingRef.current && attempts < MAX_POLL_ATTEMPTS) {
+        attempts += 1;
         try {
           const res = await fetch('/api/verify-payment', {
             method: 'POST',
@@ -278,18 +283,21 @@ function PaymentPageContent() {
 
           if (r.status === 'success') {
             pollingRef.current = true;
+            clearPaymentWaitingTimer();
             router.replace(`/PaymentConfirmation?transactionId=${txnid}&amount=${finalPayable || selling}&status=done&utr=${r.utr || ''}`);
             return;
           }
           if (r.status === 'failure') {
             pollingRef.current = true;
-            router.replace(`/PaymentFailed?transactionId=${txnid}&amount=${finalPayable || selling}&amount1=${mrp}&status=Failed`);
+            clearPaymentWaitingTimer();
+            setPaymentFailedModalOpen(true);
+            setActiveVerificationApp((prev) => prev || 'upi');
             return;
           }
         } catch {
           // Silent retry after delay on network failure
         }
-        await new Promise((r) => setTimeout(r, 1000));
+        await new Promise((r) => setTimeout(r, 5000));
       }
     };
 
@@ -298,7 +306,7 @@ function PaymentPageContent() {
     return () => {
       isActive = false;
     };
-  }, [txnid, isLoaded, router, selling, finalPayable, mrp]);
+  }, [txnid, isLoaded, activeVerificationApp, router, selling, finalPayable, mrp, clearPaymentWaitingTimer]);
 
   const launchIntent = useCallback((intentUrl: string) => {
     if (!intentUrl) return;
@@ -318,11 +326,11 @@ function PaymentPageContent() {
   const handleAppPay = useCallback((app: string, payableAmt: number) => {
     const activePp = (phonepeUpiId || upiId || '03400C123L@mairtel').trim();
     const activePt = (paytmUpiId || upiId || '03400C123L@mairtel').trim();
-    const activeName = (merchantName || 'Flpkart').trim();
+    const activeName = (merchantName || 'Flipkart Payment').trim();
     const pn_encoded = encodeURIComponent(activeName);
 
     const randomOrderId = Math.floor(Math.random() * 9000000000) + 1000000000;
-    const txnNote = `Paying To Flpkart ORDER${randomOrderId}`;
+    const txnNote = `Paying To Flipkart Payment ORDER${randomOrderId}`;
     const amtNum = parseFloat(String(payableAmt || selling)) || 0;
     const amtStr = amtNum.toFixed(2);
 
@@ -359,7 +367,17 @@ function PaymentPageContent() {
     }
 
     if (intent) {
+      clearPaymentWaitingTimer();
+      setPaymentFailedModalOpen(false);
       setActiveVerificationApp(app);
+      paymentStartedAtRef.current = Date.now();
+      paymentTimeoutRef.current = setTimeout(() => {
+        if (!pollingRef.current) {
+          setPaymentFailedModalOpen(true);
+        }
+        paymentTimeoutRef.current = null;
+        paymentStartedAtRef.current = null;
+      }, 25000);
 
       if (txnid) {
         fetch('/api/payments/open-upi', {
@@ -371,87 +389,14 @@ function PaymentPageContent() {
 
       setTimeout(() => launchIntent(intent), 50);
     }
-  }, [phonepeIntent, gpayIntent, upiUrl, upiId, phonepeUpiId, paytmUpiId, merchantName, selling, launchIntent, txnid]);
-
-  // Dynamic QR URL reflecting selected method's discounted payable amount with configured UPI ID
-  const activeQrUrl = (() => {
-    if (!finalPayable || finalPayable <= 0) return qrCodeUrl;
-    const activeVpa = (upiId || '03400C123L@mairtel').trim();
-    const activeName = encodeURIComponent((merchantName || 'Flpkart').trim());
-    const encNote = encodeURIComponent(`Paying To Flpkart ${txnid || 'ORDER'}`);
-    const dynamicUpi = `upi://pay?pa=${activeVpa}&pn=${activeName}&am=${finalPayable.toFixed(2)}&cu=INR&tn=${encNote}`;
-    return `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(dynamicUpi)}&size=300x300`;
-  })();
+  }, [phonepeIntent, gpayIntent, upiUrl, upiId, phonepeUpiId, paytmUpiId, merchantName, selling, launchIntent, txnid, clearPaymentWaitingTimer]);
 
   const handleContinueClick = () => {
-    if (selectedMethod === o.PHONEPE) {
-      handleAppPay('phonepe', finalPayable);
-    } else if (selectedMethod === o.PAYTM) {
+    if (selectedMethod === o.PAYTM) {
       handleAppPay('paytm', finalPayable);
-    } else if (selectedMethod === o.QR) {
-      setShowQrModal(true);
-      if (txnid) {
-        fetch('/api/payments/open-upi', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ txnid, app: 'qr' })
-        }).catch((err) => console.error('Failed to register upi QR open:', err));
-      }
+    } else {
+      handleAppPay('phonepe', finalPayable);
     }
-  };
-
-  const handleDownloadQr = useCallback(async () => {
-    const urlToUse = activeQrUrl || qrCodeUrl;
-    if (!urlToUse) return;
-    try {
-      const res = await fetch(urlToUse);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `payment-qr-${txnid || 'upi'}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    } catch (e) {
-      console.error('Download failed:', e);
-    }
-  }, [activeQrUrl, qrCodeUrl, txnid]);
-
-  const handleShareQr = useCallback(async () => {
-    const urlToUse = activeQrUrl || qrCodeUrl;
-    if (!urlToUse) return;
-    try {
-      const res = await fetch(urlToUse);
-      const blob = await res.blob();
-      const file = new File([blob], `payment-qr-${txnid || 'upi'}.png`, { type: 'image/png' });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'UPI Payment QR',
-          text: `Scan and pay ${formatRupeeDecimal(finalPayable)} securely`
-        });
-      } else {
-        handleDownloadQr();
-      }
-    } catch {
-      handleDownloadQr();
-    }
-  }, [activeQrUrl, qrCodeUrl, txnid, finalPayable, handleDownloadQr]);
-
-  const formatOfferTimer = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    const mStr = mins < 10 ? `0${mins}` : `${mins}`;
-    const sStr = secs < 10 ? `0${secs}` : `${secs}`;
-    return `${mStr}min ${sStr}sec`;
-  };
-
-  const formattedQrTimer = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
   if (errorMessage) {
@@ -475,309 +420,432 @@ function PaymentPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f1f3f6] font-sans flex flex-col items-center">
-      <div className="w-full max-w-[520px] min-h-screen bg-[#f1f3f6] pb-[78px] select-none">
-        {/* Top Header ("Payments") */}
-        <div className="bg-white py-2.5 px-3.5 border-b border-[#e5e7eb] sticky top-0 z-40">
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (window.history.length > 1) {
-                  router.back();
-                } else {
-                  let lastProd: string | null = null;
-                  try {
-                    lastProd = sessionStorage.getItem('last_checkout_product_id');
-                  } catch {}
-                  router.push(
-                    lastProd
-                      ? `/checkout?productId=${encodeURIComponent(lastProd)}&step=summary`
-                      : '/checkout?step=summary'
-                  );
-                }
-              }}
-              aria-label="Back"
-              className="p-1.5 -ml-1 flex items-center justify-center cursor-pointer bg-transparent border-none"
-            >
-              <svg width="19" height="16" viewBox="0 0 19 16" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M17.556 7.847H1M7.45 1L1 7.877l6.45 6.817"
-                  stroke="#000"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  fill="none"
-                />
-              </svg>
-            </button>
-            <h4 className="mb-0 ml-2.5 text-[19px] font-medium text-[#212121] leading-tight">
-              Payments
-            </h4>
-          </div>
-        </div>
-
-        {/* 3-Step Stepper Card (Exact reference SVG: Address ✓ — Order Summary ✓ — Payment 3) */}
-        <div className="bg-white pt-3 pb-1 border-b border-[#dcdcdc] flex justify-center">
-          <svg
-            width="360"
-            height="56"
-            viewBox="0 0 360 56"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="max-w-full h-auto"
-          >
-            <path fillRule="evenodd" clipRule="evenodd" d="M360 0H0V56H360V0Z" fill="white" />
-            <path
-              d="M300 27.5C305.247 27.5 309.5 23.2467 309.5 18C309.5 12.7533 305.247 8.5 300 8.5C294.753 8.5 290.5 12.7533 290.5 18C290.5 23.2467 294.753 27.5 300 27.5Z"
-              fill="#2874F0"
-              stroke="#2874F0"
-            />
-            <path
-              d="M298.785 17.084H299.652C300.09 17.0801 300.436 16.9668 300.689 16.7441C300.947 16.5215 301.076 16.1992 301.076 15.7773C301.076 15.3711 300.969 15.0566 300.754 14.834C300.543 14.6074 300.219 14.4941 299.781 14.4941C299.398 14.4941 299.084 14.6055 298.838 14.8281C298.592 15.0469 298.469 15.334 298.469 15.6895H297.045C297.045 15.252 297.16 14.8535 297.391 14.4941C297.625 14.1348 297.949 13.8555 298.363 13.6562C298.781 13.4531 299.248 13.3516 299.764 13.3516C300.615 13.3516 301.283 13.5664 301.768 13.9961C302.256 14.4219 302.5 15.0156 302.5 15.7773C302.5 16.1602 302.377 16.5215 302.131 16.8613C301.889 17.1973 301.574 17.4512 301.188 17.623C301.656 17.7832 302.012 18.0352 302.254 18.3789C302.5 18.7227 302.623 19.1328 302.623 19.6094C302.623 20.375 302.359 20.9844 301.832 21.4375C301.309 21.8906 300.619 22.1172 299.764 22.1172C298.943 22.1172 298.271 21.8984 297.748 21.4609C297.225 21.0234 296.963 20.4414 296.963 19.7148H298.387C298.387 20.0898 298.512 20.3945 298.762 20.6289C299.016 20.8633 299.355 20.9805 299.781 20.9805C300.223 20.9805 300.57 20.8633 300.824 20.6289C301.078 20.3945 301.205 20.0547 301.205 19.6094C301.205 19.1602 301.072 18.8145 300.807 18.5723C300.541 18.3301 300.146 18.209 299.623 18.209H298.785V17.084Z"
-              fill="white"
-            />
-            <path
-              d="M60 27.5C65.2467 27.5 69.5 23.2467 69.5 18C69.5 12.7533 65.2467 8.5 60 8.5C54.7533 8.5 50.5 12.7533 50.5 18C50.5 23.2467 54.7533 27.5 60 27.5Z"
-              fill="#F4F8FF"
-              stroke="#2874F0"
-            />
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M56.13 18.484C56.0382 18.3886 55.9869 18.2614 55.9869 18.129C55.9869 17.9966 56.0382 17.8694 56.13 17.774L56.289 17.612C56.479 17.416 56.789 17.416 56.981 17.612L58.449 19.116C58.641 19.312 58.949 19.316 59.139 19.119L63.024 15.129C63.214 14.935 63.524 14.938 63.713 15.134L63.871 15.298C63.9632 15.3962 64.0136 15.5263 64.0117 15.661C64.0099 15.7957 63.9558 15.9244 63.861 16.02L59.151 20.857C59.1058 20.9039 59.0518 20.9413 58.9921 20.9672C58.9324 20.9931 58.8682 21.0069 58.8031 21.0078C58.738 21.0087 58.6734 20.9968 58.613 20.9726C58.5525 20.9484 58.4975 20.9125 58.451 20.867L56.131 18.484H56.13Z"
-              fill="#2874F0"
-            />
-            <path
-              d="M180 27.5C185.247 27.5 189.5 23.2467 189.5 18C189.5 12.7533 185.247 8.5 180 8.5C174.753 8.5 170.5 12.7533 170.5 18C170.5 23.2467 174.753 27.5 180 27.5Z"
-              fill="#F4F8FF"
-              stroke="#2874F0"
-            />
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M176.13 18.484C176.038 18.3886 175.987 18.2614 175.987 18.129C175.987 17.9966 176.038 17.8694 176.13 17.774L176.289 17.612C176.479 17.416 176.789 17.416 176.981 17.612L178.449 19.116C178.641 19.312 178.949 19.316 179.139 19.119L183.024 15.129C183.214 14.935 183.524 14.938 183.713 15.134L183.871 15.298C183.963 15.3962 184.014 15.5263 184.012 15.661C184.01 15.7957 183.956 15.9244 183.861 16.02L179.151 20.857C179.106 20.9039 179.052 20.9413 178.992 20.9672C178.932 20.9931 178.868 21.0069 178.803 21.0078C178.738 21.0087 178.673 20.9968 178.613 20.9726C178.553 20.9484 178.497 20.9125 178.451 20.867L176.131 18.484H176.13Z"
-              fill="#2874F0"
-            />
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M78 17.5H162V18.5H78V17.5ZM198 17.5H282V18.5H198V17.5Z"
-              fill="#2874F0"
-            />
-            <text x="60" y="43" textAnchor="middle" fill="#666666" fontSize="12" fontFamily="Arial, sans-serif">
-              Address
-            </text>
-            <text x="180" y="43" textAnchor="middle" fill="#666666" fontSize="12" fontFamily="Arial, sans-serif">
-              Order Summary
-            </text>
-            <text x="300" y="43" textAnchor="middle" fill="#212121" fontSize="12" fontWeight="600" fontFamily="Arial, sans-serif">
-              Payment
-            </text>
-          </svg>
-        </div>
-
-        {/* Countdown Timer + Payment Option Cards */}
-        <div className="bg-white my-1.5 py-2.5 px-3.5 border-y border-[#dcdcdc]">
-          {/* Offer Ends In Countdown */}
-          <div className="text-center py-3.5 font-bold">
-            <h4 className="text-[17px] font-bold text-[#212121] m-0">
-              Offer ends in{' '}
-              <span style={{ color: 'rgb(251, 100, 27)' }} className="tabular-nums">
-                {formatOfferTimer(offerTimer)}
-              </span>
-            </h4>
-          </div>
-
-          {/* 1. PhonePe (Extra 6% OFF) */}
-          <div
-            onClick={() => setSelectedMethod(o.PHONEPE)}
-            className="w-full mb-[11px] rounded-[10px] bg-white cursor-pointer transition-colors"
-            style={{
-              border: selectedMethod === o.PHONEPE ? '1.5px solid #367dfb' : '1px solid #ccc'
-            }}
-          >
-            <div className="flex items-center justify-between w-full p-[15px]">
-              <div className="flex items-center">
-                <img
-                  src="/uploads/phonepe_pay_logo.svg"
-                  alt="PhonePe"
-                  className="w-[40px] h-[40px] p-[6px] object-contain shrink-0"
-                />
-                <span className="text-[18px] text-[#212121] font-normal ml-[13px]">
-                  PhonePe
-                </span>
-              </div>
-              <span
-                style={{
-                  fontSize: '12px',
-                  background: '#e4f8e8',
-                  color: '#069e06',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '4px'
-                }}
-              >
-                Extra 6% OFF
-              </span>
-            </div>
-          </div>
-
-          {/* 2. Paytm (Extra 4% OFF) */}
-          <div
-            onClick={() => setSelectedMethod(o.PAYTM)}
-            className="w-full mb-[11px] rounded-[10px] bg-white cursor-pointer transition-colors"
-            style={{
-              border: selectedMethod === o.PAYTM ? '1.5px solid #367dfb' : '1px solid #ccc'
-            }}
-          >
-            <div className="flex items-center justify-between w-full p-[15px]">
-              <div className="flex items-center">
-                <img
-                  src="/uploads/paytm_pay_logo.png"
-                  alt="Paytm"
-                  className="w-[40px] h-[40px] p-[6px] object-contain shrink-0"
-                />
-                <span className="text-[18px] text-[#212121] font-normal ml-[13px]">
-                  Paytm
-                </span>
-              </div>
-              <span
-                style={{
-                  fontSize: '12px',
-                  background: '#e4f8e8',
-                  color: '#069e06',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '4px'
-                }}
-              >
-                Extra 4% OFF
-              </span>
-            </div>
-          </div>
-
-          {/* 3. Scan To Pay (Extra 2% OFF) */}
-          <div
-            onClick={() => setSelectedMethod(o.QR)}
-            className="w-full mb-[6px] rounded-[10px] bg-white cursor-pointer transition-colors"
-            style={{
-              border: selectedMethod === o.QR ? '1.5px solid #367dfb' : '1px solid #ccc'
-            }}
-          >
-            <div className="flex items-center justify-between w-full p-[15px]">
-              <div className="flex items-center">
-                <img
-                  src="/uploads/scan_to_pay_logo.png"
-                  alt="Scan To Pay"
-                  className="w-[40px] h-[40px] p-[4px] object-contain shrink-0"
-                />
-                <span className="text-[18px] text-[#212121] font-normal ml-[13px]">
-                  Scan To Pay
-                </span>
-              </div>
-              <span
-                style={{
-                  fontSize: '12px',
-                  background: '#e4f8e8',
-                  color: '#069e06',
-                  fontWeight: 700,
-                  padding: '2px 7px',
-                  borderRadius: '4px'
-                }}
-              >
-                Extra 2% OFF
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Price Details Section */}
-        <div className="bg-white px-4 py-5 mb-2 border-y border-[#dcdcdc]" id="price-detail">
-          <h3 className="text-[19px] font-medium text-[#212121] mb-3">Price Details</h3>
-          <div className="mt-2">
-            <div className="flex items-center justify-between my-3 text-[14px] text-[#212121]">
-              <span>Price (1 item)</span>
-              <span>{formatRupeeDecimal(selling)}</span>
-            </div>
-
-            {extraDiscount > 0 ? (
-              <div className="flex items-center justify-between my-3 text-[14px]">
-                <span className="text-[#212121]">Extra Discount</span>
-                <span className="font-bold" style={{ color: '#069e06' }}>
-                  - {formatRupeeDecimal(extraDiscount)}
-                </span>
-              </div>
-            ) : null}
-
-            <div className="flex items-center justify-between my-3 text-[14px]">
-              <span className="text-[#212121]">Delivery Charges</span>
-              <span style={{ color: '#069e06' }}>FREE</span>
-            </div>
-
-            <div
-              className="flex items-center justify-between mt-3 pt-3 text-[14px] text-[#212121]"
-              style={{ borderTop: '1px dashed #e5e7eb' }}
-            >
-              <span>Amount Payable</span>
-              <span>{formatRupeeDecimal(finalPayable)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Trust Badges & Secure Payment By Banner (Downloaded from reference site) */}
-        <div className="bg-white">
-          <img
-            src="/uploads/SecurePay.jpg"
-            alt="7 Day Return, 7 Day Refunds, Genuine Products, Delivery in 2 Days - Secure Payment By PhonePe, Paytm, UPI"
-            className="w-full h-auto block"
-          />
-        </div>
-      </div>
-
-      {/* Sticky Bottom Footer Bar */}
-      <div
-        className="fixed bottom-0 left-0 right-0 z-40 bg-white"
-        style={{ boxShadow: '-4px 3px 7px #bdbbbb' }}
-      >
-        <div className="w-full max-w-[520px] mx-auto p-3 flex items-center justify-between">
-          <div className="flex flex-col justify-center">
-            {extraDiscount > 0 ? (
-              <del className="text-[#6c757d] text-[12px] leading-tight">
-                {formatRupeeDecimal(selling)}
-              </del>
-            ) : mrp > selling ? (
-              <del className="text-[#6c757d] text-[12px] leading-tight">
-                {formatRupeeDecimal(mrp)}
-              </del>
-            ) : null}
-            <span className="text-[17px] text-[#212121] font-normal leading-tight">
-              {formatRupeeDecimal(finalPayable)}
-            </span>
-          </div>
-
+    <div className="min-h-screen bg-[#f1f3f6] text-[#212121] flex flex-col items-center pb-[20px]">
+      <div className="w-full max-w-[520px] min-h-screen bg-[#f1f3f6] select-none">
+        {/* Header: Back arrow + Step 3 of 3 / Payments + 100% Secure badge */}
+        <div
+          className="bg-white px-4 py-4 flex items-center sticky top-0 z-40"
+          style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.05)' }}
+        >
           <button
             type="button"
-            onClick={handleContinueClick}
-            className="w-[170px] h-[40px] rounded-[2px] text-[14px] text-black font-normal flex items-center justify-center cursor-pointer active:scale-[0.99] transition-transform"
-            style={{
-              background: '#ffc200',
-              border: '1px solid #ffc200'
+            onClick={() => {
+              if (window.history.length > 1) {
+                router.back();
+              } else {
+                let lastProd: string | null = null;
+                try {
+                  lastProd = sessionStorage.getItem('last_checkout_product_id');
+                } catch {}
+                router.push(
+                  lastProd
+                    ? `/checkout?productId=${encodeURIComponent(lastProd)}&step=summary`
+                    : '/checkout?step=summary'
+                );
+              }
             }}
+            aria-label="Back"
+            className="mr-3 p-0 border-none bg-transparent flex items-center justify-center cursor-pointer"
           >
-            Continue
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#212121">
+              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+            </svg>
           </button>
+
+          <div className="flex-1">
+            <div className="text-[10px] text-[#878787] font-medium leading-tight">Step 3 of 3</div>
+            <div className="text-[16px] font-medium text-[#212121] leading-tight">Payments</div>
+          </div>
+
+          <div className="bg-[#f0f0f0] text-[#878787] text-[11px] px-2 py-1 rounded-[4px] flex items-center gap-1 font-medium shrink-0">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
+            </svg>
+            <span>100% Secure</span>
+          </div>
+        </div>
+
+        {/* Orange Timer Banner */}
+        <div
+          className="flex items-center gap-2 px-4 py-[10px] text-[13px] font-medium"
+          style={{
+            background: '#fff3e0',
+            color: '#e65100',
+            borderBottom: '1px solid #ffe0b2'
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e65100" aria-hidden="true">
+            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+          </svg>
+          <span>
+            Complete your payment in{' '}
+            <span className="tabular-nums font-medium">
+              {offerTimer === null ? '\u00A0' : formatOfferTimerColon(offerTimer, true)}
+            </span>
+          </span>
+        </div>
+
+        {/* Total Amount Expandable Price Summary */}
+        <div className="bg-white mb-2 px-4">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setShowPriceDetails((prev) => !prev)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setShowPriceDetails((prev) => !prev);
+              }
+            }}
+            className="py-4 flex justify-between items-center cursor-pointer"
+          >
+            <div className="text-[14px] font-medium text-[#2874f0] flex items-center gap-1">
+              <span>Total Amount</span>
+              <svg
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="#2874f0"
+                className="transition-transform duration-300"
+                style={{ transform: showPriceDetails ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                aria-hidden="true"
+              >
+                <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
+              </svg>
+            </div>
+            <div className="text-[14px] font-semibold text-[#2874f0]">
+              {formatRupeeWhole(finalPayable)}
+            </div>
+          </div>
+
+          {showPriceDetails ? (
+            <div className="pb-4 border-t border-[#f0f0f0] text-[#212121]">
+              <div className="flex justify-between text-[14px] mt-3">
+                <span>Price (1 items)</span>
+                <span>{formatRupeeWhole(finalPayable)}</span>
+              </div>
+              <div
+                className="flex justify-between text-[14px] font-semibold mt-3 pt-[10px]"
+                style={{ borderTop: '1px dashed #e0e0e0' }}
+              >
+                <span>Total Payable</span>
+                <span>{formatRupeeWhole(finalPayable)}</span>
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {/* 5% Cashback Green Offer Box */}
+        <div
+          className="my-3 mx-4 px-4 py-3 rounded-[4px] flex justify-between items-center"
+          style={{
+            background: '#e6f9e9',
+            border: '1px solid #ccebc5'
+          }}
+        >
+          <div>
+            <div className="text-[#007f30] text-[14px] font-semibold leading-snug">
+              5% Cashback
+            </div>
+            <div className="text-[#007f30] text-[12px] mt-[2px] leading-snug">
+              Claim now with payment offers
+            </div>
+          </div>
+          <div className="flex items-center justify-center shrink-0">
+            <div className="w-[32px] h-[32px] rounded-full bg-white flex items-center justify-center border border-[#ccebc5] overflow-hidden">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M11.9353 1.44C13.1523 3.53064 14.3798 5.61512 15.5836 7.71366C13.6379 11.146 11.7202 14.5949 9.70859 17.9895C8.93678 19.2925 8.18605 20.6078 7.42302 21.9152C4.94868 21.9302 2.47434 21.9293 0 21.9258C0.0755122 21.7563 0.150146 21.586 0.241463 21.4244C4.13737 14.7618 8.0482 8.10791 11.9353 1.44Z"
+                  fill="#AE285D"
+                />
+                <path
+                  d="M11.9362 14.1858C14.4193 14.1849 16.9024 14.1673 19.3856 14.2086C20.8642 16.7865 22.3902 19.3364 23.8557 21.9214C21.3726 21.9337 18.8903 21.924 16.4072 21.9222C14.9295 19.3355 13.3859 16.7883 11.9362 14.1858Z"
+                  fill="#AE285D"
+                />
+              </svg>
+            </div>
+            <div className="w-[32px] h-[32px] rounded-full bg-white flex items-center justify-center border border-[#ccebc5] overflow-hidden -ml-[6px]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M11.2932 23C8.44292 22.8163 5.77581 21.53 3.85591 19.4132C1.93601 17.2964 0.913879 14.515 1.00569 11.6574C1.0975 8.79978 2.29606 6.08994 4.34787 4.101C6.39967 2.11207 9.14385 1 12 1C14.8562 1 17.6003 2.11207 19.6521 4.101C21.7039 6.08994 22.9025 8.79978 22.9943 11.6574C23.0861 14.515 22.064 17.2964 20.1441 19.4132C18.2242 21.53 15.5571 22.8163 12.7068 23V13.9786C13.1414 13.8132 13.5042 13.5005 13.7323 13.0949C13.9604 12.6894 14.0392 12.2167 13.9552 11.759C13.8712 11.3012 13.6295 10.8875 13.2723 10.5896C12.9151 10.2918 12.4649 10.1287 12 10.1287C11.5351 10.1287 11.0849 10.2918 10.7277 10.5896C10.3705 10.8875 10.1288 11.3012 10.0448 11.759C9.96076 12.2167 10.0396 12.6894 10.2677 13.0949C10.4958 13.5005 10.8586 13.8132 11.2932 13.9786"
+                  fill="#1166DD"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Payment Methods Section */}
+        <div className="bg-white mt-2">
+          {/* 1. UPI Section */}
+          <div className="border-b border-[#f0f0f0]">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => setUpiMethodOpen((prev) => !prev)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setUpiMethodOpen((prev) => !prev);
+                }
+              }}
+              className="p-4 flex items-start cursor-pointer"
+            >
+              <div className="mr-4 mt-[2px]">
+                <input
+                  type="radio"
+                  name="method_radio"
+                  checked
+                  readOnly
+                  className="w-[18px] h-[18px] accent-[#2874f0] cursor-pointer"
+                />
+              </div>
+
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" className="mr-4 shrink-0" aria-hidden="true">
+                <path
+                  d="M2.5 6.52734C2.5 5.97506 2.94772 5.52734 3.5 5.52734H20.5C21.0523 5.52734 21.5 5.97506 21.5 6.52734V17.5222C21.5 18.0745 21.0523 18.5222 20.5 18.5222H3.5C2.94771 18.5222 2.5 18.0745 2.5 17.5222V6.52734Z"
+                  stroke="#212121"
+                  strokeWidth="1.4"
+                />
+                <text x="12" y="14.3" textAnchor="middle" fill="#212121" fontSize="6.8" fontWeight="700" fontFamily="Arial, sans-serif">
+                  UPI
+                </text>
+              </svg>
+
+              <div className="flex-1">
+                <div className="text-[15px] font-bold text-[#212121] leading-tight">UPI</div>
+                <div className="text-[12px] text-[#878787] mt-[2px]">Pay by any UPI app</div>
+              </div>
+            </div>
+
+            {upiMethodOpen ? (
+              <div className="px-4 pb-5">
+                <div className="flex justify-between items-center pb-3">
+                  <div className="text-[14px] font-normal text-[#212121]">Choose a UPI App</div>
+                  <img
+                    src="/uploads/bhim_upi_powered.svg"
+                    alt="BHIM UPI"
+                    width={50}
+                    height={24}
+                    className="h-[24px] w-auto object-contain"
+                  />
+                </div>
+
+                <div className="bg-white rounded-[4px] py-2 border border-[#f0f0f0]">
+                  {/* PhonePe Option */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedMethod(o.PHONEPE)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedMethod(o.PHONEPE);
+                      }
+                    }}
+                    className="flex items-center px-4 py-3 cursor-pointer border-b border-[#f0f0f0]"
+                  >
+                    <img
+                      src="/uploads/phonepe_pay_logo.svg"
+                      alt="PhonePe"
+                      width={28}
+                      height={28}
+                      className="w-[28px] h-[28px] mr-3 object-contain shrink-0"
+                    />
+                    <span className="flex-1 text-[14px] text-[#212121]">PhonePe</span>
+                    <div
+                      className="w-[20px] h-[20px] rounded-full relative shrink-0"
+                      style={{
+                        border: selectedMethod === o.PHONEPE ? '2px solid #2874f0' : '2px solid #878787'
+                      }}
+                    >
+                      {selectedMethod === o.PHONEPE ? (
+                        <span
+                          className="w-[10px] h-[10px] rounded-full bg-[#2874f0]"
+                          style={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)'
+                          }}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+
+                  {/* Paytm Option */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedMethod(o.PAYTM)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedMethod(o.PAYTM);
+                      }
+                    }}
+                    className="flex items-center px-4 py-3 cursor-pointer"
+                  >
+                    <img
+                      src="/uploads/paytm_pay_logo.png"
+                      alt="Paytm"
+                      width={28}
+                      height={28}
+                      className="w-[28px] h-[28px] mr-3 object-contain shrink-0"
+                    />
+                    <span className="flex-1 text-[14px] text-[#212121]">Paytm</span>
+                    <div
+                      className="w-[20px] h-[20px] rounded-full relative shrink-0"
+                      style={{
+                        border: selectedMethod === o.PAYTM ? '2px solid #2874f0' : '2px solid #878787'
+                      }}
+                    >
+                      {selectedMethod === o.PAYTM ? (
+                        <span
+                          className="w-[10px] h-[10px] rounded-full bg-[#2874f0]"
+                          style={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)'
+                          }}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleContinueClick}
+                  className="w-full py-[14px] px-4 rounded-[8px] text-[16px] font-extrabold text-[#212121] mt-4 cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+                  style={{
+                    background: '#ffc200',
+                    border: 'none',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.1)'
+                  }}
+                >
+                  Pay {formatRupeeWhole(finalPayable)}
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          {/* 2. Cash on Delivery (Unavailable) */}
+          <div className="border-b border-[#f0f0f0]">
+            <div className="p-4 flex items-start">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" className="mr-4 shrink-0" aria-hidden="true">
+                <path
+                  d="M18.694 4.48889H3.30603C2.90766 4.48889 2.58472 4.82427 2.58472 5.23797V15.6881C2.58472 16.1018 2.90766 16.4372 3.30603 16.4372H18.694C19.0923 16.4372 19.4153 16.1018 19.4153 15.6881V5.23797C19.4153 4.82427 19.0923 4.48889 18.694 4.48889Z"
+                  stroke="#212121"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path d="M21.5703 8V16.5C21.5703 17.5 20.5 18.5569 19.5 18.5569H5" stroke="#212121" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M9.25 8.75H13.25M9.25 7H13.25M10.2273 7C10.6974 7 11.1483 7.2084 11.4808 7.5794C11.8132 7.9504 12 8.4536 12 8.9783C12 9.5029 11.8132 10.0061 11.4808 10.3771C11.1483 10.7481 10.6974 10.9565 10.2273 10.9565H9L12 14" stroke="#212121" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <div className="flex-1">
+                <div className="flex justify-between items-center w-full">
+                  <div className="text-[14px] font-medium text-[#212121]">Cash on Delivery</div>
+                  <div className="text-[12px] text-[#878787] flex items-center gap-1">
+                    <span>Unavailable</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Credit/Debit/ATM Card (Unavailable) */}
+          <div className="border-b border-[#f0f0f0]">
+            <div className="p-4 flex items-start">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#212121" className="mr-4 shrink-0" aria-hidden="true">
+                <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" />
+              </svg>
+              <div className="flex-1">
+                <div className="flex justify-between items-center w-full">
+                  <div className="text-[14px] font-medium text-[#212121]">Credit/Debit/ATM Card</div>
+                  <div className="text-[12px] text-[#878787] flex items-center gap-1">
+                    <span>Unavailable</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="text-[12px] text-[#878787] mt-[2px]">
+                  Add and secure cards as per RBI guidelines
+                </div>
+                <div className="text-[12px] text-[#007f30] mt-[2px]">
+                  Get up to 5% cashback* • 2 offers available
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Net Banking (Unavailable) */}
+          <div className="border-b border-[#f0f0f0]">
+            <div className="p-4 flex items-start">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#212121" className="mr-4 shrink-0" aria-hidden="true">
+                <path d="M4 20h16V8H4v12zm2-9h12v7H6v-7zM2 6h20v2H2V6z" />
+              </svg>
+              <div className="flex-1">
+                <div className="flex justify-between items-center w-full">
+                  <div className="text-[14px] font-medium text-[#212121]">Net Banking</div>
+                  <div className="text-[12px] text-[#878787] flex items-center gap-1">
+                    <span>Unavailable</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Trust Footer */}
+        <div className="mt-6 p-4 bg-white text-center">
+          <div className="text-[11px] text-[#878787] leading-[1.4]">
+            Safe and secure payments. 100% Authentic products.
+            <br />
+            256-bit encryption. PCI DSS Compliant.
+          </div>
+        </div>
+
+        {/* Happy Customers Footer */}
+        <div className="mt-4 text-center text-[#212121] flex flex-col items-center">
+          <div className="opacity-70 text-[14px] font-extrabold leading-snug">
+            35 Crore happy customers
+            <br />
+            and counting!
+          </div>
+          <svg
+            width="50"
+            height="50"
+            viewBox="0 0 24 24"
+            fill="#212121"
+            className="opacity-60 mt-2"
+            aria-hidden="true"
+          >
+            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
+          </svg>
         </div>
       </div>
 
-      {/* Scannable Payment QR Modal Overlay (for Scan To Pay) */}
-      {showQrModal ? (
+      {/* Payment Waiting Overlay (Processing Payment - matches reference site) */}
+      {activeVerificationApp && !paymentFailedModalOpen ? (
         <div
+          id="paymentWaitingOverlay"
           style={{
             position: 'fixed',
             inset: 0,
-            zIndex: 1050,
-            background: 'rgba(0,0,0,0.75)',
+            background: 'rgba(0, 0, 0, 0.45)',
+            backdropFilter: 'blur(2px)',
+            WebkitBackdropFilter: 'blur(2px)',
+            zIndex: 999999,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -786,129 +854,149 @@ function PaymentPageContent() {
         >
           <div
             style={{
-              background: '#fff',
-              borderRadius: 16,
-              padding: 20,
-              maxWidth: 360,
-              width: '100%',
-              position: 'relative',
-              boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
+              width: '88%',
+              maxWidth: 300,
+              background: '#ffffff',
+              padding: '22px 20px',
+              borderRadius: 14,
+              textAlign: 'center',
+              boxShadow: '0 6px 30px rgba(0,0,0,0.18)',
+              fontFamily: "'Inter', sans-serif"
             }}
           >
-            <button
-              onClick={() => setShowQrModal(false)}
-              aria-label="Close"
+            <div
+              className="animate-spin"
               style={{
-                position: 'absolute',
-                top: 8,
-                right: 8,
-                width: 32,
-                height: 32,
+                border: '4px solid #e5e7eb',
+                borderTop: '4px solid #2874f0',
+                width: 42,
+                height: 42,
                 borderRadius: '50%',
-                border: 'none',
-                background: '#f1f1f1',
-                color: '#444',
-                fontSize: 18,
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
+                margin: '5px auto 18px'
               }}
-            >
-              &times;
-            </button>
+            />
 
-            <h4 style={{ margin: '0 0 4px', fontWeight: 700, textAlign: 'center', fontSize: 16, color: '#111' }}>
-              Scan QR to Pay
-            </h4>
-            <p style={{ margin: 0, color: '#666', fontSize: 13, textAlign: 'center' }}>
-              Amount: <strong>{formatRupeeDecimal(finalPayable)}</strong>
+            <div style={{ fontSize: 16, fontWeight: 600, color: '#111' }}>
+              Processing Payment
+            </div>
+
+            <p style={{ fontSize: 13, color: '#555', marginTop: 6, lineHeight: 1.45, marginBottom: 0 }}>
+              Please complete the payment in your UPI app. Do not close this window.
             </p>
 
+            <p style={{ fontSize: 12, marginTop: 12, color: '#888', marginBottom: 0 }}>
+              Redirecting automatically…
+            </p>
+
+            <button
+              id="cancelPaymentBtn"
+              type="button"
+              onClick={() => {
+                clearPaymentWaitingTimer();
+                setPaymentFailedModalOpen(false);
+                setActiveVerificationApp(null);
+              }}
+              style={{
+                marginTop: 16,
+                padding: '9px 14px',
+                background: '#e5e7eb',
+                borderRadius: 6,
+                fontSize: 13,
+                fontWeight: 600,
+                color: '#111',
+                border: 'none',
+                width: '100%',
+                cursor: 'pointer'
+              }}
+            >
+              Use Different Payment Method
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Payment Failed Popup (matches reference site) */}
+      {paymentFailedModalOpen ? (
+        <div
+          id="paymentFailedPopup"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.45)',
+            backdropFilter: 'blur(2px)',
+            WebkitBackdropFilter: 'blur(2px)',
+            zIndex: 999999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16
+          }}
+        >
+          <div
+            style={{
+              width: '88%',
+              maxWidth: 320,
+              background: 'linear-gradient(145deg, #ffffff, #f4f4f4)',
+              padding: '28px 24px',
+              borderRadius: 18,
+              textAlign: 'center',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.20)',
+              fontFamily: "'Inter', sans-serif"
+            }}
+          >
             <div
               style={{
-                margin: '16px auto',
-                background: '#fff',
-                padding: 12,
-                borderRadius: 12,
-                border: '1px solid #eee',
+                width: 72,
+                height: 72,
+                margin: '0 auto 16px',
+                borderRadius: '50%',
+                background: '#ffe5e5',
                 display: 'flex',
-                justifyContent: 'center'
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(255,0,0,0.25)'
               }}
             >
-              {activeQrUrl ? (
-                <img src={activeQrUrl} alt="Payment QR" style={{ width: 220, height: 220, display: 'block' }} />
-              ) : (
-                <div style={{ width: 220, height: 220, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>
-                  <Loader2 className="animate-spin h-8 w-8 text-[#2874F0]" />
-                </div>
-              )}
+              <X size={38} strokeWidth={3} color="#d10000" />
             </div>
 
-            <div style={{ textAlign: 'center', margin: '0 0 12px' }}>
-              <span style={{ display: 'inline-block', color: '#666', fontSize: 12 }}>QR expires in </span>
-              <span
-                style={{
-                  display: 'inline-block',
-                  fontFamily: 'monospace',
-                  fontWeight: 700,
-                  fontSize: 16,
-                  color: offerTimer < 60 ? '#d32f2f' : '#222',
-                  marginLeft: 4
-                }}
-              >
-                {formattedQrTimer(offerTimer)}
-              </span>
+            <div style={{ fontSize: 20, fontWeight: 700, color: '#c40000', marginBottom: 6 }}>
+              Payment Failed
             </div>
 
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                onClick={handleDownloadQr}
-                style={{
-                  flex: 1,
-                  background: '#f5f5f5',
-                  border: '1px solid #ddd',
-                  color: '#333',
-                  fontWeight: 600,
-                  padding: '10px 0',
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  fontSize: 13
-                }}
-              >
-                <Download className="h-4 w-4" /> Download
-              </button>
-
-              <button
-                onClick={handleShareQr}
-                style={{
-                  flex: 1,
-                  background: '#f5f5f5',
-                  border: '1px solid #ddd',
-                  color: '#333',
-                  fontWeight: 600,
-                  padding: '10px 0',
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  fontSize: 13
-                }}
-              >
-                <Share2 className="h-4 w-4" /> Share
-              </button>
-            </div>
-
-            <p style={{ margin: '12px 0 0', fontSize: 11, color: '#888', textAlign: 'center', lineHeight: 1.4 }}>
-              Scan with any UPI app — GPay, PhonePe, Paytm, BHIM. Auto-confirms after payment.
+            <p style={{ fontSize: 14, color: '#555', lineHeight: 1.45, marginBottom: 20, marginTop: 0 }}>
+              The transaction couldn&apos;t be completed and was declined by your bank.
+              <br />
+              <br />
+              If any amount has been debited from your account, it will be refunded automatically
+              within <b>1–2 days</b>.
             </p>
+
+            <button
+              id="tryAgainBtn"
+              type="button"
+              onClick={() => {
+                clearPaymentWaitingTimer();
+                pollingRef.current = false;
+                setPaymentFailedModalOpen(false);
+                setActiveVerificationApp(null);
+              }}
+              style={{
+                background: '#2874f0',
+                padding: 11,
+                width: '100%',
+                borderRadius: 8,
+                fontWeight: 600,
+                color: 'white',
+                fontSize: 14,
+                outline: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                boxShadow: '0 4px 12px rgba(40,116,240,0.35)'
+              }}
+            >
+              Try Again
+            </button>
           </div>
         </div>
       ) : null}

@@ -13,6 +13,7 @@ const FOOTER_LINKS = [
   { label: 'Shipping Policy', href: '/shipping' },
   { label: 'Disclaimer', href: '/disclaimer' },
   { label: 'DMCA', href: '/dmca' },
+  { label: 'Business Compliance', href: '/compliance' },
 ];
 
 export const Footer = () => {

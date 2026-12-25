@@ -45,30 +45,9 @@ const LiveSaleTimer = () => {
 
 export const StorefrontView = ({
   initialProducts,
-  categories = [],
   activeCategory = null,
 }: StorefrontViewProps) => {
-  const [selectedCategoryId, setSelectedCategoryId] = React.useState<string | null>(null);
-
-  const populatedCategories = React.useMemo(() => {
-    if (activeCategory || categories.length === 0) return [];
-    const counts = new Map<string, number>();
-    for (const p of initialProducts) {
-      if (p?.category_id) {
-        counts.set(p.category_id, (counts.get(p.category_id) || 0) + 1);
-      }
-    }
-    return categories
-      .filter((c) => (counts.get(c.id) || 0) > 0)
-      .map((c) => ({ ...c, count: counts.get(c.id) || 0 }));
-  }, [activeCategory, categories, initialProducts]);
-
-  const displayedProducts = React.useMemo(() => {
-    if (activeCategory || !selectedCategoryId) {
-      return initialProducts;
-    }
-    return initialProducts.filter((p) => p?.category_id === selectedCategoryId);
-  }, [activeCategory, initialProducts, selectedCategoryId]);
+  const displayedProducts = initialProducts;
 
   const dealLabel = activeCategory ? `${activeCategory.name.toUpperCase()} DEALS` : 'SALE LIVE';
 
@@ -102,37 +81,6 @@ export const StorefrontView = ({
             <ChevronRight className="w-3.5 h-3.5 text-white stroke-[2.5]" />
           </button>
         </div>
-
-        {/* Category Filter Strip on Main Storefront */}
-        {!activeCategory && populatedCategories.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-[10px] py-[8px] bg-white border-b border-[#f1f3f6]">
-            <button
-              type="button"
-              onClick={() => setSelectedCategoryId(null)}
-              className={`shrink-0 px-3 py-1 rounded-full text-[11.5px] font-bold transition-colors cursor-pointer ${
-                selectedCategoryId === null
-                  ? 'bg-[#2874f0] text-white'
-                  : 'bg-[#f1f3f6] text-[#212121] hover:bg-slate-200'
-              }`}
-            >
-              All ({initialProducts.length})
-            </button>
-            {populatedCategories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategoryId(cat.id)}
-                className={`shrink-0 px-3 py-1 rounded-full text-[11.5px] font-bold transition-colors cursor-pointer ${
-                  selectedCategoryId === cat.id
-                    ? 'bg-[#2874f0] text-white'
-                    : 'bg-[#f1f3f6] text-[#212121] hover:bg-slate-200'
-                }`}
-              >
-                {cat.name} ({cat.count})
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       {/* Product Grid */}

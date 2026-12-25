@@ -202,6 +202,12 @@ export async function getStorefrontCatalogFromD1(options?: {
   const processed = applyDynamicBadges(cleanData, badgesConfig);
   const normalized = processed.map((item: any) => normalizeProductMedia(item));
 
+  // Shuffle products on each dynamic request so every open/refresh shows a fresh order
+  for (let i = normalized.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [normalized[i], normalized[j]] = [normalized[j], normalized[i]];
+  }
+
   return {
     products: normalized,
     categories,

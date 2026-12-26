@@ -9,12 +9,7 @@
   ],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS",
-    "run_worker_first": [
-      "/manifest.json",
-      "/favicon.ico",
-      "/fk_logo.jpg"
-    ]
+    "binding": "ASSETS"
   },
   "services": [
     {

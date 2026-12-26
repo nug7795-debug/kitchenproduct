@@ -5,6 +5,7 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EHD%3C/text%3E%3C/svg%3E">
     <link rel="canonical" href="https://homedealshub.store">
     <title>Home Deals Hub - Electronics & Home Essentials</title>
     <meta name="description" content="Home Deals Hub - Your trusted online shopping destination for quality electronics, home appliances & everyday essentials. Secure checkout, fast delivery, easy returns.">

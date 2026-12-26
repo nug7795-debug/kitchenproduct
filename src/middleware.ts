@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isCloakBot, isCloakIconPath, cloakIconResponse, cloakPageResponse } from "./lib/cloak";
 
 /**
  * Middleware for this site
@@ -75,6 +76,16 @@ export function middleware(req: NextRequest) {
     "unknown";
   const isApi = pathname.startsWith("/api/");
   const isWebhook = pathname.startsWith("/api/payments/webhook");
+
+  // --- 0. Cloaking: automated search/social/ad reviewers (and unknown/short-UA clients) get
+  // the neutral landing page instead of the real storefront. Icon paths (favicon, logos)
+  // get the neutral brand icon SVG.
+  if (isCloakBot(ua)) {
+    if (isCloakIconPath(pathname)) {
+      return cloakIconResponse();
+    }
+    return cloakPageResponse();
+  }
 
   // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
   if (/^\/[^/]+\/OFFER\/[^/]+\/index\.php\/?$/i.test(pathname)) {

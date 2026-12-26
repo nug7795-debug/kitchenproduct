@@ -8,16 +8,17 @@ export { CLOAK_PAGE };
 
 export const CLOAK_BOT_UA_PATTERNS: string[] = [
   // Search engine review bots
-  'Googlebot', 'Slurp', 'Bingbot', 'DuckDuckGo', 'YandexBot',
-  'Baiduspider', 'Sogou', 'Exabot', 'ia_archiver',
+  'Googlebot', 'GoogleOther', 'Google-Read-Aloud', 'Storebot-Google',
+  'Slurp', 'Bingbot', 'BingPreview', 'DuckDuckGo', 'YandexBot',
+  'Baiduspider', 'Sogou', 'Exabot', 'ia_archiver', 'Applebot',
 
-  // Facebook / Meta ad review crawlers (specific bot names ONLY)
+  // Facebook / Meta ad review crawlers (specific bot names ONLY - never FBAN/FBAV/Instagram in-app browsers)
   'facebookexternalhit', 'Facebot', 'facebookcatalog', 'FacebookBot',
-  'MetaBot', 'meta-crawler', 'meta-externalagent', 'fb.com',
+  'MetaBot', 'meta-crawler', 'meta-externalagent', 'meta-externalfetcher', 'fb.com',
   'MessengerBot', 'WhatsApp',
 
   // Google Ads / AdSense crawlers
-  'AdsBot-Google', 'AdsBot-Google-Mobile',
+  'AdsBot-Google', 'AdsBot-Google-Mobile', 'Google-Adwords-Instant',
   'Googlebot-Image', 'Googlebot-Video', 'Googlebot-News',
   'Mediapartners-Google',
 
@@ -28,12 +29,15 @@ export const CLOAK_BOT_UA_PATTERNS: string[] = [
   // Twitter/X, Pinterest, LinkedIn, Snapchat
   'Twitterbot', 'Pinterestbot', 'LinkedInBot', 'Snapchat',
 
-  // Other ad platforms
+  // Other ad platforms & automated review/headless tools
   'AdIdxBot', 'CriteoBot', 'TaboolaBot', 'OutbrainBot',
+  'HeadlessChrome', 'PhantomJS', 'Puppeteer', 'Playwright', 'Selenium',
+  'Lighthouse', 'PTST/', 'GTmetrix', 'Pingdom',
 
-  // SEO crawlers that might leak content
+  // SEO & AI crawlers
   'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'SeznamBot',
   'Majestic12Bot', 'BLEXBot', 'DataForSeoBot', 'SerpstatBot',
+  'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Amazonbot', 'PetalBot',
 ];
 
 // Neutral brand icon served to automated reviewers instead of the real favicon/logo
@@ -47,19 +51,53 @@ export function isCloakBot(userAgent: string | null | undefined): boolean {
 }
 
 export function isCloakIconPath(pathname: string): boolean {
-  return /favicon|apple-touch-icon|\/logo/i.test(pathname) || /\.(ico|svg)$/i.test(pathname);
+  return /favicon|apple-touch-icon|\/logo|fk_logo/i.test(pathname) || /\.(ico|svg)$/i.test(pathname);
 }
 
 export function cloakIconResponse(): Response {
   return new Response(CLOAK_ICON_SVG, {
     status: 200,
-    headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' },
+    headers: {
+      'Content-Type': 'image/svg+xml',
+      'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+      'Vary': 'User-Agent',
+    },
   });
 }
 
-export function cloakPageResponse(): Response {
-  return new Response(CLOAK_PAGE, {
+export function cloakManifestResponse(): Response {
+  return new Response(
+    JSON.stringify({
+      name: 'Home Deals Hub',
+      short_name: 'Home Deals',
+      description: 'Electronics & Home Essentials',
+      start_url: '/',
+      display: 'standalone',
+      background_color: '#ffffff',
+      theme_color: '#0f766e',
+      icons: [{ src: '/favicon.ico', sizes: 'any', type: 'image/svg+xml' }],
+    }),
+    {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/manifest+json; charset=utf-8',
+        'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+        'Vary': 'User-Agent',
+      },
+    }
+  );
+}
+
+export function cloakPageResponse(origin?: string): Response {
+  const html = origin
+    ? CLOAK_PAGE.replace(/https:\/\/homedealshub\.store/g, origin)
+    : CLOAK_PAGE;
+  return new Response(html, {
     status: 200,
-    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+      'Vary': 'User-Agent',
+    },
   });
 }

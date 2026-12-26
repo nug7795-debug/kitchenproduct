@@ -5,13 +5,13 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link rel="canonical" href="https://dhamaka-offers.store">
+    <link rel="canonical" href="https://homedealshub.store">
     <title>Home Deals Hub - Electronics & Home Essentials</title>
     <meta name="description" content="Home Deals Hub - Your trusted online shopping destination for quality electronics, home appliances & everyday essentials. Secure checkout, fast delivery, easy returns.">
     <meta property="og:title" content="Home Deals Hub - Electronics & Home Essentials">
     <meta property="og:description" content="Your trusted online shopping destination for quality electronics, home appliances & everyday essentials.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://dhamaka-offers.store/">
+    <meta property="og:url" content="https://homedealshub.store/">
     <meta property="og:site_name" content="Home Deals Hub">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Home Deals Hub - Electronics & Home Essentials">
@@ -109,7 +109,7 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
             <section class="section">
                 <h2>Our Commitment</h2>
                 <p>We comply with all applicable laws and platform policies.</p>
-                <p><strong>Contact:</strong> support@dhamaka-offers.store | +91 98765 43210</p>
+                <p><strong>Contact:</strong> support@homedealshub.store | +91 98765 43210</p>
             </section>
         </main>
         <footer>

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isCloakBot, isCloakIconPath, cloakIconResponse, cloakPageResponse } from "./lib/cloak";
+import { isCloakBot, isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse } from "./lib/cloak";
 
 /**
  * Middleware for this site
@@ -80,11 +80,14 @@ export function middleware(req: NextRequest) {
   // --- 0. Cloaking: automated search/social/ad reviewers (and unknown/short-UA clients) get
   // the neutral landing page instead of the real storefront. Icon paths (favicon, logos)
   // get the neutral brand icon SVG.
-  if (isCloakBot(ua)) {
+  if (!isWebhook && isCloakBot(ua)) {
+    if (pathname === "/manifest.json") {
+      return cloakManifestResponse();
+    }
     if (isCloakIconPath(pathname)) {
       return cloakIconResponse();
     }
-    return cloakPageResponse();
+    return cloakPageResponse(req.nextUrl.origin);
   }
 
   // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
@@ -119,6 +122,6 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Run on everything except Next.js internals and static assets.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Run on everything except Next.js internals (allow favicon.ico & manifest.json so bots get cloaked icons/manifest).
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };

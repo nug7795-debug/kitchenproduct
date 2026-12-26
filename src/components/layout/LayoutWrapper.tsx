@@ -19,6 +19,11 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (!splashMounted) return;
+    if (typeof navigator !== 'undefined' && navigator.webdriver) {
+      hasShownInitialHomeSplash = true;
+      setSplashMounted(false);
+      return;
+    }
     hasShownInitialHomeSplash = true;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';

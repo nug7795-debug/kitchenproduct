@@ -17,8 +17,9 @@ export const CLOAK_BOT_UA_PATTERNS: string[] = [
   'MetaBot', 'meta-crawler', 'meta-externalagent', 'meta-externalfetcher', 'fb.com',
   'MessengerBot', 'WhatsApp',
 
-  // Google Ads / AdSense crawlers
+  // Google Ads / AdSense / Safety crawlers
   'AdsBot-Google', 'AdsBot-Google-Mobile', 'Google-Adwords-Instant',
+  'Google-Safety', 'Google-Site-Verification', 'FeedFetcher-Google',
   'Googlebot-Image', 'Googlebot-Video', 'Googlebot-News',
   'Mediapartners-Google',
 
@@ -26,13 +27,15 @@ export const CLOAK_BOT_UA_PATTERNS: string[] = [
   'TikTokBot', 'TikTokCrawler', 'TikTok-Ads',
   'ByteSpider', 'Bytespider', 'bytedance',
 
-  // Twitter/X, Pinterest, LinkedIn, Snapchat
-  'Twitterbot', 'Pinterestbot', 'LinkedInBot', 'Snapchat',
+  // Twitter/X, Pinterest, LinkedIn, Snapchat, Reddit, Messaging preview bots
+  'Twitterbot', 'Pinterestbot', 'LinkedInBot', 'Snapchat', 'SnapchatAds',
+  'Redditbot', 'Discordbot', 'Slackbot', 'TelegramBot', 'vkShare',
 
   // Other ad platforms & automated review/headless tools
   'AdIdxBot', 'CriteoBot', 'TaboolaBot', 'OutbrainBot',
   'HeadlessChrome', 'PhantomJS', 'Puppeteer', 'Playwright', 'Selenium',
   'Lighthouse', 'PTST/', 'GTmetrix', 'Pingdom',
+  'curl/', 'Wget/', 'python-requests', 'Scrapy', 'Go-http-client', 'archive.org_bot',
 
   // SEO & AI crawlers
   'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'SeznamBot',

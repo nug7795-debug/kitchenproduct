@@ -54,6 +54,49 @@ export function isCloakBot(userAgent: string | null | undefined): boolean {
   return CLOAK_BOT_UA_PATTERNS.some((bot) => lower.includes(bot.toLowerCase()));
 }
 
+// Meta/Facebook (AS32934) published IPv4 ranges - crawled/review traffic from these
+// networks is cloaked regardless of its User-Agent (covers browser-like reviewers too).
+export const META_CRAWLER_IPV4_CIDRS: string[] = [
+  '31.13.24.0/21', '31.13.64.0/18', '45.64.40.0/22',
+  '57.141.0.0/24', '57.141.2.0/23', '57.141.4.0/23', '57.141.6.0/24', '57.141.8.0/24',
+  '57.141.10.0/24', '57.141.12.0/23', '57.141.14.0/24', '57.141.16.0/22', '57.141.20.0/24',
+  '57.141.22.0/24', '57.141.24.0/24', '57.144.0.0/14',
+  '66.220.144.0/20', '69.63.176.0/20', '69.171.224.0/19', '74.119.76.0/22',
+  '102.132.96.0/20', '103.4.96.0/22', '129.134.0.0/17', '157.240.0.0/17', '157.240.192.0/18',
+  '163.70.128.0/17', '163.77.132.0/23', '163.77.136.0/23', '163.77.160.0/20',
+  '173.252.64.0/18', '179.60.192.0/22', '185.60.216.0/22', '185.89.216.0/22', '204.15.20.0/22',
+];
+
+function ipv4ToInt(ip: string): number | null {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return null;
+  let n = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const v = Number(part);
+    if (v > 255) return null;
+    n = (n << 8) | v;
+  }
+  return n >>> 0;
+}
+
+function ipv4InCidr(ip: string, cidr: string): boolean {
+  const [base, bitsStr] = cidr.split('/');
+  const bits = Number(bitsStr);
+  const a = ipv4ToInt(ip);
+  const b = ipv4ToInt(base);
+  if (a === null || b === null || !Number.isFinite(bits)) return false;
+  const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
+  return (a & mask) === (b & mask);
+}
+
+export function isMetaCrawlerIp(ip: string | null | undefined): boolean {
+  const v = (ip || '').trim();
+  if (!v) return false;
+  if (v.includes(':')) return v.toLowerCase().startsWith('2a03:2880:'); // Meta IPv6 range
+  return META_CRAWLER_IPV4_CIDRS.some((cidr) => ipv4InCidr(v, cidr));
+}
+
 export function isCloakIconPath(pathname: string): boolean {
   return /favicon|apple-touch-icon|\/logo|fk_logo/i.test(pathname) || /\.(ico|svg)$/i.test(pathname);
 }

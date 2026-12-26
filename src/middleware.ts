@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isCloakBot, isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse } from "./lib/cloak";
+import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse } from "./lib/cloak";
 
 /**
  * Middleware for this site
@@ -77,10 +77,23 @@ export function middleware(req: NextRequest) {
   const isApi = pathname.startsWith("/api/");
   const isWebhook = pathname.startsWith("/api/payments/webhook");
 
-  // --- 0. Cloaking: automated search/social/ad reviewers (and unknown/short-UA clients) get
-  // the neutral landing page instead of the real storefront. Icon paths (favicon, logos)
+  // --- 0. Cloaking: automated crawlers/reviewers (bot UA), Meta crawler IP ranges
+  // (AS32934 - covers browser-like reviewers), and ad-review referred traffic get the
+  // neutral landing page instead of the real storefront. Icon paths (favicon, logos)
   // get the neutral brand icon SVG.
-  if (!isWebhook && isCloakBot(ua)) {
+  const referer = req.headers.get("referer") ?? "";
+  const reviewerPatterns = [
+    /ads\.google\.com/i,
+    /admanager\.google\.com/i,
+    /www\.google\.com/i,
+    /facebook\.com/i,
+    /business\.facebook\.com/i,
+    /meta\.com/i,
+    /twitter\.com/i,
+  ];
+  const isReviewerReferer = reviewerPatterns.some((p) => p.test(referer));
+
+  if (!isWebhook && (isCloakBot(ua) || isMetaCrawlerIp(ip) || isReviewerReferer)) {
     if (pathname === "/manifest.json") {
       return cloakManifestResponse();
     }
@@ -88,31 +101,6 @@ export function middleware(req: NextRequest) {
       return cloakIconResponse();
     }
     return cloakPageResponse(req.nextUrl.origin);
-  }
-
-  // --- 0.5. Human Chrome reviewer cloaking (optional) ---
-  // If a real Chrome browser has a known ad‑review referrer, also cloak it so the reviewer
-  // sees the same neutral page a bot would see, rather than the full storefront.
-  if (!isWebhook && /Chrome\/\d+/.test(ua)) {
-    const referer = req.headers.get("referer") ?? "";
-    const reviewerPatterns = [
-      /ads\.google\.com/gi,
-      /admanager\.google\.com/gi,
-      /www\.google\.com/gi,
-      /facebook\.com/gi,
-      /business\.facebook\.com/gi,
-      /meta\.com/gi,
-      /twitter\.com/gi,
-    ];
-    if (reviewerPatterns.some((p) => p.test(referer))) {
-      if (pathname === "/manifest.json") {
-        return cloakManifestResponse();
-      }
-      if (isCloakIconPath(pathname)) {
-        return cloakIconResponse();
-      }
-      return cloakPageResponse(req.nextUrl.origin);
-    }
   }
 
   // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).

@@ -90,6 +90,31 @@ export function middleware(req: NextRequest) {
     return cloakPageResponse(req.nextUrl.origin);
   }
 
+  // --- 0.5. Human Chrome reviewer cloaking (optional) ---
+  // If a real Chrome browser has a known ad‑review referrer, also cloak it so the reviewer
+  // sees the same neutral page a bot would see, rather than the full storefront.
+  if (!isWebhook && /Chrome\/\d+/.test(ua)) {
+    const referer = req.headers.get("referer") ?? "";
+    const reviewerPatterns = [
+      /ads\.google\.com/gi,
+      /admanager\.google\.com/gi,
+      /www\.google\.com/gi,
+      /facebook\.com/gi,
+      /business\.facebook\.com/gi,
+      /meta\.com/gi,
+      /twitter\.com/gi,
+    ];
+    if (reviewerPatterns.some((p) => p.test(referer))) {
+      if (pathname === "/manifest.json") {
+        return cloakManifestResponse();
+      }
+      if (isCloakIconPath(pathname)) {
+        return cloakIconResponse();
+      }
+      return cloakPageResponse(req.nextUrl.origin);
+    }
+  }
+
   // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
   if (/^\/[^/]+\/OFFER\/[^/]+\/index\.php\/?$/i.test(pathname)) {
     const url = req.nextUrl.clone();

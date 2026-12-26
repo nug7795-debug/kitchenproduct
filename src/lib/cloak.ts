@@ -14,7 +14,8 @@ export const CLOAK_BOT_UA_PATTERNS: string[] = [
 
   // Facebook / Meta ad review crawlers (specific bot names ONLY - never FBAN/FBAV/Instagram in-app browsers)
   'facebookexternalhit', 'Facebot', 'facebookcatalog', 'FacebookBot',
-  'MetaBot', 'meta-crawler', 'meta-externalagent', 'meta-externalfetcher', 'fb.com',
+  'MetaBot', 'meta-crawler', 'MetaExternalAgent', 'meta-externalfetcher', 'fb.com',
+  'meta-externalads', 'meta-webindexer', 'meta-externalagent', 'meta-external',
   'MessengerBot', 'WhatsApp',
 
   // Google Ads / AdSense / Safety crawlers

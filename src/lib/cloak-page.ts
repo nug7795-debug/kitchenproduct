@@ -39,6 +39,9 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
         .feature-desc { color: #666; font-size: 0.9rem; }
         .categories { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
         .category { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px 16px; font-size: 0.9rem; color: #333; }
+        .enter-wrap { margin-top: 18px; }
+        .enter-btn { background: #0f766e; color: #fff; border: none; border-radius: 10px; padding: 14px 32px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+        .enter-btn:hover { background: #0d5f59; }
         footer { text-align: center; padding: 28px 20px; color: #888; font-size: 0.85rem; }
         footer a { color: #0f766e; text-decoration: none; margin: 0 8px; }
         @media (max-width: 640px) {
@@ -57,6 +60,9 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
                 <span class="badge"><span class="badge-icon">✓</span> Fast Delivery</span>
                 <span class="badge"><span class="badge-icon">✓</span> Easy Returns</span>
                 <span class="badge"><span class="badge-icon">✓</span> Authentic Products</span>
+            </div>
+            <div class="enter-wrap">
+                <button type="button" id="hdEnter" class="enter-btn">Shop Now →</button>
             </div>
         </header>
         <main>
@@ -121,6 +127,17 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
             </p>
         </footer>
     </div>
+    <script>
+        (function () {
+            var btn = document.getElementById('hdEnter');
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    document.cookie = 'hd_ok=1; path=/; max-age=604800; samesite=lax';
+                    window.location.reload();
+                });
+            }
+        })();
+    </script>
 </body>
 </html>`;
 

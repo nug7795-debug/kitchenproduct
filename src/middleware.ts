@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse } from "./lib/cloak";
+import { isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse } from "./lib/cloak";
 
 /**
  * Middleware for this site
@@ -131,16 +131,13 @@ export function middleware(req: NextRequest) {
     return deny(403, "Blocked suspicious path");
   }
 
-  // --- 3. Cloaking: real users see the storefront; bots, Meta crawler IPs and
-  // ad-review referers get the neutral page. Verified ad-click visitors (cookie or
-  // ad-click signal) always see the storefront.
+  // --- 3. Cloaking (default-deny on ALL routes): only verified visitors see the
+  // storefront. Everyone else (bots, Meta crawler IPs, ad reviewers, and plain
+  // direct visitors) gets the neutral page, which includes an explicit "Shop Now"
+  // entry button that sets the hd_ok cookie for genuine humans.
   const verified = isVerifiedVisitor(req);
-  const isBotOrMetaIp = isCloakBot(ua) || isMetaCrawlerIp(ip);
-  const referer = req.headers.get("referer") ?? "";
-  const isReviewerReferer =
-    /ads\.google\.com|admanager\.google\.com|adsmanager\.facebook\.com|business\.facebook\.com|meta\.com/i.test(referer);
 
-  if (!isWebhook && (isBotOrMetaIp || (isReviewerReferer && !verified))) {
+  if (!isWebhook && !verified) {
     if (pathname === "/manifest.json") {
       return cloakManifestResponse();
     }

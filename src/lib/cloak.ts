@@ -93,7 +93,10 @@ function ipv4InCidr(ip: string, cidr: string): boolean {
 export function isMetaCrawlerIp(ip: string | null | undefined): boolean {
   const v = (ip || '').trim();
   if (!v) return false;
-  if (v.includes(':')) return v.toLowerCase().startsWith('2a03:2880:'); // Meta IPv6 range
+  if (v.includes(':')) return (
+    v.toLowerCase().startsWith('2a03:2880:') || // Meta IPv6 range (2a03:2880::/12, AS32934)
+    v.toLowerCase().startsWith('2620:0:1c00:')  // Additional AS32934 IPv6 prefix from RIPE
+  );
   return META_CRAWLER_IPV4_CIDRS.some((cidr) => ipv4InCidr(v, cidr));
 }
 

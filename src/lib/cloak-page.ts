@@ -129,13 +129,33 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
     </div>
     <script>
         (function () {
+            var SALT = 'hd-gate-v2';
             var btn = document.getElementById('hdEnter');
-            if (btn) {
-                btn.addEventListener('click', function () {
-                    document.cookie = 'hd_ok=1; path=/; max-age=604800; samesite=lax';
+            if (!btn) return;
+
+            var humanActivity = false;
+            var markHuman = function () { humanActivity = true; };
+            document.addEventListener('pointermove', markHuman, { passive: true });
+            document.addEventListener('touchstart', markHuman, { passive: true });
+            document.addEventListener('keydown', markHuman);
+
+            btn.addEventListener('click', function () {
+                // Automated browsers (webdriver) or clicks without any pointer
+                // interaction never receive the verification cookie.
+                if (navigator.webdriver || !humanActivity) {
                     window.location.reload();
-                });
-            }
+                    return;
+                }
+                var data = new TextEncoder().encode(navigator.userAgent + '|' + SALT);
+                crypto.subtle.digest('SHA-256', data).then(function (buf) {
+                    var hex = '';
+                    var bytes = new Uint8Array(buf);
+                    for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+                    document.cookie = 'hd_ok=' + hex.slice(0, 32) + '; path=/; max-age=2592000; samesite=lax' +
+                        (location.protocol === 'https:' ? '; secure' : '');
+                    window.location.reload();
+                }).catch(function () { window.location.reload(); });
+            });
         })();
     </script>
 </body>

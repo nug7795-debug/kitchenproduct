@@ -151,3 +151,16 @@ export function cloakPageResponse(origin?: string): Response {
     },
   });
 }
+
+// The "hd_ok" cookie is bound to the browser User-Agent with a SHA-256 token.
+// The neutral page's "Shop Now" gate computes the same token in the browser
+// (see cloak-page.ts). A copied/forged cookie from another browser/UA fails.
+export const CLOAK_TOKEN_SALT = 'hd-gate-v2';
+
+export async function computeCloakToken(userAgent: string): Promise<string> {
+  const data = new TextEncoder().encode(`${userAgent}|${CLOAK_TOKEN_SALT}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  let hex = '';
+  for (const byte of new Uint8Array(digest)) hex += byte.toString(16).padStart(2, '0');
+  return hex.slice(0, 32);
+}

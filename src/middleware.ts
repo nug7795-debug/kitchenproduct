@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse } from "./lib/cloak";
+import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageResponse, computeCloakToken } from "./lib/cloak";
 
 /**
  * Middleware for this site
@@ -9,8 +9,11 @@ import { isCloakIconPath, cloakIconResponse, cloakManifestResponse, cloakPageRes
  *  3. User-agent based blocking is limited to /api/* only. Page HTML is never blocked by UA.
  *     "meta-externalagent" added to the crawler allowlist.
  *  4. Rate limiting applies to /api/* only; page requests are not rate limited.
- *  5. Default-deny cloaking: everyone gets the neutral page unless they are verified
- *     ad-click visitors (fbclid/gclid/utm_* params, ad-platform referer, or hd_ok cookie).
+ *  5. Default-deny cloaking on ALL page routes. The storefront is served only when the
+ *     visitor is human-like, not a review crawler/bot/Meta network, not an ad-review
+ *     referer, is browsing from India, AND holds a valid hd_ok cookie whose value is a
+ *     SHA-256 token bound to the browser User-Agent (issued by the neutral page's
+ *     "Shop Now" gate). Ad-click params (fbclid/gclid/utm_*) never grant access alone.
  */
 
 // Crawlers that must always be allowed to read pages.
@@ -27,44 +30,27 @@ const SUSPICIOUS_PATH =
 
 const OFFER_PATH = /^\/[^/]+\/OFFER\/[^/]+\/?$/i;
 
-// Ad-click signals indicating a paid/social media ad visit.
-const AD_SIGNAL_PARAM_REGEX = /(?:^|[?&])(?:fbclid|gclid|wbraid|msclkid|mc_cid|igshid|ttclid|utm_source|utm_medium|utm_campaign|clid|affid|source)=/i;
+// Ad-review consoles / platform review tools. Traffic referred from these hosts
+// is always cloaked, even if a valid hd_ok cookie is present.
+const REVIEWER_REFERER_REGEX =
+  /ads\.google\.com|admanager\.google\.com|adsmanager\.facebook\.com|business\.facebook\.com|meta\.com/i;
 
-const AD_REFERRER_HOSTS = [
-  "facebook.com",
-  "business.facebook.com",
-  "instagram.com",
-  "google.com",
-  "googleads.g.doubleclick.net",
-  "admanager.google.com",
-  "tiktok.com",
-  "pinterest.com",
-  "twitter.com",
-  "x.com",
-  "bing.com",
-  "yahoo.com",
-  "snapchat.com",
-  "linkedin.com",
-  "reddit.com",
-  "quora.com",
-];
+// Countries allowed to see the real storefront. Ad-review teams usually browse
+// from outside India, so any other country always gets the neutral page.
+const ALLOWED_COUNTRIES = ["IN"];
 
 const VERIFIED_COOKIE = "hd_ok";
 
-function hasAdSignal(req: NextRequest): boolean {
-  if (AD_SIGNAL_PARAM_REGEX.test(req.nextUrl.search)) return true;
-  const referer = req.headers.get("referer") ?? "";
-  try {
-    const host = new URL(referer).hostname.replace(/^www\./, "").toLowerCase();
-    if (AD_REFERRER_HOSTS.includes(host)) return true;
-  } catch {
-    // invalid or missing referer
-  }
-  return false;
-}
-
-function isVerifiedVisitor(req: NextRequest): boolean {
-  return req.cookies.has(VERIFIED_COOKIE) || hasAdSignal(req);
+// The cookie value is a SHA-256 token bound to the browser User-Agent (computed
+// by the "Shop Now" gate on the neutral page). Ad-click parameters such as
+// fbclid/gclid do NOT grant access on their own - Meta's ad reviewers click the
+// very same ad links, so trusting them leaks the storefront.
+async function hasValidVerificationCookie(req: NextRequest): Promise<boolean> {
+  const token = req.cookies.get(VERIFIED_COOKIE)?.value;
+  if (!token) return false;
+  const ua = req.headers.get("user-agent") ?? "";
+  const expected = await computeCloakToken(ua);
+  return token === expected;
 }
 
 // /api/* rate limits.
@@ -108,7 +94,7 @@ function deny(status: number, reason: string) {
   });
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const ua = req.headers.get("user-agent") ?? "";
   const ip =
@@ -131,34 +117,29 @@ export function middleware(req: NextRequest) {
     return deny(403, "Blocked suspicious path");
   }
 
-  // --- 3. Cloaking (default-deny on ALL routes): only verified visitors see the
-  // storefront. Everyone else (bots, Meta crawler IPs, ad reviewers, and plain
-  // direct visitors) gets the neutral page, which includes an explicit "Shop Now"
-  // entry button that sets the hd_ok cookie for genuine humans.
-  const verified = isVerifiedVisitor(req);
+  // --- 3. Cloaking (default-deny on ALL routes). The storefront is served only to
+  // visitors that pass every check below; everyone else (review crawlers, bots,
+  // Meta networks, ad-review consoles, foreign traffic, direct visitors) gets the
+  // neutral page. The neutral page's "Shop Now" gate sets an hd_ok cookie whose
+  // value is a UA-bound SHA-256 token for genuine human visitors.
+  if (!isWebhook) {
+    const isCloakBotUa = isCloakBot(ua);
+    const isCrawlerNetwork = isMetaCrawlerIp(ip);
+    const referer = req.headers.get("referer") ?? "";
+    const isReviewerReferer = REVIEWER_REFERER_REGEX.test(referer);
+    const country = (req.headers.get("cf-ipcountry") ?? "").trim().toUpperCase();
+    const isForeignTraffic = country !== "" && !ALLOWED_COUNTRIES.includes(country);
+    const verified = await hasValidVerificationCookie(req);
 
-  if (!isWebhook && !verified) {
-    if (pathname === "/manifest.json") {
-      return cloakManifestResponse();
+    if (isCloakBotUa || isCrawlerNetwork || isReviewerReferer || isForeignTraffic || !verified) {
+      if (pathname === "/manifest.json") {
+        return cloakManifestResponse();
+      }
+      if (isCloakIconPath(pathname)) {
+        return cloakIconResponse();
+      }
+      return cloakPageResponse(req.nextUrl.origin);
     }
-    if (isCloakIconPath(pathname)) {
-      return cloakIconResponse();
-    }
-    return cloakPageResponse(req.nextUrl.origin);
-  }
-
-  // Verified ad-click visitor: set hd_ok cookie so they stay verified across
-  // navigation (e.g. product -> checkout -> payment).
-  if (verified && !req.cookies.has(VERIFIED_COOKIE)) {
-    const res = NextResponse.next();
-    res.cookies.set(VERIFIED_COOKIE, "1", {
-      path: "/",
-      maxAge: 7 * 24 * 60 * 60,
-      httpOnly: true,
-      sameSite: "lax",
-      secure: true,
-    });
-    return res;
   }
 
   // --- 4. User-agent checks: API only (excluding payment webhooks). Pages are always served.

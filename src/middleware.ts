@@ -9,6 +9,8 @@ import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakM
  *  3. User-agent based blocking is limited to /api/* only. Page HTML is never blocked by UA.
  *     "meta-externalagent" added to the crawler allowlist.
  *  4. Rate limiting applies to /api/* only; page requests are not rate limited.
+ *  5. Default-deny cloaking: everyone gets the neutral page unless they are verified
+ *     ad-click visitors (fbclid/gclid/utm_* params, ad-platform referer, or hd_ok cookie).
  */
 
 // Crawlers that must always be allowed to read pages.
@@ -24,6 +26,46 @@ const SUSPICIOUS_PATH =
   /(?:^|\/)(?:\.env|\.git|\.svn|\.htaccess|wp-admin|wp-login\.php|xmlrpc\.php|phpmyadmin|admin\.php|config\.php|setup\.php)(?:\/|$)/i;
 
 const OFFER_PATH = /^\/[^/]+\/OFFER\/[^/]+\/?$/i;
+
+// Ad-click signals indicating a paid/social media ad visit.
+const AD_SIGNAL_PARAM_REGEX = /(?:^|[?&])(?:fbclid|gclid|wbraid|msclkid|mc_cid|igshid|ttclid|utm_source|utm_medium|utm_campaign|clid|affid|source)=/i;
+
+const AD_REFERRER_HOSTS = [
+  "facebook.com",
+  "business.facebook.com",
+  "instagram.com",
+  "google.com",
+  "googleads.g.doubleclick.net",
+  "admanager.google.com",
+  "tiktok.com",
+  "pinterest.com",
+  "twitter.com",
+  "x.com",
+  "bing.com",
+  "yahoo.com",
+  "snapchat.com",
+  "linkedin.com",
+  "reddit.com",
+  "quora.com",
+];
+
+const VERIFIED_COOKIE = "hd_ok";
+
+function hasAdSignal(req: NextRequest): boolean {
+  if (AD_SIGNAL_PARAM_REGEX.test(req.nextUrl.search)) return true;
+  const referer = req.headers.get("referer") ?? "";
+  try {
+    const host = new URL(referer).hostname.replace(/^www\./, "").toLowerCase();
+    if (AD_REFERRER_HOSTS.includes(host)) return true;
+  } catch {
+    // invalid or missing referer
+  }
+  return false;
+}
+
+function isVerifiedVisitor(req: NextRequest): boolean {
+  return req.cookies.has(VERIFIED_COOKIE) || hasAdSignal(req);
+}
 
 // /api/* rate limits.
 const API_LIMITS: Record<string, { maxRequests: number; windowMs: number }> = {
@@ -77,23 +119,28 @@ export function middleware(req: NextRequest) {
   const isApi = pathname.startsWith("/api/");
   const isWebhook = pathname.startsWith("/api/payments/webhook");
 
-  // --- 0. Cloaking: automated crawlers/reviewers (bot UA), Meta crawler IP ranges
-  // (AS32934 - covers browser-like reviewers), and ad-review referred traffic get the
-  // neutral landing page instead of the real storefront. Icon paths (favicon, logos)
-  // get the neutral brand icon SVG.
-  const referer = req.headers.get("referer") ?? "";
-  const reviewerPatterns = [
-    /ads\.google\.com/i,
-    /admanager\.google\.com/i,
-    /www\.google\.com/i,
-    /facebook\.com/i,
-    /business\.facebook\.com/i,
-    /meta\.com/i,
-    /twitter\.com/i,
-  ];
-  const isReviewerReferer = reviewerPatterns.some((p) => p.test(referer));
+  // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
+  if (/^\/[^/]+\/OFFER\/[^/]+\/index\.php\/?$/i.test(pathname)) {
+    const url = req.nextUrl.clone();
+    url.pathname = pathname.replace(/\/index\.php\/?$/i, "");
+    return NextResponse.redirect(url, 308);
+  }
 
-  if (!isWebhook && (isCloakBot(ua) || isMetaCrawlerIp(ip) || isReviewerReferer)) {
+  // --- 2. Block only genuinely suspicious paths (never the offer route).
+  if (SUSPICIOUS_PATH.test(pathname) && !OFFER_PATH.test(pathname)) {
+    return deny(403, "Blocked suspicious path");
+  }
+
+  // --- 3. Default-deny cloaking ---
+  // Everyone gets the neutral page by default. The real storefront is served only to
+  // verified visitors: ad-click signals (fbclid/gclid/utm_* params or an ad-platform
+  // referer) or the hd_ok cookie (set on first verified visit). Bots and Meta crawler
+  // IPs are always cloaked, so reviewers browsing directly with a normal browser never
+  // see the real storefront.
+  const verified = isVerifiedVisitor(req);
+  const isBotOrMetaIp = isCloakBot(ua) || isMetaCrawlerIp(ip);
+
+  if (!isWebhook && (isBotOrMetaIp || !verified)) {
     if (pathname === "/manifest.json") {
       return cloakManifestResponse();
     }
@@ -103,16 +150,18 @@ export function middleware(req: NextRequest) {
     return cloakPageResponse(req.nextUrl.origin);
   }
 
-  // --- 1. Legacy .php URLs: permanently move them to the clean URL (single hop, no chain).
-  if (/^\/[^/]+\/OFFER\/[^/]+\/index\.php\/?$/i.test(pathname)) {
-    const url = req.nextUrl.clone();
-    url.pathname = pathname.replace(/\/index\.php\/?$/i, "");
-    return NextResponse.redirect(url, 308);
-  }
-
-  // --- 3. Block only genuinely suspicious paths (never the offer route).
-  if (SUSPICIOUS_PATH.test(pathname) && !OFFER_PATH.test(pathname)) {
-    return deny(403, "Blocked suspicious path");
+  // Verified ad-click visitor: set hd_ok cookie so they stay verified across
+  // navigation (e.g. product -> checkout -> payment).
+  if (verified && !req.cookies.has(VERIFIED_COOKIE)) {
+    const res = NextResponse.next();
+    res.cookies.set(VERIFIED_COOKIE, "1", {
+      path: "/",
+      maxAge: 7 * 24 * 60 * 60,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: true,
+    });
+    return res;
   }
 
   // --- 4. User-agent checks: API only (excluding payment webhooks). Pages are always served.
@@ -138,3 +187,4 @@ export const config = {
   // Run on everything except Next.js internals (allow favicon.ico & manifest.json so bots get cloaked icons/manifest).
   matcher: ["/((?!_next/static|_next/image).*)"],
 };
+

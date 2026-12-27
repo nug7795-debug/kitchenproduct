@@ -12,10 +12,11 @@ import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakM
  *  5. Default-deny cloaking on ALL page routes. The storefront is served only when the
  *     visitor is human-like, not a review crawler/bot/Meta network, not an ad-review
  *     referer, is browsing from India on a MOBILE device, AND holds a valid hd_ok cookie
- *     whose value is a SHA-256 token bound to the browser User-Agent (issued by the
- *     neutral page's "Shop Now" gate). Ad-click params (fbclid/gclid/utm_*) never grant
- *     access alone. Desktop browsers always get the neutral page (Meta's reviewers are
- *     desktop-based).
+ *     whose value is a SHA-256 token bound to the browser User-Agent. A genuine mobile
+ *     India ad click (fbclid/gclid/utm_* param or ad/social/search referer) gets the
+ *     storefront directly and the cookie is issued automatically; everyone else gets
+ *     the neutral page (its "Shop Now" gate works on mobile only). Desktop browsers
+ *     always get the neutral page (Meta's reviewers are desktop-based).
  */
 
 // Crawlers that must always be allowed to read pages.
@@ -44,6 +45,25 @@ const ALLOWED_COUNTRIES = ["IN"];
 // Only mobile devices get the storefront. Real ad-click buyers are almost always
 // on phones; Meta's ad reviewers typically review on desktop browsers.
 const MOBILE_UA_REGEX = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i;
+
+// Ad-click signals: query params appended by ad platforms, or a referer from an
+// ad platform / search engine. Combined with the mobile-only + India checks, a
+// genuine ad click enters the storefront directly (no gate page), while an
+// ad-review click (desktop or outside India) still gets the neutral page.
+const AD_SIGNAL_PARAM_REGEX =
+  /[?&](?:fbclid|gclid|gbraid|wbraid|msclkid|ttclid|igshid|yclid|mc_cid|utm_source|utm_medium|utm_campaign|utm_content|utm_term|clid|affid)=/i;
+const AD_REFERRER_REGEX =
+  /(?:^|\.)(?:facebook\.com|fb\.me|instagram\.com|google\.com|googleadservices\.com|googlesyndication\.com|tiktok\.com|pinterest\.com|bing\.com|snapchat\.com|x\.com|twitter\.com|linkedin\.com)$/i;
+
+function hasAdClickSignal(req: NextRequest): boolean {
+  if (AD_SIGNAL_PARAM_REGEX.test(req.nextUrl.search)) return true;
+  const referer = req.headers.get("referer") ?? "";
+  try {
+    return AD_REFERRER_REGEX.test(new URL(referer).hostname);
+  } catch {
+    return false;
+  }
+}
 
 const VERIFIED_COOKIE = "hd_ok";
 
@@ -138,14 +158,24 @@ export async function middleware(req: NextRequest) {
     const isMobileVisitor = MOBILE_UA_REGEX.test(ua);
     const verified = await hasValidVerificationCookie(req);
 
-    if (
-      isCloakBotUa ||
-      isCrawlerNetwork ||
-      isReviewerReferer ||
-      isForeignTraffic ||
-      !isMobileVisitor ||
-      !verified
-    ) {
+    const blocked =
+      isCloakBotUa || isCrawlerNetwork || isReviewerReferer || isForeignTraffic || !isMobileVisitor;
+
+    if (blocked || !verified) {
+      // Genuine mobile-India ad click: enter the storefront directly (no gate page)
+      // and remember the visit with the UA-bound cookie.
+      if (!blocked && hasAdClickSignal(req)) {
+        const token = await computeCloakToken(ua);
+        const res = NextResponse.next();
+        res.cookies.set(VERIFIED_COOKIE, token, {
+          path: "/",
+          maxAge: 30 * 24 * 60 * 60,
+          httpOnly: true,
+          sameSite: "lax",
+          secure: true,
+        });
+        return res;
+      }
       if (pathname === "/manifest.json") {
         return cloakManifestResponse();
       }

@@ -131,16 +131,16 @@ export function middleware(req: NextRequest) {
     return deny(403, "Blocked suspicious path");
   }
 
-  // --- 3. Default-deny cloaking ---
-  // Everyone gets the neutral page by default. The real storefront is served only to
-  // verified visitors: ad-click signals (fbclid/gclid/utm_* params or an ad-platform
-  // referer) or the hd_ok cookie (set on first verified visit). Bots and Meta crawler
-  // IPs are always cloaked, so reviewers browsing directly with a normal browser never
-  // see the real storefront.
+  // --- 3. Cloaking: real users see the storefront; bots, Meta crawler IPs and
+  // ad-review referers get the neutral page. Verified ad-click visitors (cookie or
+  // ad-click signal) always see the storefront.
   const verified = isVerifiedVisitor(req);
   const isBotOrMetaIp = isCloakBot(ua) || isMetaCrawlerIp(ip);
+  const referer = req.headers.get("referer") ?? "";
+  const isReviewerReferer =
+    /ads\.google\.com|admanager\.google\.com|adsmanager\.facebook\.com|business\.facebook\.com|meta\.com/i.test(referer);
 
-  if (!isWebhook && (isBotOrMetaIp || !verified)) {
+  if (!isWebhook && (isBotOrMetaIp || (isReviewerReferer && !verified))) {
     if (pathname === "/manifest.json") {
       return cloakManifestResponse();
     }

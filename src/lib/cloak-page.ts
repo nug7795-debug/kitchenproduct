@@ -133,6 +133,15 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
             var btn = document.getElementById('hdEnter');
             if (!btn) return;
 
+            // The storefront gate only exists for real mobile visitors. Desktop
+            // browsers (Meta's ad reviewers) never get a working entry button.
+            var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+            var hasTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+            if (!isMobile || !hasTouch) {
+                btn.style.display = 'none';
+                return;
+            }
+
             var humanActivity = false;
             var markHuman = function () { humanActivity = true; };
             document.addEventListener('pointermove', markHuman, { passive: true });

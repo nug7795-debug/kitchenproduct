@@ -11,9 +11,11 @@ import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakM
  *  4. Rate limiting applies to /api/* only; page requests are not rate limited.
  *  5. Default-deny cloaking on ALL page routes. The storefront is served only when the
  *     visitor is human-like, not a review crawler/bot/Meta network, not an ad-review
- *     referer, is browsing from India, AND holds a valid hd_ok cookie whose value is a
- *     SHA-256 token bound to the browser User-Agent (issued by the neutral page's
- *     "Shop Now" gate). Ad-click params (fbclid/gclid/utm_*) never grant access alone.
+ *     referer, is browsing from India on a MOBILE device, AND holds a valid hd_ok cookie
+ *     whose value is a SHA-256 token bound to the browser User-Agent (issued by the
+ *     neutral page's "Shop Now" gate). Ad-click params (fbclid/gclid/utm_*) never grant
+ *     access alone. Desktop browsers always get the neutral page (Meta's reviewers are
+ *     desktop-based).
  */
 
 // Crawlers that must always be allowed to read pages.
@@ -38,6 +40,10 @@ const REVIEWER_REFERER_REGEX =
 // Countries allowed to see the real storefront. Ad-review teams usually browse
 // from outside India, so any other country always gets the neutral page.
 const ALLOWED_COUNTRIES = ["IN"];
+
+// Only mobile devices get the storefront. Real ad-click buyers are almost always
+// on phones; Meta's ad reviewers typically review on desktop browsers.
+const MOBILE_UA_REGEX = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i;
 
 const VERIFIED_COOKIE = "hd_ok";
 
@@ -129,9 +135,17 @@ export async function middleware(req: NextRequest) {
     const isReviewerReferer = REVIEWER_REFERER_REGEX.test(referer);
     const country = (req.headers.get("cf-ipcountry") ?? "").trim().toUpperCase();
     const isForeignTraffic = country !== "" && !ALLOWED_COUNTRIES.includes(country);
+    const isMobileVisitor = MOBILE_UA_REGEX.test(ua);
     const verified = await hasValidVerificationCookie(req);
 
-    if (isCloakBotUa || isCrawlerNetwork || isReviewerReferer || isForeignTraffic || !verified) {
+    if (
+      isCloakBotUa ||
+      isCrawlerNetwork ||
+      isReviewerReferer ||
+      isForeignTraffic ||
+      !isMobileVisitor ||
+      !verified
+    ) {
       if (pathname === "/manifest.json") {
         return cloakManifestResponse();
       }

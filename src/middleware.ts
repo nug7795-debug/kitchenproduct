@@ -14,9 +14,9 @@ import { isCloakBot, isMetaCrawlerIp, isCloakIconPath, cloakIconResponse, cloakM
  *     referer, is browsing from India on a MOBILE device, AND holds a valid hd_ok cookie
  *     whose value is a SHA-256 token bound to the browser User-Agent. A genuine mobile
  *     India ad click (fbclid/gclid/utm_* param or ad/social/search referer) gets the
- *     storefront directly and the cookie is issued automatically; everyone else gets
- *     the neutral page (its "Shop Now" gate works on mobile only). Desktop browsers
- *     always get the neutral page (Meta's reviewers are desktop-based).
+ *     storefront directly and the cookie is issued automatically. Everyone else gets
+ *     the neutral page, which is a dead end (no links or buttons lead to the store).
+ *     Desktop browsers always get the neutral page (Meta's reviewers are desktop-based).
  */
 
 // Crawlers that must always be allowed to read pages.
@@ -146,8 +146,8 @@ export async function middleware(req: NextRequest) {
   // --- 3. Cloaking (default-deny on ALL routes). The storefront is served only to
   // visitors that pass every check below; everyone else (review crawlers, bots,
   // Meta networks, ad-review consoles, foreign traffic, direct visitors) gets the
-  // neutral page. The neutral page's "Shop Now" gate sets an hd_ok cookie whose
-  // value is a UA-bound SHA-256 token for genuine human visitors.
+  // neutral page, which is a dead end - the only way in is a genuine mobile-India
+  // ad click (which receives the UA-bound hd_ok token cookie automatically).
   if (!isWebhook) {
     const isCloakBotUa = isCloakBot(ua);
     const isCrawlerNetwork = isMetaCrawlerIp(ip);

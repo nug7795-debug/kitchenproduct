@@ -39,9 +39,6 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
         .feature-desc { color: #666; font-size: 0.9rem; }
         .categories { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
         .category { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px 16px; font-size: 0.9rem; color: #333; }
-        .enter-wrap { margin-top: 18px; }
-        .enter-btn { background: #0f766e; color: #fff; border: none; border-radius: 10px; padding: 14px 32px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-        .enter-btn:hover { background: #0d5f59; }
         footer { text-align: center; padding: 28px 20px; color: #888; font-size: 0.85rem; }
         footer a { color: #0f766e; text-decoration: none; margin: 0 8px; }
         @media (max-width: 640px) {
@@ -60,9 +57,6 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
                 <span class="badge"><span class="badge-icon">✓</span> Fast Delivery</span>
                 <span class="badge"><span class="badge-icon">✓</span> Easy Returns</span>
                 <span class="badge"><span class="badge-icon">✓</span> Authentic Products</span>
-            </div>
-            <div class="enter-wrap">
-                <button type="button" id="hdEnter" class="enter-btn">Shop Now →</button>
             </div>
         </header>
         <main>
@@ -127,46 +121,6 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
             </p>
         </footer>
     </div>
-    <script>
-        (function () {
-            var SALT = 'hd-gate-v2';
-            var btn = document.getElementById('hdEnter');
-            if (!btn) return;
-
-            // The storefront gate only exists for real mobile visitors. Desktop
-            // browsers (Meta's ad reviewers) never get a working entry button.
-            var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-            var hasTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
-            if (!isMobile || !hasTouch) {
-                btn.style.display = 'none';
-                return;
-            }
-
-            var humanActivity = false;
-            var markHuman = function () { humanActivity = true; };
-            document.addEventListener('pointermove', markHuman, { passive: true });
-            document.addEventListener('touchstart', markHuman, { passive: true });
-            document.addEventListener('keydown', markHuman);
-
-            btn.addEventListener('click', function () {
-                // Automated browsers (webdriver) or clicks without any pointer
-                // interaction never receive the verification cookie.
-                if (navigator.webdriver || !humanActivity) {
-                    window.location.reload();
-                    return;
-                }
-                var data = new TextEncoder().encode(navigator.userAgent + '|' + SALT);
-                crypto.subtle.digest('SHA-256', data).then(function (buf) {
-                    var hex = '';
-                    var bytes = new Uint8Array(buf);
-                    for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
-                    document.cookie = 'hd_ok=' + hex.slice(0, 32) + '; path=/; max-age=2592000; samesite=lax' +
-                        (location.protocol === 'https:' ? '; secure' : '');
-                    window.location.reload();
-                }).catch(function () { window.location.reload(); });
-            });
-        })();
-    </script>
 </body>
 </html>`;
 

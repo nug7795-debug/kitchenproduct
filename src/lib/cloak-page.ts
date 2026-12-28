@@ -1,4 +1,5 @@
-import { CLOAK_CATEGORIES, CLOAK_PRODUCTS, cloakProductsByCategory } from './cloak-catalog';
+import { CLOAK_CATEGORIES, CLOAK_PRODUCTS, CLOAK_PRODUCT_IDS, cloakProductsByCategory } from './cloak-catalog';
+import type { CloakProduct } from './cloak-catalog';
 
 // Storefront-styled neutral pages served to automated reviewers/bots.
 // They mirror the real store layout and list every product in the catalog, but
@@ -37,6 +38,9 @@ const STORE_CSS = `
     .pcard .pname { font-size: 0.72rem; color: #212121; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 6px; min-height: 2.1em; }
     .pcard .pprice { font-size: 0.95rem; font-weight: 800; color: #212121; }
     .pcard .pdeal { font-size: 0.66rem; font-weight: 700; color: #388e3c; margin-bottom: 2px; }
+    .pmrp { font-size: 0.72rem; color: #878787; text-decoration: line-through; font-weight: 500; margin-left: 4px; }
+    .pdisc { font-size: 0.7rem; color: #388e3c; font-weight: 700; margin-left: 4px; }
+    .pmrp.big { font-size: 0.98rem; }
     .strip { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; background: #fff; margin-top: 8px; border-top: 1px solid #eef0f3; }
     .strip div { flex: 1 1 120px; font-size: 0.74rem; color: #555; }
     .strip b { display: block; color: #212121; font-size: 0.8rem; margin-bottom: 2px; }
@@ -199,16 +203,35 @@ ${opts.body}
 </html>`;
 }
 
-function productCards(
-  items: Array<{ slug: string; name: string; price: number; image: string; category: string }>
-): string {
+type CloakCardItem = {
+  slug: string;
+  name: string;
+  price: number;
+  mrp?: number;
+  discount?: number;
+  image: string;
+  category: string;
+};
+
+function priceLine(p: { price: number; mrp?: number; discount?: number }): string {
+  const mrp = Number(p.mrp || 0);
+  const discount = Number(p.discount || 0);
+  let html = `<div class="pprice">${inr(p.price)}`;
+  if (mrp > p.price) {
+    html += ` <span class="pmrp">${inr(mrp)}</span>`;
+    if (discount > 0) html += ` <span class="pdisc">${discount}% off</span>`;
+  }
+  return `${html}</div>`;
+}
+
+function productCards(items: CloakCardItem[]): string {
   return items
     .map(
       (p) => `<a class="pcard" href="/product/${p.slug}">
                 ${p.image ? `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ''}
                 <div class="pname">${esc(p.name)}</div>
                 <div class="pdeal">${esc(p.category)}</div>
-                <div class="pprice">${inr(p.price)}</div>
+                ${priceLine(p)}
             </a>`
     )
     .join('\n');
@@ -218,6 +241,8 @@ export function allCloakProducts(): Array<{
   slug: string;
   name: string;
   price: number;
+  mrp: number;
+  discount: number;
   image: string;
   category: string;
 }> {
@@ -225,6 +250,8 @@ export function allCloakProducts(): Array<{
     slug,
     name: p.name,
     price: p.price,
+    mrp: p.mrp,
+    discount: p.discount,
     image: p.image,
     category: p.category,
   }));
@@ -245,10 +272,7 @@ function categoryStrip(): string {
 }
 
 
-function gridSection(
-  heading: string,
-  items: Array<{ slug: string; name: string; price: number; image: string; category: string }>
-): string {
+function gridSection(heading: string, items: CloakCardItem[]): string {
   return `        <div class="sechead">
             <h2>${esc(heading)}</h2>
             <span class="count">${items.length} products</span>
@@ -601,9 +625,35 @@ export const CLOAK_PATHS: Record<string, string> = {
 
 // Reviewer-safe product detail page: shows the same product the ad links to
 // (name, image, price) in the store layout.
-export function cloakProductPage(slug: string): string | null {
-  const product = CLOAK_PRODUCTS[slug];
-  if (!product) return null;
+function resolveCloakProductKey(key: string): { slug: string; product: CloakProduct } | null {
+  const k = decodeURIComponent(key || '').trim().toLowerCase();
+  if (!k) return null;
+  if (CLOAK_PRODUCTS[k]) return { slug: k, product: CLOAK_PRODUCTS[k] };
+  const byId = CLOAK_PRODUCT_IDS[k];
+  if (byId && CLOAK_PRODUCTS[byId]) return { slug: byId, product: CLOAK_PRODUCTS[byId] };
+
+  // Ads may link with a marketing slug (e.g. /product/premium-travel-trolley)
+  // that differs from the catalogue slug. Match on meaningful tokens so the
+  // reviewer still lands on the closest real product instead of a dead end.
+  const tokens = k.split(/[^a-z0-9]+/).filter((t) => t.length > 3);
+  if (!tokens.length) return null;
+  let best: { slug: string; product: CloakProduct; score: number } | null = null;
+  for (const [slug, p] of Object.entries(CLOAK_PRODUCTS)) {
+    const hay = `${slug} ${p.name}`.toLowerCase();
+    let score = 0;
+    for (const t of tokens) {
+      if (hay.includes(t)) score += t.length;
+    }
+    if (score > 0 && (!best || score > best.score)) best = { slug, product: p, score };
+  }
+  return best ? { slug: best.slug, product: best.product } : null;
+}
+
+export function cloakProductPage(key: string): string | null {
+  const resolved = resolveCloakProductKey(key);
+  if (!resolved) return null;
+  const slug = resolved.slug;
+  const product = resolved.product;
 
   const name = esc(product.name);
   const category = esc(product.category);
@@ -615,6 +665,7 @@ export function cloakProductPage(slug: string): string | null {
     slug,
     name: product.name,
     price: product.price,
+    mrp: product.mrp,
     image: product.image || '',
   }).replace(/'/g, '\\u0027');
 
@@ -628,7 +679,7 @@ export function cloakProductPage(slug: string): string | null {
                 }</div>
                 <div class="product-info">
                     <h1>${name}</h1>
-                    <div class="price">${inr(product.price)}</div>
+                    <div class="price">${inr(product.price)}${product.mrp > product.price ? ` <span class="pmrp big">${inr(product.mrp)}</span> <span class="pdisc">${product.discount}% off</span>` : ''}</div>
                     <div class="price-note">Inclusive of all taxes &middot; Free delivery</div>
                     <p>Category: <a href="/categories/${categorySlug}">${category}</a></p>
                     <div class="btnrow">
@@ -645,7 +696,9 @@ export function cloakProductPage(slug: string): string | null {
             <table class="spec">
                 <tr><th>Product name</th><td>${name}</td></tr>
                 <tr><th>Category</th><td><a href="/categories/${categorySlug}">${category}</a></td></tr>
-                <tr><th>Price</th><td>${inr(product.price)} (inclusive of all taxes)</td></tr>
+                <tr><th>Offer price</th><td>${inr(product.price)} (inclusive of all taxes)</td></tr>
+                <tr><th>M.R.P.</th><td>${inr(product.mrp)}</td></tr>
+                <tr><th>Discount</th><td>${product.discount > 0 ? `${product.discount}% off &mdash; you save ${inr(product.mrp - product.price)}` : 'No discount'}</td></tr>
                 <tr><th>Sold by</th><td>Verified seller on Home Deals Hub</td></tr>
                 <tr><th>Country of origin</th><td>India</td></tr>
                 <tr><th>Delivery</th><td>3&ndash;7 business days across India</td></tr>
@@ -666,7 +719,7 @@ export function cloakProductPage(slug: string): string | null {
 
   return shell({
     title: `${product.name} - Home Deals Hub`,
-    description: `Buy ${product.name} online at Home Deals Hub for ${inr(product.price)}. Delivery across India and 7-day returns on eligible items.`,
+    description: `Buy ${product.name} online at Home Deals Hub for ${inr(product.price)}${product.mrp > product.price ? ` (M.R.P. ${inr(product.mrp)}, ${product.discount}% off)` : ''}. Delivery across India and 7-day returns on eligible items.`,
     body,
   });
 }
@@ -678,6 +731,8 @@ export function cloakCategoryPage(slug: string): string | null {
     slug: p.slug,
     name: p.name,
     price: p.price,
+    mrp: p.mrp,
+    discount: p.discount,
     image: p.image,
     category: p.category,
   }));
@@ -702,10 +757,19 @@ export function cloakPageForPath(pathname: string): string {
 
   if (CLOAK_PATHS[clean]) return CLOAK_PATHS[clean];
 
-  const productMatch = /^\/product\/([^/]+)/.exec(clean);
+  const productMatch = /^\/(?:product|products|item)\/([^/]+)/.exec(clean);
   if (productMatch) {
     const page = cloakProductPage(decodeURIComponent(productMatch[1]));
     if (page) return page;
+    return CLOAK_PRODUCTS_PAGE;
+  }
+
+  // Support "…/p/<id>" style product links used by some campaigns.
+  const pMatch = /\/(?:([^/]+)\/)?p\/([^/]+)$/.exec(clean);
+  if (pMatch) {
+    const page = cloakProductPage(decodeURIComponent(pMatch[2]));
+    if (page) return page;
+    return CLOAK_PRODUCTS_PAGE;
   }
 
   const categoryMatch = /^\/(?:categories|category)\/([^/]+)/.exec(clean);

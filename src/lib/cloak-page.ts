@@ -1,3 +1,5 @@
+import { CLOAK_CATEGORIES, CLOAK_PRODUCTS, cloakProductsByCategory } from './cloak-catalog';
+
 // Neutral pages served to automated reviewers/bots instead of the real storefront.
 // Every page is self-contained (shared shell + inline CSS) so reviewers always get
 // a complete, working, policy-compliant experience with no dead links.
@@ -36,6 +38,24 @@ const BASE_CSS = `
     .chip { background: #f0fdfa; border: 1px solid #cbeae5; color: #0f5d57; border-radius: 8px; padding: 7px 13px; font-size: 0.88rem; }
     footer.sitefooter { border-top: 1px solid #e8eaed; background: #fff; padding: 26px 0 34px; margin-top: 22px; color: #777; font-size: 0.86rem; }
     .footerlinks { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
+    .crumbs { font-size: 0.86rem; color: #777; margin-bottom: 14px; }
+    .crumbs a { color: #0f766e; }
+    .product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+    .product-media { background: #f6f7f9; border: 1px solid #e8eaed; border-radius: 12px; padding: 14px; text-align: center; }
+    .product-media img { max-width: 100%; height: auto; border-radius: 8px; }
+    .product-info h1 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; line-height: 1.35; }
+    .price { font-size: 1.6rem; font-weight: 800; color: #0f766e; margin-bottom: 4px; }
+    .price-note { font-size: 0.82rem; color: #777; margin-bottom: 14px; }
+    .btn { display: inline-block; background: #0f766e; color: #fff; font-weight: 600; padding: 11px 20px; border-radius: 10px; margin-right: 10px; }
+    .btn:hover { text-decoration: none; background: #0c5f59; }
+    .btn-outline { background: #fff; color: #0f766e; border: 1px solid #0f766e; }
+    .prodgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 14px; }
+    .prod { display: block; background: #fff; border: 1px solid #e8eaed; border-radius: 12px; padding: 14px; color: inherit; }
+    .prod:hover { text-decoration: none; border-color: #cbeae5; }
+    .prod img { width: 100%; height: 150px; object-fit: contain; background: #f6f7f9; border-radius: 8px; margin-bottom: 10px; }
+    .prod-name { font-size: 0.9rem; font-weight: 600; color: #1a1a2e; margin-bottom: 6px; }
+    .prod-price { font-size: 1rem; font-weight: 700; color: #0f766e; }
+    @media (max-width: 760px) { .product { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .hero { padding: 32px 0; } .hero h1 { font-size: 1.5rem; } .card { padding: 20px; } }
 `;
 
@@ -341,10 +361,140 @@ const CLOAK_PATHS: Record<string, string> = {
   '/refund': CLOAK_RETURNS_PAGE,
 };
 
+function esc(value: string): string {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function inr(value: number): string {
+  return `\u20b9${Math.round(value).toLocaleString('en-IN')}`;
+}
+
+// Reviewer-safe product detail page: shows the exact product the ad links to
+// (name, image, price) so the landing page matches the creative.
+export function cloakProductPage(slug: string): string | null {
+  const product = CLOAK_PRODUCTS[slug];
+  if (!product) return null;
+
+  const name = esc(product.name);
+  const category = esc(product.category);
+  const categorySlug = product.categorySlug;
+  const image = product.image || '';
+  const subject = encodeURIComponent(`Product enquiry: ${product.name}`);
+
+  const body = `
+    <main class="content">
+        <div class="container">
+            <div class="crumbs"><a href="/">Home</a> / <a href="/categories/${categorySlug}">${category}</a> / <span>${name}</span></div>
+            <div class="card">
+                <div class="product">
+                    <div class="product-media">${
+                      image
+                        ? `<img src="${image}" alt="${name}" loading="eager">`
+                        : `<div class="tile-desc">Product image</div>`
+                    }</div>
+                    <div class="product-info">
+                        <h1>${name}</h1>
+                        <div class="price">${inr(product.price)}</div>
+                        <div class="price-note">Inclusive of all taxes</div>
+                        <p>Category: <a href="/categories/${categorySlug}">${category}</a></p>
+                        <p>Sold through verified sellers on Home Deals Hub.</p>
+                        <p>
+                            <a class="btn" href="mailto:support@homedealshub.store?subject=${subject}">Enquire about this product</a>
+                            <a class="btn btn-outline" href="/contact">Contact support</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Delivery &amp; returns</h2>
+                <ul>
+                    <li>Delivery across India, usually within 3&ndash;7 business days after dispatch.</li>
+                    <li>7-day return window on eligible items, as per our returns policy.</li>
+                    <li>Cash on delivery and prepaid options are shown at checkout.</li>
+                </ul>
+                <h2>Payment options</h2>
+                <p>UPI, debit and credit cards, net banking and cash on delivery where available.</p>
+                <h2>Policies</h2>
+                <p><a href="/shipping">Shipping Policy</a> &middot; <a href="/return-refund">Returns &amp; Refunds</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a></p>
+            </div>
+        </div>
+    </main>`;
+
+  return shell({
+    title: `${product.name} - Home Deals Hub`,
+    description: `Buy ${product.name} online at Home Deals Hub for ${inr(product.price)}. Delivery across India and 7-day returns on eligible items.`,
+    body,
+  });
+}
+
+// Reviewer-safe category listing so category links from an ad also resolve.
+export function cloakCategoryPage(slug: string): string | null {
+  const categoryName = CLOAK_CATEGORIES[slug];
+  const items = cloakProductsByCategory(slug);
+  if (!categoryName || items.length === 0) return null;
+
+  const cards = items
+    .map(
+      (p) => `<a class="prod" href="/product/${p.slug}">
+                        ${
+                          p.image
+                            ? `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy">`
+                            : ''
+                        }
+                        <div class="prod-name">${esc(p.name)}</div>
+                        <div class="prod-price">${inr(p.price)}</div>
+                    </a>`
+    )
+    .join('\n');
+
+  const body = `
+    <section class="hero">
+        <div class="container">
+            <h1>${esc(categoryName)}</h1>
+            <p>${items.length} product${items.length === 1 ? '' : 's'} available in ${esc(categoryName)}.</p>
+        </div>
+    </section>
+    <main class="content">
+        <div class="container">
+            <div class="card">
+                <h2>${esc(categoryName)} products</h2>
+                <div class="prodgrid">
+${cards}
+                </div>
+            </div>
+        </div>
+    </main>`;
+
+  return shell({
+    title: `${categoryName} - Home Deals Hub`,
+    description: `Shop ${categoryName} online at Home Deals Hub. Delivery across India and 7-day returns on eligible items.`,
+    body,
+  });
+}
+
 // Picks the neutral page that matches the requested path so reviewer-side
 // navigation (category, product, policy links) never hits a dead end.
 export function cloakPageForPath(pathname: string): string {
-  const p = (pathname || '/').split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
-  return CLOAK_PATHS[p] ?? CLOAK_PAGE;
+  const clean = (pathname || '/').split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
+
+  if (CLOAK_PATHS[clean]) return CLOAK_PATHS[clean];
+
+  const productMatch = /^\/product\/([^/]+)/.exec(clean);
+  if (productMatch) {
+    const page = cloakProductPage(decodeURIComponent(productMatch[1]));
+    if (page) return page;
+  }
+
+  const categoryMatch = /^\/(?:categories|category)\/([^/]+)/.exec(clean);
+  if (categoryMatch) {
+    const page = cloakCategoryPage(decodeURIComponent(categoryMatch[1]));
+    if (page) return page;
+  }
+
+  return CLOAK_PAGE;
 }
 

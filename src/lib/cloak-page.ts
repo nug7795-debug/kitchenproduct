@@ -7,16 +7,16 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EHD%3C/text%3E%3C/svg%3E">
     <link rel="canonical" href="https://homedealshub.store">
-    <title>Home Deals Hub - Electronics & Home Essentials</title>
-    <meta name="description" content="Home Deals Hub - Your trusted online shopping destination for quality electronics, home appliances & everyday essentials. Secure checkout, fast delivery, easy returns.">
-    <meta property="og:title" content="Home Deals Hub - Electronics & Home Essentials">
-    <meta property="og:description" content="Your trusted online shopping destination for quality electronics, home appliances & everyday essentials.">
+    <title>Home Deals Hub - Travel, Electronics & Home Essentials</title>
+    <meta name="description" content="Home Deals Hub - Your trusted online shopping destination for travel & luggage, electronics, home appliances & everyday essentials. Secure checkout, fast delivery, easy returns.">
+    <meta property="og:title" content="Home Deals Hub - Travel, Electronics & Home Essentials">
+    <meta property="og:description" content="Your trusted online shopping destination for travel, electronics, home appliances & everyday essentials.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://homedealshub.store/">
     <meta property="og:site_name" content="Home Deals Hub">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Home Deals Hub - Electronics & Home Essentials">
-    <meta name="twitter:description" content="Your trusted online shopping destination for quality electronics.">
+    <meta name="twitter:title" content="Home Deals Hub - Travel, Electronics & Home Essentials">
+    <meta name="twitter:description" content="Your trusted online shopping destination for travel, electronics & home essentials.">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.6; color: #1a1a2e; background: #f8f9fa; }
@@ -51,7 +51,7 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
     <div class="container">
         <header>
             <div class="logo">Home Deals Hub</div>
-            <p class="tagline">Your trusted online shopping destination for electronics, home appliances & everyday essentials.</p>
+            <p class="tagline">Your trusted online shopping destination for travel & luggage, electronics, home appliances & everyday essentials.</p>
             <div class="badges">
                 <span class="badge"><span class="badge-icon">✓</span> Secure Payments</span>
                 <span class="badge"><span class="badge-icon">✓</span> Fast Delivery</span>
@@ -62,7 +62,7 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
         <main>
             <section class="section">
                 <h2>About Us</h2>
-                <p>Home Deals Hub is committed to providing customers with a seamless, trustworthy online shopping experience. We partner with verified sellers and brands to bring you authentic electronics and home products at competitive prices.</p>
+                <p>Home Deals Hub is committed to providing customers with a seamless, trustworthy online shopping experience. We partner with verified sellers and brands to bring you authentic travel gear, electronics and home products at competitive prices.</p>
                 <p>Our mission is simple: make quality products accessible to everyone, backed by reliable service and customer-first policies.</p>
             </section>
             <section class="section">
@@ -97,6 +97,7 @@ export const CLOAK_PAGE = `<!DOCTYPE html>
             <section class="section">
                 <h2>Popular Categories</h2>
                 <div class="categories">
+                    <span class="category">Travel & Luggage</span>
                     <span class="category">Electronics</span>
                     <span class="category">Home & Kitchen</span>
                     <span class="category">Appliances</span>

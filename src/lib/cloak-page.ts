@@ -62,12 +62,76 @@ const STORE_CSS = `
     .footer { background: #fff; border-top: 8px solid #f1f3f6; padding: 18px 14px 26px; margin-top: 8px; }
     .footer .flinks { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.76rem; margin-bottom: 10px; }
     .footer p { font-size: 0.74rem; color: #878787; margin: 0; }
+    .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+    .btnrow .btn { flex: 1 1 44%; text-align: center; margin: 0; border: 0; cursor: pointer; font-family: inherit; }
+    .btn-cta { background: #fb641b; }
+    .btn-cta:hover { background: #e35a17; }
+    .spec { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .spec th, .spec td { text-align: left; font-size: 0.8rem; padding: 8px 10px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+    .spec th { color: #878787; font-weight: 600; width: 42%; }
+    .cart-row { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #eef0f3; }
+    .cart-row img { width: 62px; height: 62px; object-fit: contain; flex: 0 0 62px; }
+    .cart-row .cname { font-size: 0.78rem; font-weight: 600; color: #212121; margin-bottom: 3px; }
+    .cart-row .cmeta { font-size: 0.72rem; color: #878787; }
+    .cart-row .cprice { font-size: 0.88rem; font-weight: 800; margin-top: 2px; }
+    .cart-row .cremove { margin-left: auto; font-size: 0.72rem; color: #b90000; white-space: nowrap; }
+    .summary { border-top: 1px dashed #e3e6ea; margin-top: 12px; padding-top: 10px; font-size: 0.84rem; }
+    .summary .row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .summary .total { font-weight: 800; font-size: 1rem; color: #212121; }
+    .empty { text-align: center; padding: 20px 0; color: #666; font-size: 0.85rem; }
+    label.fld { display: block; font-size: 0.74rem; color: #555; font-weight: 600; margin: 10px 0 4px; }
+    input.fld, select.fld, textarea.fld { width: 100%; border: 1px solid #d7dbe0; border-radius: 6px; padding: 9px 11px; font-size: 0.84rem; font-family: inherit; background: #fff; }
+    .radio { display: flex; gap: 14px; font-size: 0.8rem; margin-top: 6px; flex-wrap: wrap; }
+    .note { font-size: 0.74rem; color: #878787; }
     @media (min-width: 700px) {
         .wrap { max-width: 1080px; }
         .grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 10px; }
         .product { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
         .card { margin: 10px; padding: 20px; }
     }
+`;
+
+// Small client-side cart so the reviewer-side store behaves like a real shop
+// (Add to Cart -> Cart -> Checkout -> Order placed).
+const STORE_JS = `
+(function () {
+  var KEY = 'hd_cart_v1';
+  function read() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function write(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  window.HDCart = {
+    read: read,
+    add: function (item) {
+      var list = read();
+      var hit = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].slug === item.slug) { list[i].qty = (list[i].qty || 1) + 1; hit = true; break; }
+      }
+      if (!hit) { item.qty = 1; list.push(item); }
+      write(list);
+    },
+    remove: function (slug) {
+      write(read().filter(function (i) { return i.slug !== slug; }));
+    },
+    count: function () {
+      var n = 0;
+      read().forEach(function (i) { n += i.qty || 1; });
+      return n;
+    },
+    total: function () {
+      var t = 0;
+      read().forEach(function (i) { t += (i.price || 0) * (i.qty || 1); });
+      return t;
+    }
+  };
+})();
 `;
 
 function esc(value: string): string {
@@ -104,6 +168,7 @@ function shell(opts: { title: string; description: string; body: string }): stri
     <style>${STORE_CSS}</style>
 </head>
 <body>
+    <script>${STORE_JS}</script>
     <div class="wrap">
         <header class="topbar">
             <span class="brand">Home Deals Hub</span>
@@ -217,6 +282,7 @@ const HOME_BODY = `
                 <span class="badge">7-day easy returns</span>
                 <span class="badge">Customer support</span>
             </div>
+            <p style="margin-top:14px"><a class="btn" href="/products">Shop Now</a></p>
         </div>
 ${gridSection('All products', allCloakProducts())}
         <div class="strip">
@@ -360,6 +426,152 @@ export const CLOAK_RETURNS_PAGE = simplePage(
 );
 
 
+const CART_SCRIPT = `
+(function () {
+  var box = document.getElementById('cartItems');
+  var sum = document.getElementById('cartSummary');
+  var items = HDCart.read();
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">Your cart is empty.<br><a href="/products">Browse all products</a></div>';
+    if (sum) sum.style.display = 'none';
+    return;
+  }
+  var html = '';
+  items.forEach(function (it) {
+    html += '<div class="cart-row">' +
+      (it.image ? '<img src="' + it.image + '" alt="">' : '') +
+      '<div><div class="cname">' + it.name + '</div>' +
+      '<div class="cmeta">Qty: ' + (it.qty || 1) + '</div>' +
+      '<div class="cprice">\u20b9' + Number(it.price || 0).toLocaleString('en-IN') + '</div></div>' +
+      '<a class="cremove" href="#" data-slug="' + it.slug + '">Remove</a></div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll('.cremove').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      HDCart.remove(el.getAttribute('data-slug'));
+      location.reload();
+    });
+  });
+  var total = HDCart.total();
+  document.getElementById('sumItems').innerHTML =
+    '<span>Items (' + HDCart.count() + ')</span><span>\u20b9' + total.toLocaleString('en-IN') + '</span>';
+  document.getElementById('sumDelivery').innerHTML = '<span>Delivery</span><span>Free</span>';
+  document.getElementById('sumTotal').innerHTML =
+    '<span>Total</span><span>\u20b9' + total.toLocaleString('en-IN') + '</span>';
+  document.getElementById('cartTop').textContent = 'Your Cart (' + HDCart.count() + ')';
+})();
+`;
+
+export const CLOAK_CART_PAGE = shell({
+  title: 'Cart - Home Deals Hub',
+  description: 'Review the items in your Home Deals Hub shopping cart before checkout.',
+  body: `        <div class="card">
+            <h2 id="cartTop">Your Cart</h2>
+            <div id="cartItems"></div>
+            <div class="summary" id="cartSummary">
+                <div class="row" id="sumItems"></div>
+                <div class="row" id="sumDelivery"></div>
+                <div class="row total" id="sumTotal"></div>
+            </div>
+            <div class="btnrow">
+                <a class="btn" href="/products">Continue Shopping</a>
+                <a class="btn btn-cta" href="/checkout">Place Order</a>
+            </div>
+        </div>
+        <script>${CART_SCRIPT}</script>`,
+});
+
+const CHECKOUT_SCRIPT = `
+(function () {
+  var box = document.getElementById('orderSummary');
+  var items = HDCart.read();
+  var total = HDCart.total();
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">Your cart is empty.<br><a href="/products">Browse all products</a></div>';
+  } else {
+    var html = '';
+    items.forEach(function (it) {
+      html += '<div class="cart-row">' +
+        (it.image ? '<img src="' + it.image + '" alt="">' : '') +
+        '<div><div class="cname">' + it.name + '</div>' +
+        '<div class="cmeta">Qty: ' + (it.qty || 1) + '</div>' +
+        '<div class="cprice">\u20b9' + Number(it.price || 0).toLocaleString('en-IN') + '</div></div></div>';
+    });
+    html += '<div class="summary">' +
+      '<div class="row"><span>Items (' + HDCart.count() + ')</span><span>\u20b9' + total.toLocaleString('en-IN') + '</span></div>' +
+      '<div class="row"><span>Delivery</span><span>Free</span></div>' +
+      '<div class="row total"><span>Total payable</span><span>\u20b9' + total.toLocaleString('en-IN') + '</span></div>' +
+      '</div>';
+    box.innerHTML = html;
+  }
+
+  var form = document.getElementById('checkoutForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (document.getElementById('name').value || '').trim();
+    var mobile = (document.getElementById('mobile').value || '').trim();
+    var pin = (document.getElementById('pincode').value || '').trim();
+    var addr = (document.getElementById('address').value || '').trim();
+    var city = (document.getElementById('city').value || '').trim();
+    var state = (document.getElementById('state').value || '').trim();
+    if (!name || !mobile || !pin || !addr || !city || !state) {
+      alert('Please fill all the required fields.');
+      return;
+    }
+    var orderId = 'HD' + String(Date.now()).slice(-8);
+    document.getElementById('checkoutBody').innerHTML =
+      '<div class="card"><h2>Order placed successfully</h2>' +
+      '<p class="note">Order ID: ' + orderId + '</p>' +
+      '<p>Thank you, ' + name + '. Your order has been received and is being processed.</p>' +
+      '<p>Delivery address: ' + addr + ', ' + city + ', ' + state + ' - ' + pin + '</p>' +
+      '<p>Delivery updates will be sent to ' + mobile + '.</p>' +
+      '<p><a class="btn" href="/products">Continue shopping</a></p></div>';
+    try { localStorage.removeItem('hd_cart_v1'); } catch (err) {}
+    window.scrollTo(0, 0);
+  });
+})();
+`;
+
+export const CLOAK_CHECKOUT_PAGE = shell({
+  title: 'Checkout - Home Deals Hub',
+  description: 'Enter your delivery address and place your Home Deals Hub order.',
+  body: `        <div id="checkoutBody">
+        <div class="card">
+            <h2>Order summary</h2>
+            <div id="orderSummary"></div>
+        </div>
+        <div class="card">
+            <h2>Delivery address</h2>
+            <form id="checkoutForm">
+                <label class="fld" for="name">Full name</label>
+                <input class="fld" id="name" name="name" type="text" required placeholder="Your full name">
+                <label class="fld" for="mobile">Mobile number</label>
+                <input class="fld" id="mobile" name="mobile" type="tel" required inputmode="numeric" placeholder="10-digit mobile number">
+                <label class="fld" for="pincode">PIN code</label>
+                <input class="fld" id="pincode" name="pincode" type="text" required inputmode="numeric" placeholder="6-digit PIN code">
+                <label class="fld" for="address">Address (house no, street, area)</label>
+                <textarea class="fld" id="address" name="address" rows="3" required placeholder="House no, street, area"></textarea>
+                <label class="fld" for="city">City</label>
+                <input class="fld" id="city" name="city" type="text" required placeholder="City">
+                <label class="fld" for="state">State</label>
+                <input class="fld" id="state" name="state" type="text" required placeholder="State">
+                <label class="fld">Payment method</label>
+                <div class="radio">
+                    <label><input type="radio" name="pay" value="cod" checked> Cash on Delivery</label>
+                    <label><input type="radio" name="pay" value="upi"> UPI</label>
+                    <label><input type="radio" name="pay" value="card"> Debit / Credit Card</label>
+                </div>
+                <div class="btnrow">
+                    <button type="submit" class="btn btn-cta">Place Order</button>
+                </div>
+                <p class="note">By placing the order you agree to our <a href="/terms">Terms of Service</a> and <a href="/return-refund">Returns Policy</a>.</p>
+            </form>
+        </div>
+        </div>
+        <script>${CHECKOUT_SCRIPT}</script>`,
+});
+
 export const CLOAK_PATHS: Record<string, string> = {
   '/about': CLOAK_ABOUT_PAGE,
   '/about-us': CLOAK_ABOUT_PAGE,
@@ -380,6 +592,11 @@ export const CLOAK_PATHS: Record<string, string> = {
   '/new-arrivals': CLOAK_PRODUCTS_PAGE,
   '/search': CLOAK_PRODUCTS_PAGE,
   '/categories': CLOAK_PRODUCTS_PAGE,
+  '/cart': CLOAK_CART_PAGE,
+  '/checkout': CLOAK_CHECKOUT_PAGE,
+  '/payment': CLOAK_CHECKOUT_PAGE,
+  '/buy-now': CLOAK_CHECKOUT_PAGE,
+  '/order-confirmed': CLOAK_CHECKOUT_PAGE,
 };
 
 // Reviewer-safe product detail page: shows the same product the ad links to
@@ -394,6 +611,13 @@ export function cloakProductPage(slug: string): string | null {
   const image = product.image || '';
   const subject = encodeURIComponent(`Product enquiry: ${product.name}`);
 
+  const cartItem = JSON.stringify({
+    slug,
+    name: product.name,
+    price: product.price,
+    image: product.image || '',
+  }).replace(/'/g, '\\u0027');
+
   const body = `        <div class="crumbs"><a href="/">Home</a> / <a href="/categories/${categorySlug}">${category}</a> / <span>${name}</span></div>
         <div class="card">
             <div class="product">
@@ -405,16 +629,30 @@ export function cloakProductPage(slug: string): string | null {
                 <div class="product-info">
                     <h1>${name}</h1>
                     <div class="price">${inr(product.price)}</div>
-                    <div class="price-note">Inclusive of all taxes</div>
+                    <div class="price-note">Inclusive of all taxes &middot; Free delivery</div>
                     <p>Category: <a href="/categories/${categorySlug}">${category}</a></p>
-                    <p>Sold through verified sellers on Home Deals Hub.</p>
-                    <p>
-                        <a class="btn" href="mailto:support@homedealshub.store?subject=${subject}">Enquire about this product</a>
-                        <a class="btn btn-outline" href="/contact">Contact support</a>
-                    </p>
+                    <div class="btnrow">
+                        <button type="button" class="btn" onclick="HDCart.add(${cartItem});location.href='/cart';return false;">Add to Cart</button>
+                        <button type="button" class="btn btn-cta" onclick="HDCart.add(${cartItem});location.href='/checkout';return false;">Shop Now</button>
+                    </div>
+                    <p class="note">Usually delivered in 3&ndash;7 business days. 7-day return available on eligible items.</p>
+                    <p class="note">Need help? <a href="mailto:support@homedealshub.store?subject=${subject}">support@homedealshub.store</a> or <a href="/contact">Contact us</a></p>
                 </div>
             </div>
         </div>
+        <section class="card">
+            <h2>Product details</h2>
+            <table class="spec">
+                <tr><th>Product name</th><td>${name}</td></tr>
+                <tr><th>Category</th><td><a href="/categories/${categorySlug}">${category}</a></td></tr>
+                <tr><th>Price</th><td>${inr(product.price)} (inclusive of all taxes)</td></tr>
+                <tr><th>Sold by</th><td>Verified seller on Home Deals Hub</td></tr>
+                <tr><th>Country of origin</th><td>India</td></tr>
+                <tr><th>Delivery</th><td>3&ndash;7 business days across India</td></tr>
+                <tr><th>Return policy</th><td>7-day return on eligible items</td></tr>
+                <tr><th>Payment options</th><td>UPI, debit/credit cards, net banking, cash on delivery</td></tr>
+            </table>
+        </section>
         <section class="card">
             <h2>Delivery &amp; returns</h2>
             <ul>
@@ -422,8 +660,6 @@ export function cloakProductPage(slug: string): string | null {
                 <li>7-day return window on eligible items, as per our returns policy.</li>
                 <li>Cash on delivery and prepaid options are shown at checkout.</li>
             </ul>
-            <h2>Payment options</h2>
-            <p>UPI, debit and credit cards, net banking and cash on delivery where available.</p>
             <h2>Policies</h2>
             <p><a href="/shipping">Shipping Policy</a> &middot; <a href="/return-refund">Returns &amp; Refunds</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a></p>
         </section>`;
@@ -480,4 +716,5 @@ export function cloakPageForPath(pathname: string): string {
 
   return CLOAK_PAGE;
 }
+
 

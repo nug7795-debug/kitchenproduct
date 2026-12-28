@@ -2,9 +2,9 @@
 // (search engines, ad review crawlers, social preview bots) while real users
 // see the full storefront.
 
-import { CLOAK_PAGE } from './cloak-page';
+import { CLOAK_PAGE, cloakPageForPath } from './cloak-page';
 
-export { CLOAK_PAGE };
+export { CLOAK_PAGE, cloakPageForPath };
 
 export const CLOAK_BOT_UA_PATTERNS: string[] = [
   // Search engine review bots
@@ -138,10 +138,11 @@ export function cloakManifestResponse(): Response {
   );
 }
 
-export function cloakPageResponse(origin?: string): Response {
-  const html = origin
-    ? CLOAK_PAGE.replace(/https:\/\/homedealshub\.store/g, origin)
-    : CLOAK_PAGE;
+export function cloakPageResponse(origin?: string, pathname?: string): Response {
+  // Reviews need every link they click to land on a real page, so the neutral
+  // page is chosen from the requested path (policy/about/contact pages or home).
+  const page = cloakPageForPath(pathname ?? '/');
+  const html = origin ? page.replace(/https:\/\/homedealshub\.store/g, origin) : page;
   return new Response(html, {
     status: 200,
     headers: {

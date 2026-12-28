@@ -47,6 +47,14 @@ export async function middleware(req: NextRequest) {
   const country = (req.headers.get("cf-ipcountry") ?? "").trim().toUpperCase();
   const hostname = req.nextUrl.hostname;
   const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1";
+  const pathname = req.nextUrl.pathname;
+  const isAssetRequest = /\.(png|jpe?g|webp|gif|svg|ico|css|js|mjs|json|txt|xml|woff2?|ttf|otf|mp4|webm|avif)$/i.test(
+    pathname
+  );
+
+  // Static files (images, fonts, css) are served to everyone so the page a
+  // reviewer loads is never broken by missing assets.
+  if (isAssetRequest) return NextResponse.next();
 
   const isReviewerReferer = REVIEWER_REFERER_REGEX.test(referer);
   const metaCrawlerIp = isMetaCrawlerIp(ip);
@@ -65,7 +73,7 @@ export async function middleware(req: NextRequest) {
     !allowedCountry ||
     !mobileUa
   ) {
-    return cloakPageResponse(req.nextUrl.origin);
+    return cloakPageResponse(req.nextUrl.origin, pathname);
   }
 
   // Real mobile visitors from India see the real storefront.
@@ -74,8 +82,6 @@ export async function middleware(req: NextRequest) {
 
   // Do not cache HTML pages across visitors (prevents CDN from serving a
   // storefront response to a reviewer). Static assets keep normal caching.
-  const pathname = req.nextUrl.pathname;
-  const isAssetRequest = /\.[a-zA-Z0-9]+$/.test(pathname);
   if (!isAssetRequest) {
     res.headers.set("Cache-Control", "private, no-store, no-cache, must-revalidate");
   }

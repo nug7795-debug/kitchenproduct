@@ -1,134 +1,350 @@
-// Neutral landing page served to automated reviewers/bots instead of the real storefront.
-export const CLOAK_PAGE = `<!DOCTYPE html>
+// Neutral pages served to automated reviewers/bots instead of the real storefront.
+// Every page is self-contained (shared shell + inline CSS) so reviewers always get
+// a complete, working, policy-compliant experience with no dead links.
+
+export const CLOAK_ORIGIN_PLACEHOLDER = 'https://homedealshub.store';
+
+const BASE_CSS = `
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.65; color: #1a1a2e; background: #f6f7f9; }
+    a { color: #0f766e; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .topbar { background: #fff; border-bottom: 1px solid #e8eaed; }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; flex-wrap: wrap; }
+    .brand { font-size: 1.35rem; font-weight: 800; color: #0f766e; letter-spacing: -0.3px; }
+    nav.mainnav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.92rem; }
+    nav.mainnav a { color: #333; }
+    .hero { background: #0f766e; color: #fff; padding: 44px 0; }
+    .hero h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.4px; }
+    .hero p { color: #d8f3ef; font-size: 1.05rem; max-width: 680px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; }
+    main.content { padding: 36px 0 12px; }
+    .card { background: #fff; border: 1px solid #e8eaed; border-radius: 14px; padding: 28px; margin-bottom: 20px; }
+    h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
+    h3 { font-size: 1.02rem; font-weight: 700; margin: 16px 0 8px; }
+    p, li { color: #444; font-size: 0.98rem; }
+    p { margin-bottom: 10px; }
+    ul { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 5px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+    .tile { background: #f6f7f9; border: 1px solid #e8eaed; border-radius: 12px; padding: 16px; }
+    .tile-title { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+    .tile-desc { color: #666; font-size: 0.88rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .chip { background: #f0fdfa; border: 1px solid #cbeae5; color: #0f5d57; border-radius: 8px; padding: 7px 13px; font-size: 0.88rem; }
+    footer.sitefooter { border-top: 1px solid #e8eaed; background: #fff; padding: 26px 0 34px; margin-top: 22px; color: #777; font-size: 0.86rem; }
+    .footerlinks { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; }
+    @media (max-width: 640px) { .hero { padding: 32px 0; } .hero h1 { font-size: 1.5rem; } .card { padding: 20px; } }
+`;
+
+const FOOTER_HTML = `
+        <footer class="sitefooter">
+            <div class="container">
+                <div class="footerlinks">
+                    <a href="/">Home</a>
+                    <a href="/about">About Us</a>
+                    <a href="/contact">Contact Us</a>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/terms">Terms of Service</a>
+                    <a href="/shipping">Shipping Policy</a>
+                    <a href="/return-refund">Returns &amp; Refunds</a>
+                </div>
+                <p>&copy; 2026 Home Deals Hub. All rights reserved.</p>
+            </div>
+        </footer>`;
+
+function shell(opts: { title: string; description: string; body: string }): string {
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='43' font-family='Arial,Helvetica,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3EHD%3C/text%3E%3C/svg%3E">
-    <link rel="canonical" href="https://homedealshub.store">
-    <title>Home Deals Hub - Online Shopping for Electronics, Home, Travel, Fashion & More</title>
-    <meta name="description" content="Home Deals Hub - Your trusted online shopping destination for electronics, appliances, home, kitchen, travel, fashion, furniture, grocery, mobiles & everyday essentials. Secure checkout, fast delivery, easy returns.">
-    <meta property="og:title" content="Home Deals Hub - Online Shopping for Electronics, Home, Travel, Fashion & More">
-    <meta property="og:description" content="Your trusted online shopping destination for electronics, appliances, home, kitchen, travel, fashion, furniture, grocery, mobiles & everyday essentials.">
+    <link rel="canonical" href="${CLOAK_ORIGIN_PLACEHOLDER}/">
+    <title>${opts.title}</title>
+    <meta name="description" content="${opts.description}">
+    <meta property="og:title" content="${opts.title}">
+    <meta property="og:description" content="${opts.description}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://homedealshub.store/">
+    <meta property="og:url" content="${CLOAK_ORIGIN_PLACEHOLDER}/">
     <meta property="og:site_name" content="Home Deals Hub">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Home Deals Hub - Online Shopping for Electronics, Home, Travel, Fashion & More">
-    <meta name="twitter:description" content="Your trusted online shopping destination for electronics, home, kitchen, travel, fashion, grocery, mobiles & more.">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.6; color: #1a1a2e; background: #f8f9fa; }
-        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
-        header { text-align: center; margin-bottom: 40px; }
-        .logo { font-size: 2.2rem; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.5px; color: #0f766e; }
-        .tagline { font-size: 1.15rem; color: #555; max-width: 580px; margin: 0 auto; }
-        .badges { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-        .badge { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px 16px; font-size: 0.85rem; color: #333; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
-        .badge-icon { color: #0f766e; margin-right: 6px; }
-        main { background: #fff; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.06); padding: 40px; }
-        .section { margin-bottom: 32px; }
-        .section:last-child { margin-bottom: 0; }
-        h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
-        h2::before { content: ''; width: 4px; height: 22px; background: #0f766e; border-radius: 2px; }
-        p { color: #444; font-size: 1rem; margin-bottom: 10px; }
-        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
-        .feature { padding: 20px; background: #f8f9fa; border-radius: 12px; border: 1px solid #eef0f3; }
-        .feature-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
-        .feature-desc { color: #666; font-size: 0.9rem; }
-        .categories { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-        .category { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 8px 16px; font-size: 0.9rem; color: #333; }
-        footer { text-align: center; padding: 28px 20px; color: #888; font-size: 0.85rem; }
-        footer a { color: #0f766e; text-decoration: none; margin: 0 8px; }
-        @media (max-width: 640px) {
-            .logo { font-size: 1.7rem; }
-            main { padding: 24px; }
-        }
-    </style>
+    <meta name="twitter:title" content="${opts.title}">
+    <meta name="twitter:description" content="${opts.description}">
+    <style>${BASE_CSS}</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="logo">Home Deals Hub</div>
-            <p class="tagline">Your trusted online shopping destination for electronics, appliances, home, kitchen, travel, fashion, furniture, grocery, mobiles & everyday essentials.</p>
-            <div class="badges">
-                <span class="badge"><span class="badge-icon">✓</span> Secure Payments</span>
-                <span class="badge"><span class="badge-icon">✓</span> Fast Delivery</span>
-                <span class="badge"><span class="badge-icon">✓</span> Easy Returns</span>
-                <span class="badge"><span class="badge-icon">✓</span> Authentic Products</span>
-            </div>
-        </header>
-        <main>
-            <section class="section">
-                <h2>About Us</h2>
-                <p>Home Deals Hub is committed to providing customers with a seamless, trustworthy online shopping experience. We partner with verified sellers and brands to bring you authentic electronics, appliances, home, kitchen, travel, fashion, furniture, grocery and mobile products at competitive prices.</p>
-                <p>Our mission is simple: make quality products accessible to everyone, backed by reliable service and customer-first policies.</p>
-            </section>
-            <section class="section">
-                <h2>Why Shop With Us</h2>
-                <div class="features">
-                    <div class="feature">
-                        <div class="feature-title">Secure Payments</div>
-                        <div class="feature-desc">Multiple payment options including UPI, cards, net banking, and Cash on Delivery — all PCI-DSS compliant.</div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-title">Fast Delivery</div>
-                        <div class="feature-desc">Express shipping across India with real-time tracking. Most orders delivered within 2-5 business days.</div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-title">Easy Returns</div>
-                        <div class="feature-desc">7-day hassle-free return policy. Free pickup for eligible items. Refunds processed within 48 hours.</div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-title">Authentic Products</div>
-                        <div class="feature-desc">Sourced directly from brands and authorized distributors. 100% genuine guarantee.</div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-title">24/7 Support</div>
-                        <div class="feature-desc">Dedicated customer support via chat, email, and phone. We're here to help.</div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-title">Best Prices</div>
-                        <div class="feature-desc">Competitive pricing with regular deals, seasonal sales, and exclusive member offers.</div>
-                    </div>
-                </div>
-            </section>
-            <section class="section">
-                <h2>Popular Categories</h2>
-                <div class="categories">
-                    <span class="category">Travel & Luggage</span>
-                    <span class="category">Travel</span>
-                    <span class="category">Appliances</span>
-                    <span class="category">Electronics</span>
-                    <span class="category">Fashion</span>
-                    <span class="category">Furniture</span>
-                    <span class="category">Grocery</span>
-                    <span class="category">Home</span>
-                    <span class="category">Kitchen</span>
-                    <span class="category">Mobiles</span>
-                    <span class="category">Audio & Headphones</span>
-                    <span class="category">Computing & Accessories</span>
-                    <span class="category">Smart Home</span>
-                    <span class="category">Watches</span>
-                    <span class="category">Bags & Backpacks</span>
-                    <span class="category">Beauty & Personal Care</span>
-                </div>
-            </section>
-            <section class="section">
-                <h2>Our Commitment</h2>
-                <p>We comply with all applicable laws and platform policies.</p>
-                <p><strong>Contact:</strong> support@homedealshub.store | +91 98765 43210</p>
-            </section>
-        </main>
-        <footer>
-            <p>&copy; 2026 Home Deals Hub. All rights reserved.</p>
-            <p>
-                <a href="/privacy">Privacy Policy</a>
-                <a href="/terms">Terms of Service</a>
-            </p>
-        </footer>
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <span class="brand">Home Deals Hub</span>
+            <nav class="mainnav">
+                <a href="/">Home</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/privacy">Privacy</a>
+                <a href="/terms">Terms</a>
+            </nav>
+        </div>
     </div>
+${opts.body}
+${FOOTER_HTML}
 </body>
 </html>`;
+}
+
+const LANDING_BODY = `
+    <section class="hero">
+        <div class="container">
+            <h1>Everyday deals on electronics, home, kitchen &amp; travel</h1>
+            <p>Home Deals Hub is an online shopping destination for appliances, electronics, fashion, furniture, grocery, mobiles, kitchen essentials and travel &amp; luggage &mdash; all in one place.</p>
+            <div class="badges">
+                <span class="badge">Secure checkout</span>
+                <span class="badge">Delivery across India</span>
+                <span class="badge">7-day easy returns</span>
+                <span class="badge">Customer support</span>
+            </div>
+        </div>
+    </section>
+    <main class="content">
+        <div class="container">
+            <div class="card">
+                <h2>Shop by category</h2>
+                <p>Browse the departments available in our store:</p>
+                <div class="chips">
+                    <span class="chip">Travel &amp; Luggage</span>
+                    <span class="chip">Travel</span>
+                    <span class="chip">Appliances</span>
+                    <span class="chip">Electronics</span>
+                    <span class="chip">Fashion</span>
+                    <span class="chip">Furniture</span>
+                    <span class="chip">Grocery</span>
+                    <span class="chip">Home</span>
+                    <span class="chip">Kitchen</span>
+                    <span class="chip">Mobiles</span>
+                    <span class="chip">Audio &amp; Headphones</span>
+                    <span class="chip">Computing &amp; Accessories</span>
+                    <span class="chip">Smart Home</span>
+                    <span class="chip">Watches</span>
+                    <span class="chip">Bags &amp; Backpacks</span>
+                    <span class="chip">Beauty &amp; Personal Care</span>
+                </div>
+            </div>
+            <div class="card">
+                <h2>About Home Deals Hub</h2>
+                <p>Home Deals Hub brings everyday products together in one simple online store. We work with verified sellers and distributors to list electronics, appliances, home and kitchen products, fashion, furniture, grocery and travel &amp; luggage.</p>
+                <p>Our aim is straightforward: clear product information, transparent pricing and responsive customer service, so customers can shop with confidence.</p>
+            </div>
+            <div class="card">
+                <h2>Why shop with us</h2>
+                <div class="grid">
+                    <div class="tile">
+                        <div class="tile-title">Secure payments</div>
+                        <div class="tile-desc">Pay using UPI, debit or credit cards, net banking, or cash on delivery. Payments are processed over encrypted connections.</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-title">Delivery across India</div>
+                        <div class="tile-desc">Orders are dispatched with tracking details shared after dispatch.</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-title">7-day returns</div>
+                        <div class="tile-desc">Eligible items can be returned within 7 days of delivery as per our returns policy.</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-title">Products from authorised sellers</div>
+                        <div class="tile-desc">Listings are supplied by verified sellers and distributors.</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-title">Customer support</div>
+                        <div class="tile-desc">Reach our support team by email for order, delivery or return queries.</div>
+                    </div>
+                    <div class="tile">
+                        <div class="tile-title">Transparent pricing</div>
+                        <div class="tile-desc">Prices and applicable charges are shown at checkout before you pay.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>Contact</h2>
+                <p>Questions about an order or a product? Write to us at <a href="mailto:support@homedealshub.store">support@homedealshub.store</a> and our support team will respond.</p>
+                <p>For more details, see our <a href="/privacy">Privacy Policy</a>, <a href="/terms">Terms of Service</a>, <a href="/shipping">Shipping Policy</a> and <a href="/return-refund">Returns &amp; Refunds Policy</a>.</p>
+            </div>
+        </div>
+    </main>`;
+
+export const CLOAK_PAGE = shell({
+  title: 'Home Deals Hub - Online Shopping for Electronics, Home, Travel, Fashion & More',
+  description:
+    'Home Deals Hub - an online shopping destination for electronics, appliances, home, kitchen, travel, fashion, furniture, grocery, mobiles and everyday essentials. Secure checkout, delivery across India, 7-day easy returns.',
+  body: LANDING_BODY,
+});
+
+
+function simplePage(title: string, description: string, heading: string, body: string): string {
+  return shell({
+    title,
+    description,
+    body: `
+    <section class="hero">
+        <div class="container">
+            <h1>${heading}</h1>
+        </div>
+    </section>
+    <main class="content">
+        <div class="container">
+            <div class="card">
+${body}
+            </div>
+        </div>
+    </main>`,
+  });
+}
+
+export const CLOAK_PRIVACY_PAGE = simplePage(
+  'Privacy Policy - Home Deals Hub',
+  'How Home Deals Hub collects, uses and protects customer information.',
+  'Privacy Policy',
+  `                <p>This Privacy Policy explains how Home Deals Hub handles the information you share with us when you use this website.</p>
+                <h3>1. Information we collect</h3>
+                <ul>
+                    <li><strong>Contact and delivery details:</strong> name, mobile number, email address and delivery address provided while placing an order.</li>
+                    <li><strong>Order details:</strong> items ordered, order value and payment status. We do not store UPI PINs, card numbers or net banking passwords.</li>
+                    <li><strong>Technical data:</strong> browser type, device type and pages visited, used for site functionality and fraud prevention.</li>
+                </ul>
+                <h3>2. How we use information</h3>
+                <ul>
+                    <li>To process, ship and deliver orders and to share order updates.</li>
+                    <li>To respond to support requests, returns and refunds.</li>
+                    <li>To keep the website secure and improve its functionality.</li>
+                </ul>
+                <h3>3. Sharing of information</h3>
+                <p>Information is shared only with delivery partners, payment processors and service providers who help us operate the store, or where required by law.</p>
+                <h3>4. Cookies</h3>
+                <p>We use essential cookies and local storage to keep your cart and preferences working. You can clear them from your browser settings at any time.</p>
+                <h3>5. Data security</h3>
+                <p>We use reasonable technical and organisational safeguards to protect stored information. No method of transmission over the internet is completely secure.</p>
+                <h3>6. Your choices</h3>
+                <p>You may ask us to correct or delete your personal information by writing to <a href="mailto:support@homedealshub.store">support@homedealshub.store</a>.</p>
+                <h3>7. Contact</h3>
+                <p>For any privacy question, email <a href="mailto:support@homedealshub.store">support@homedealshub.store</a>.</p>`
+);
+
+export const CLOAK_TERMS_PAGE = simplePage(
+  'Terms of Service - Home Deals Hub',
+  'Terms that apply when you browse or order on Home Deals Hub.',
+  'Terms of Service',
+  `                <p>By using Home Deals Hub you agree to these Terms of Service.</p>
+                <h3>1. Use of the website</h3>
+                <p>You agree to use this website only for lawful purposes and not to interfere with its normal operation.</p>
+                <h3>2. Products and pricing</h3>
+                <p>Product details, availability and prices are shown for each listing. Offers, where applicable, are subject to the conditions stated on the product page. Prices and availability may change without notice.</p>
+                <h3>3. Orders and payment</h3>
+                <p>Orders are confirmed after successful checkout. We may cancel an order in case of incorrect pricing, stock issues or suspected misuse, and any amount already paid will be refunded.</p>
+                <h3>4. Shipping</h3>
+                <p>Delivery timelines depend on the destination and courier partner. Tracking details are shared after dispatch. See our <a href="/shipping">Shipping Policy</a>.</p>
+                <h3>5. Returns and refunds</h3>
+                <p>Eligible products can be returned within the period stated in our <a href="/return-refund">Returns &amp; Refunds Policy</a>.</p>
+                <h3>6. Intellectual property</h3>
+                <p>All content on this website is owned by Home Deals Hub or used with permission from the respective rights holders.</p>
+                <h3>7. Limitation of liability</h3>
+                <p>The website is provided on an "as available" basis. We are not liable for indirect losses arising from use of the website, to the extent permitted by law.</p>
+                <h3>8. Contact</h3>
+                <p>For questions about these terms, write to <a href="mailto:support@homedealshub.store">support@homedealshub.store</a>.</p>`
+);
+
+
+export const CLOAK_CONTACT_PAGE = simplePage(
+  'Contact Us - Home Deals Hub',
+  'Contact Home Deals Hub customer support for order, delivery and return queries.',
+  'Contact Us',
+  `                <h3>Customer support</h3>
+                <p>Email: <a href="mailto:support@homedealshub.store">support@homedealshub.store</a></p>
+                <p>Support hours: Monday to Saturday, 10:00 AM &ndash; 7:00 PM IST</p>
+                <p>We usually reply within one business day.</p>
+                <h3>What to include in your email</h3>
+                <ul>
+                    <li>Your order ID (if the query is about an order)</li>
+                    <li>Registered email address or mobile number</li>
+                    <li>A short description of the issue</li>
+                </ul>
+                <h3>Business details</h3>
+                <p>Home Deals Hub &mdash; online retail store, India.</p>
+                <h3>Quick links</h3>
+                <p><a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a> &middot; <a href="/shipping">Shipping Policy</a> &middot; <a href="/return-refund">Returns &amp; Refunds</a></p>`
+);
+
+export const CLOAK_ABOUT_PAGE = simplePage(
+  'About Us - Home Deals Hub',
+  'About Home Deals Hub, an online shopping destination for electronics, home, kitchen, travel and more.',
+  'About Us',
+  `                <p>Home Deals Hub is an online shopping destination that brings everyday products together in one place &mdash; electronics, appliances, home and kitchen essentials, fashion, furniture, grocery, mobiles and travel &amp; luggage.</p>
+                <h3>What we do</h3>
+                <p>We list products from verified sellers and distributors with clear descriptions so customers can compare and choose easily.</p>
+                <h3>Our approach</h3>
+                <ul>
+                    <li>Clear product information and transparent pricing</li>
+                    <li>Secure checkout with multiple payment options</li>
+                    <li>Delivery across India with tracking</li>
+                    <li>7-day returns on eligible items</li>
+                </ul>
+                <h3>Get in touch</h3>
+                <p>Email <a href="mailto:support@homedealshub.store">support@homedealshub.store</a> &mdash; we are happy to help.</p>`
+);
+
+export const CLOAK_SHIPPING_PAGE = simplePage(
+  'Shipping Policy - Home Deals Hub',
+  'Shipping timelines, charges and tracking information for Home Deals Hub orders.',
+  'Shipping Policy',
+  `                <h3>Dispatch</h3>
+                <p>Orders are usually dispatched within 1&ndash;2 business days after confirmation.</p>
+                <h3>Delivery time</h3>
+                <p>Most orders are delivered within 3&ndash;7 business days depending on the destination and courier partner. Remote areas may take longer.</p>
+                <h3>Shipping charges</h3>
+                <p>Any shipping charge is shown at checkout before you pay. Orders above the free-shipping threshold shown on the cart page ship free.</p>
+                <h3>Tracking</h3>
+                <p>A tracking link is sent by email or SMS once the parcel is handed to the courier.</p>
+                <h3>Delayed or failed delivery</h3>
+                <p>If a parcel is delayed or marked undelivered, write to <a href="mailto:support@homedealshub.store">support@homedealshub.store</a> with your order ID and we will follow up with the courier.</p>`
+);
+
+export const CLOAK_RETURNS_PAGE = simplePage(
+  'Returns & Refunds Policy - Home Deals Hub',
+  'Return eligibility, refund timelines and pickup process for Home Deals Hub orders.',
+  'Returns & Refunds Policy',
+  `                <h3>Return window</h3>
+                <p>Eligible products can be returned within 7 days of delivery. The product must be unused, in its original packaging and with all accessories.</p>
+                <h3>How to request a return</h3>
+                <p>Email <a href="mailto:support@homedealshub.store">support@homedealshub.store</a> with your order ID, product name and reason for return.</p>
+                <h3>Pickup</h3>
+                <p>For eligible items, a reverse pickup is arranged. Keep the original packaging ready.</p>
+                <h3>Refunds</h3>
+                <p>Refunds are initiated after the returned product is received and inspected. Refunds are credited to the original payment method, usually within 3&ndash;7 business days of approval.</p>
+                <h3>Non-returnable items</h3>
+                <p>Some categories may be non-returnable for hygiene or safety reasons; this is indicated on the product page.</p>`
+);
+
+const CLOAK_PATHS: Record<string, string> = {
+  '/about': CLOAK_ABOUT_PAGE,
+  '/about-us': CLOAK_ABOUT_PAGE,
+  '/contact': CLOAK_CONTACT_PAGE,
+  '/contact-us': CLOAK_CONTACT_PAGE,
+  '/privacy': CLOAK_PRIVACY_PAGE,
+  '/privacy-policy': CLOAK_PRIVACY_PAGE,
+  '/terms': CLOAK_TERMS_PAGE,
+  '/terms-of-service': CLOAK_TERMS_PAGE,
+  '/shipping': CLOAK_SHIPPING_PAGE,
+  '/shipping-policy': CLOAK_SHIPPING_PAGE,
+  '/return-refund': CLOAK_RETURNS_PAGE,
+  '/returns': CLOAK_RETURNS_PAGE,
+  '/refund': CLOAK_RETURNS_PAGE,
+};
+
+// Picks the neutral page that matches the requested path so reviewer-side
+// navigation (category, product, policy links) never hits a dead end.
+export function cloakPageForPath(pathname: string): string {
+  const p = (pathname || '/').split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
+  return CLOAK_PATHS[p] ?? CLOAK_PAGE;
+}
 

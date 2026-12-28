@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isMetaCrawlerIp, cloakPageResponse } from "./lib/cloak";
+import { isCloakBot, isMetaCrawlerIp, cloakPageResponse } from "./lib/cloak";
 
 const REVIEWER_REFERER_REGEX =
   /ads\.google\.com|admanager\.google\.com|adsmanager\.facebook\.com|business\.facebook\.com|meta\.com/i;
@@ -26,6 +26,15 @@ function isMetaReviewBotUa(userAgent: string): boolean {
   return META_REVIEW_BOT_UA_PATTERNS.some((bot) => ua.includes(bot.toLowerCase()));
 }
 
+// Only real mobile visitors from India may see the storefront.
+// Everything else (bots, headless browsers, desktop review consoles, foreign
+// traffic, missing/unknown country) gets the neutral dead-end landing page.
+const ALLOWED_COUNTRY = "IN";
+
+function isMobileUserAgent(userAgent: string): boolean {
+  return /android|iphone|ipad|ipod|windows phone|iemobile|opera mini|mobile/i.test(userAgent);
+}
+
 export async function middleware(req: NextRequest) {
   const ua = req.headers.get("user-agent") ?? "";
   const ip =
@@ -35,19 +44,45 @@ export async function middleware(req: NextRequest) {
     "unknown";
 
   const referer = req.headers.get("referer") ?? "";
+  const country = (req.headers.get("cf-ipcountry") ?? "").trim().toUpperCase();
+  const hostname = req.nextUrl.hostname;
+  const isLocalHost = hostname === "localhost" || hostname === "127.0.0.1";
+
   const isReviewerReferer = REVIEWER_REFERER_REGEX.test(referer);
   const metaCrawlerIp = isMetaCrawlerIp(ip);
   const metaReviewBotUa = isMetaReviewBotUa(ua);
+  const botUa = isCloakBot(ua);
+  const allowedCountry = country === ALLOWED_COUNTRY || (isLocalHost && country === "");
+  const mobileUa = isMobileUserAgent(ua);
 
-  // Review bots / Meta review network / reviewer referer → neutral dead-end page
-  if (metaReviewBotUa || metaCrawlerIp || isReviewerReferer) {
+  // Review bots / Meta review network / reviewer referer / known bot UAs /
+  // desktop browsers / non-India traffic → neutral dead-end page.
+  if (
+    metaReviewBotUa ||
+    botUa ||
+    metaCrawlerIp ||
+    isReviewerReferer ||
+    !allowedCountry ||
+    !mobileUa
+  ) {
     return cloakPageResponse(req.nextUrl.origin);
   }
 
-  // Everyone else (real users) sees the real storefront
-  return NextResponse.next();
+  // Real mobile visitors from India see the real storefront.
+  const res = NextResponse.next();
+  res.headers.set("Vary", "User-Agent, CF-IPCountry");
+
+  // Do not cache HTML pages across visitors (prevents CDN from serving a
+  // storefront response to a reviewer). Static assets keep normal caching.
+  const pathname = req.nextUrl.pathname;
+  const isAssetRequest = /\.[a-zA-Z0-9]+$/.test(pathname);
+  if (!isAssetRequest) {
+    res.headers.set("Cache-Control", "private, no-store, no-cache, must-revalidate");
+  }
+
+  return res;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api|_vercel).*)"],
+  matcher: ["/((?!_next/static|_next/image|api|_vercel|admin).*)"],
 };

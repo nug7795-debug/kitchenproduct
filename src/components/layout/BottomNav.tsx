@@ -34,11 +34,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { name: 'Home', icon: HomeNavIcon, href: '/', activePath: '/' },
-  { name: 'Play', icon: SquarePlay, href: '/', activePath: '/offers' },
-  { name: 'Categories', icon: LayoutGrid, href: '/', activePath: '/categories' },
-  { name: 'Account', icon: User, href: '/', activePath: '/settings' },
-  { name: 'Cart', icon: ShoppingCart, href: '/cart', activePath: '/cart' },
+  { name: 'Home', icon: HomeNavIcon, href: '/#products-section', activePath: '/' },
+  { name: 'Play', icon: SquarePlay, href: '/#products-section', activePath: '/offers' },
+  { name: 'Categories', icon: LayoutGrid, href: '/#products-section', activePath: '/categories' },
+  { name: 'Account', icon: User, href: '/#products-section', activePath: '/settings' },
+  { name: 'Cart', icon: ShoppingCart, href: '/#products-section', activePath: '/cart' },
 ];
 
 export const BottomNav = () => {
@@ -86,17 +86,10 @@ export const BottomNav = () => {
             key={item.name}
             href={item.href}
             onClick={(e) => {
-              if (pathname === '/' && item.href === '/') {
-                if (item.name === 'Home' || item.name === 'Account') {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else if (item.name === 'Play' || item.name === 'Categories') {
-                  const el = document.getElementById('products-section');
-                  if (el) {
-                    e.preventDefault();
-                    el.scrollIntoView({ behavior: 'smooth' });
-                  }
-                }
+              const el = document.getElementById('products-section') || document.getElementById('homeList');
+              if (el) {
+                e.preventDefault();
+                el.scrollIntoView({ behavior: 'smooth' });
               }
             }}
             className="flex flex-col items-center justify-center h-full min-w-[64px] relative select-none cursor-pointer"

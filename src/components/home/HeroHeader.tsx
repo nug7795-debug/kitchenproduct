@@ -112,7 +112,7 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
       <div className="relative top-image-full w-full max-w-[520px] mx-auto p-0 leading-none bg-white overflow-hidden">
         <img
           id="topImage"
-          src="/banners/home_top_header_party.png"
+          src="/banners/home_top_header_party.png?v=2"
           alt="Header"
           width={576}
           height={374}
@@ -122,6 +122,15 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
           draggable={false}
           className="w-full h-auto block select-none pointer-events-none"
         />
+
+        {/* Clean location text inside translucent location pill */}
+        <span
+          aria-hidden="true"
+          className="absolute left-[11%] right-[35%] top-[34.2%] text-[10.5px] leading-none truncate pointer-events-none"
+        >
+          <strong className="font-bold text-[#111827]">Location not set</strong>{' '}
+          <span className="font-semibold text-[#1d4ed8]">Select delivery location</span>
+        </span>
 
         {/* Clean placeholder inside white search bar */}
         <span

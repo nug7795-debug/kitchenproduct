@@ -45,7 +45,7 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/fk_logo.jpg" type="image/jpeg" />
         <link rel="apple-touch-icon" href="/fk_logo.jpg" />
         {/* Preload critical above-the-fold header & hero banner images for instant rendering */}
-        <link rel="preload" href="/banners/home_top_header_winter.webp?v=2" as="image" />
+        <link rel="preload" href="/banners/home_top_header_party.png" as="image" />
         <link rel="preload" href="/banners/maha_home_sale_banner.webp" as="image" />
         <link rel="preload" href="/wow_ref_badge.png" as="image" />
         <link rel="preload" href="/fa_62673a.png" as="image" />

@@ -355,22 +355,66 @@ iframe[title*="Netlify"],
   }
 }
 
-@keyframes balloonFloat {
-  0%, 100% {
-    transform: translateY(0px) rotate(-2deg);
+@keyframes balloonRiseLeft {
+  0% {
+    transform: translate(0px, 235px) rotate(-4deg) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
   }
   50% {
-    transform: translateY(-6px) rotate(2deg);
+    transform: translate(12px, 95px) rotate(4deg) scale(1);
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-10px, -65px) rotate(-3deg) scale(0.96);
+    opacity: 0;
   }
 }
-.balloon-float-slow {
-  animation: balloonFloat 3.4s ease-in-out infinite;
+
+@keyframes balloonRiseRight {
+  0% {
+    transform: translate(0px, 235px) rotate(4deg) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-14px, 90px) rotate(-4deg) scale(1);
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(10px, -65px) rotate(3deg) scale(0.96);
+    opacity: 0;
+  }
 }
-.balloon-float-med {
-  animation: balloonFloat 2.8s ease-in-out infinite 0.5s;
+
+.balloon-rise-1 {
+  animation: balloonRiseLeft 6s ease-in-out infinite;
 }
-.balloon-float-fast {
-  animation: balloonFloat 3.1s ease-in-out infinite 1.1s;
+.balloon-rise-2 {
+  animation: balloonRiseRight 6.8s ease-in-out infinite 1.4s;
+  opacity: 0;
+}
+.balloon-rise-3 {
+  animation: balloonRiseLeft 5.8s ease-in-out infinite 2.6s;
+  opacity: 0;
+}
+.balloon-rise-4 {
+  animation: balloonRiseRight 6.4s ease-in-out infinite 0.8s;
+  opacity: 0;
+}
+.balloon-rise-5 {
+  animation: balloonRiseLeft 5.5s ease-in-out infinite 3.5s;
+  opacity: 0;
 }
 .fk-loader-screen .loader-text {
   font-weight: bold;

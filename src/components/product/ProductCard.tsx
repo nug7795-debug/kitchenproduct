@@ -27,6 +27,17 @@ const getProductTag = (productId?: string | number) => {
   return PRODUCT_TAGS[Math.abs(hash) % PRODUCT_TAGS.length];
 };
 
+const STAR_COUNTS = [4, 5, 3, 4, 5, 4, 3] as const;
+
+const getProductStarCount = (productId?: string | number) => {
+  let hash = 0;
+  const idStr = String(productId || '1');
+  for (let i = 0; i < idStr.length; i++) {
+    hash = idStr.charCodeAt(i) * 31 + ((hash << 5) - hash);
+  }
+  return STAR_COUNTS[Math.abs(hash) % STAR_COUNTS.length];
+};
+
 const FilledStar = () => (
   <svg viewBox="0 0 16 16" className="w-[11px] h-[11px] fill-[#26a541] shrink-0" aria-hidden="true">
     <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
@@ -62,6 +73,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
   const offerPrice = displaySalePrice;
   const productTag = getProductTag(id);
+  const starCount = getProductStarCount(id);
 
   return (
     <Link
@@ -137,12 +149,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
       {/* Rating & Assured Row at Bottom */}
       <div className="rating-row flex items-center justify-between gap-[4px] mt-auto pt-[2px] min-w-0 w-full">
-        <span className="stars flex items-center gap-[1px] shrink-0" aria-label="4 out of 5 stars">
-          <FilledStar />
-          <FilledStar />
-          <FilledStar />
-          <FilledStar />
-          <OutlineStar />
+        <span className="stars flex items-center gap-[1px] shrink-0" aria-label={`${starCount} out of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((star) =>
+            star <= starCount ? <FilledStar key={star} /> : <OutlineStar key={star} />
+          )}
         </span>
         <img
           src="/fa_62673a.png"

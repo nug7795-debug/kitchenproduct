@@ -136,7 +136,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       </div>
 
       {/* Rating & Assured Row at Bottom */}
-      <div className="rating-row flex items-center flex-wrap gap-[4px] mt-auto pt-[2px] min-w-0 max-w-full">
+      <div className="rating-row flex items-center justify-between gap-[4px] mt-auto pt-[2px] min-w-0 w-full">
         <span className="stars flex items-center gap-[1px] shrink-0" aria-label="4 out of 5 stars">
           <FilledStar />
           <FilledStar />
@@ -151,7 +151,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           height={32}
           loading="lazy"
           decoding="async"
-          className="assured h-[14px] ml-[2px] max-w-[55px] w-auto object-contain inline-block shrink-0"
+          className="assured h-[15px] ml-auto max-w-[60px] w-auto object-contain inline-block shrink-0"
         />
       </div>
     </Link>

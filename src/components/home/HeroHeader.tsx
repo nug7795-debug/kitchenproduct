@@ -211,13 +211,63 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
           <circle cx="196" cy="22" r="18" fill="#fde047" fillOpacity="0.2" />
           <circle cx="330" cy="44" r="28" fill="#ffffff" fillOpacity="0.14" />
           <circle cx="468" cy="30" r="22" fill="#38bdf8" fillOpacity="0.18" />
-          <circle cx="124" cy="118" r="14" fill="#fde047" fillOpacity="0.22" />
-          <circle cx="408" cy="136" r="16" fill="#ffffff" fillOpacity="0.22" />
           <rect x="78" y="88" width="9" height="4" rx="2" transform="rotate(-24 78 88)" fill="#fde047" fillOpacity="0.7" />
           <rect x="262" y="76" width="10" height="4" rx="2" transform="rotate(32 262 76)" fill="#38bdf8" fillOpacity="0.7" />
           <rect x="372" y="82" width="8" height="4" rx="2" transform="rotate(-18 372 82)" fill="#ffffff" fillOpacity="0.75" />
           <rect x="442" y="106" width="9" height="4" rx="2" transform="rotate(22 442 106)" fill="#fde047" fillOpacity="0.75" />
-          <circle cx="412" cy="196" r="10" fill="#38bdf8" fillOpacity="0.55" />
+
+          {/* Balloon 1: Yellow smiley balloon with party hat under Flipkart card */}
+          <g className="balloon-float-slow" style={{ transformOrigin: '88px 82px' }}>
+            <path d="M88 104 Q82 114 91 122 Q96 128 87 136" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            <ellipse cx="88" cy="82" rx="18" ry="22" fill="#fde047" stroke="#ca8a04" strokeWidth="1.4" />
+            <ellipse cx="82" cy="74" rx="4" ry="7" fill="#fef9c3" opacity="0.7" transform="rotate(-18 82 74)" />
+            {/* Party hat */}
+            <polygon points="88,48 79,63 97,63" fill="#ec4899" stroke="#9d174d" strokeWidth="1.2" />
+            <line x1="83" y1="57" x2="93" y2="57" stroke="#fde047" strokeWidth="2" />
+            <circle cx="88" cy="48" r="2.2" fill="#fde047" />
+            {/* Smiley face */}
+            <circle cx="82" cy="80" r="1.8" fill="#111827" />
+            <circle cx="94" cy="80" r="1.8" fill="#111827" />
+            <path d="M82 86 Q88 92 94 86" stroke="#111827" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          </g>
+
+          {/* Balloon 2: Big glossy pink balloon between Flipkart & Value 365 */}
+          <g className="balloon-float-med" style={{ transformOrigin: '140px 92px' }}>
+            <path d="M140 118 Q147 128 136 138 Q131 144 142 152" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            <ellipse cx="140" cy="92" rx="22" ry="26" fill="#f9a8d4" stroke="#db2777" strokeWidth="1.5" />
+            <ellipse cx="132" cy="81" rx="5" ry="9" fill="#ffffff" opacity="0.55" transform="rotate(-20 132 81)" />
+            <polygon points="137,118 143,118 140,122" fill="#db2777" />
+          </g>
+
+          {/* Balloon 3: Yellow smiley balloon with party hat between Value 365 & Travel */}
+          <g className="balloon-float-fast" style={{ transformOrigin: '258px 66px' }}>
+            <path d="M258 88 Q265 98 255 108 Q250 114 260 122" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            <ellipse cx="258" cy="66" rx="18" ry="22" fill="#fde047" stroke="#ca8a04" strokeWidth="1.4" />
+            <ellipse cx="252" cy="58" rx="4" ry="7" fill="#fef9c3" opacity="0.7" transform="rotate(-18 252 58)" />
+            {/* Party hat */}
+            <polygon points="258,32 249,47 267,47" fill="#f43f5e" stroke="#9f1239" strokeWidth="1.2" />
+            <line x1="253" y1="41" x2="263" y2="41" stroke="#fde047" strokeWidth="2" />
+            <circle cx="258" cy="32" r="2.2" fill="#38bdf8" />
+            {/* Smiley face */}
+            <circle cx="252" cy="64" r="1.8" fill="#111827" />
+            <circle cx="264" cy="64" r="1.8" fill="#111827" />
+            <path d="M252 70 Q258 76 264 70" stroke="#111827" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          </g>
+
+          {/* Balloon 4: Cyan/blue glossy balloon near Grocery & location bar */}
+          <g className="balloon-float-slow" style={{ transformOrigin: '382px 94px' }}>
+            <path d="M382 117 Q375 127 386 136 Q392 142 380 150" stroke="#0369a1" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            <ellipse cx="382" cy="94" rx="19" ry="23" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.5" />
+            <ellipse cx="375" cy="84" rx="4.5" ry="8" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 375 84)" />
+            <polygon points="379,117 385,117 382,121" fill="#0284c7" />
+          </g>
+
+          {/* Balloon 5: Small blue balloon floating near Home category */}
+          <g className="balloon-float-med" style={{ transformOrigin: '412px 194px' }}>
+            <path d="M412 208 Q408 216 415 222" stroke="#0369a1" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+            <ellipse cx="412" cy="194" rx="12" ry="14" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.3" />
+            <ellipse cx="408" cy="188" rx="3" ry="5" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 408 188)" />
+          </g>
         </svg>
 
         {/* Row 1: 4 Service Cards */}

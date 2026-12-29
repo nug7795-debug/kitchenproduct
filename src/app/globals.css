@@ -354,6 +354,24 @@ iframe[title*="Netlify"],
     opacity: 0.8;
   }
 }
+
+@keyframes balloonFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+.balloon-float-slow {
+  animation: balloonFloat 3.4s ease-in-out infinite;
+}
+.balloon-float-med {
+  animation: balloonFloat 2.8s ease-in-out infinite 0.5s;
+}
+.balloon-float-fast {
+  animation: balloonFloat 3.1s ease-in-out infinite 1.1s;
+}
 .fk-loader-screen .loader-text {
   font-weight: bold;
   color: #fff;

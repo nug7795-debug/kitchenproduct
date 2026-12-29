@@ -123,10 +123,23 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
           className="w-full h-auto block select-none pointer-events-none"
         />
 
+        {/* Foreground UI Cutout (cards, location pill, search bar, category icons) above balloons */}
+        <img
+          src="/banners/home_top_header_party_fg.png"
+          alt=""
+          aria-hidden="true"
+          width={576}
+          height={374}
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          className="absolute inset-0 z-20 w-full h-full block select-none pointer-events-none"
+        />
+
         {/* Clean location text inside translucent location pill */}
         <span
           aria-hidden="true"
-          className="absolute left-[11%] right-[35%] top-[34.2%] text-[10.5px] leading-none truncate pointer-events-none"
+          className="absolute z-30 left-[11%] right-[35%] top-[34.2%] text-[10.5px] leading-none truncate pointer-events-none"
         >
           <strong className="font-bold text-[#111827]">Location not set</strong>{' '}
           <span className="font-semibold text-[#1d4ed8]">Select delivery location</span>
@@ -135,17 +148,17 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
         {/* Clean placeholder inside white search bar */}
         <span
           aria-hidden="true"
-          className="absolute left-[17%] top-[55.5%] text-[13px] font-normal text-[#6b7280] pointer-events-none"
+          className="absolute z-30 left-[17%] top-[55.5%] text-[13px] font-normal text-[#6b7280] pointer-events-none"
         >
           Search for Products
         </span>
 
-        {/* Rising Party Balloons Animation Overlay */}
+        {/* Rising Party Balloons Animation Overlay (behind foreground cards, search bar & icons) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 520 260"
           preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
+          className="absolute inset-0 z-10 w-full h-full pointer-events-none"
         >
           <g className="balloon-rise-1">
             <path d="M78 44 Q72 54 81 62 Q86 68 77 76" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />

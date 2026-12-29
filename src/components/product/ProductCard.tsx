@@ -78,27 +78,27 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   return (
     <Link
       href={`/product/${id}`}
-      className="item flex flex-col w-full h-full text-left bg-white p-[8px] rounded-[6px] shadow-[0_1px_3px_rgba(0,0,0,0.1)] active:shadow-[0_2px_8px_rgba(0,0,0,0.15)] cursor-pointer overflow-hidden select-none transition-shadow duration-150 min-w-0"
+      className="item flex flex-col w-full h-full text-left bg-white p-0 rounded-none cursor-pointer overflow-hidden select-none min-w-0"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
       {/* Product Image Wrapper */}
-      <div className="img-wrap w-full h-[120px] flex items-center justify-center mb-[6px] overflow-hidden">
+      <div className="img-wrap w-full h-[155px] flex items-center justify-center mb-0 overflow-hidden bg-white">
         <img
           src={imageUrl}
           alt={name}
           srcSet={buildMediaSrcSet(imageUrl)}
-          sizes="(max-width: 520px) 50vw, 240px"
-          width={240}
-          height={240}
+          sizes="(max-width: 520px) 50vw, 260px"
+          width={260}
+          height={260}
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="max-w-full max-h-full w-auto h-auto object-contain"
+          className="w-full h-full object-contain"
         />
       </div>
 
       {/* Product Details */}
-      <div className="details flex flex-col flex-1 w-full min-w-0">
+      <div className="details flex flex-col flex-1 w-full min-w-0 px-[8px] pt-[4px] pb-[8px]">
         {/* Title */}
         <div className="title text-[12px] font-medium text-[#212121] leading-[1.35] line-clamp-2 mb-[4px] break-words">
           {name}
@@ -148,7 +148,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       </div>
 
       {/* Rating & Assured Row at Bottom */}
-      <div className="rating-row flex items-center justify-between gap-[4px] mt-auto pt-[2px] min-w-0 w-full">
+      <div className="rating-row flex items-center justify-between gap-[4px] mt-auto pt-[2px] px-[8px] pb-[8px] min-w-0 w-full">
         <span className="stars flex items-center gap-[1px] shrink-0" aria-label={`${starCount} out of 5 stars`}>
           {[1, 2, 3, 4, 5].map((star) =>
             star <= starCount ? <FilledStar key={star} /> : <OutlineStar key={star} />

@@ -77,7 +77,7 @@ export const StorefrontView = ({
 
       {/* Product Grid */}
       <div className="bg-[#f1f3f6] pb-2" id="products-section">
-        <div className="w-full max-w-[520px] mx-auto bg-white px-[14px] pt-[10px] pb-[8px] flex items-center justify-between select-none">
+        <div className="w-full max-w-[520px] mx-auto bg-white px-[14px] pt-[10px] pb-[8px] flex items-center justify-between select-none border-b border-[#e5e7eb]">
           <h2 className="text-[16px] font-bold text-[#111827] tracking-tight">
             Suggested For You
           </h2>
@@ -112,7 +112,7 @@ export const StorefrontView = ({
           </div>
         ) : (
           <>
-            <div className="list grid grid-cols-2 gap-[6px] px-[6px] pt-[2px] pb-[6px] max-w-[520px] mx-auto w-full" id="homeList">
+            <div className="list grid grid-cols-2 gap-[1px] bg-[#e5e7eb] p-0 max-w-[520px] mx-auto w-full" id="homeList">
               {displayedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

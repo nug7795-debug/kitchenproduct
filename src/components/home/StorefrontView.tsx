@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { HeroHeader } from './HeroHeader';
 import { ProductCard } from '../product/ProductCard';
 import type { StorefrontCategory } from '../../lib/storefront-server';
@@ -77,6 +77,23 @@ export const StorefrontView = ({
 
       {/* Product Grid */}
       <div className="bg-[#f1f3f6] pb-2" id="products-section">
+        <div className="w-full max-w-[520px] mx-auto bg-white px-[14px] pt-[10px] pb-[8px] flex items-center justify-between select-none">
+          <h2 className="text-[16px] font-bold text-[#111827] tracking-tight">
+            Suggested For You
+          </h2>
+          <button
+            type="button"
+            aria-label="View suggested products"
+            onClick={() => {
+              const el = document.getElementById('homeList');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="w-[36px] h-[24px] rounded-full bg-[#212121] text-white flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+          >
+            <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+          </button>
+        </div>
+
         {displayedProducts.length === 0 ? (
           <div className="max-w-[520px] mx-auto px-3 py-8">
             <div className="bg-white rounded-xl p-6 text-center shadow-xs border border-slate-100 space-y-3">
@@ -95,7 +112,7 @@ export const StorefrontView = ({
           </div>
         ) : (
           <>
-            <div className="list grid grid-cols-2 gap-[6px] p-[6px] max-w-[520px] mx-auto w-full" id="homeList">
+            <div className="list grid grid-cols-2 gap-[6px] px-[6px] pt-[2px] pb-[6px] max-w-[520px] mx-auto w-full" id="homeList">
               {displayedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { buildMediaSrcSet, proxyStorageUrl } from '../../lib/image-url';
-import { formatOfferTimerColon, useSharedOfferTimer } from '../../lib/offer-timer';
+import { useSharedOfferTimer } from '../../lib/offer-timer';
 
 interface ProductCardProps {
   product: any;
@@ -39,7 +39,7 @@ const getProductStarCount = (productId?: string | number) => {
   return STAR_COUNTS[Math.abs(hash) % STAR_COUNTS.length];
 };
 
-const SOUND_BOX_KEYWORDS = [
+const PROMO_COUNTDOWN_KEYWORDS = [
   'speaker',
   'loudspeaker',
   'soundbar',
@@ -51,21 +51,34 @@ const SOUND_BOX_KEYWORDS = [
   'home theater',
   'home theatre',
   'boombox',
+  'trolley',
+  'luggage',
+  'suitcase',
+  'cabin pro',
+  'duffel',
 ];
 
-const SOUND_BOX_EXCLUDES = ['earbud', 'tws', 'neckband', 'smart google tv', 'led smart'];
+const PROMO_COUNTDOWN_EXCLUDES = ['earbud', 'tws', 'neckband', 'smart google tv', 'led smart'];
 
-export const isSoundBoxProduct = (prod: any): boolean => {
+export const hasTopCountdownBadge = (prod: any): boolean => {
   const text = `${prod?.name || ''} ${prod?.slug || ''}`.toLowerCase();
   if (!text.trim()) return false;
-  if (SOUND_BOX_EXCLUDES.some((ex) => text.includes(ex))) return false;
+  if (PROMO_COUNTDOWN_EXCLUDES.some((ex) => text.includes(ex))) return false;
   if (text.includes('hisense tv')) return false;
-  return SOUND_BOX_KEYWORDS.some((kw) => text.includes(kw));
+  return PROMO_COUNTDOWN_KEYWORDS.some((kw) => text.includes(kw));
 };
 
-const SoundBoxCountdownBadge = () => {
+const formatOfferTimerHMS = (seconds: number): string => {
+  const safeSeconds = seconds <= 0 ? 15 * 60 : seconds;
+  const hrs = Math.floor(safeSeconds / 3600);
+  const mins = Math.floor((safeSeconds % 3600) / 60);
+  const secs = safeSeconds % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const ProductCountdownBadge = () => {
   const timeLeft = useSharedOfferTimer();
-  const display = timeLeft === null ? '--:--' : formatOfferTimerColon(timeLeft, true);
+  const display = timeLeft === null ? '--:--:--' : formatOfferTimerHMS(timeLeft);
 
   return (
     <div className="w-full flex justify-center pt-[6px] px-[6px] pb-[2px]">
@@ -117,7 +130,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const offerPrice = displaySalePrice;
   const productTag = getProductTag(id);
   const starCount = getProductStarCount(id);
-  const isSoundBox = isSoundBoxProduct(product);
+  const showTopCountdown = hasTopCountdownBadge(product);
 
   return (
     <Link
@@ -125,10 +138,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       className="item flex flex-col w-full h-full text-left bg-white p-0 rounded-none cursor-pointer overflow-hidden select-none min-w-0"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
-      {isSoundBox && <SoundBoxCountdownBadge />}
+      {showTopCountdown && <ProductCountdownBadge />}
 
       {/* Product Image Wrapper */}
-      <div className={`img-wrap w-full ${isSoundBox ? 'h-[130px]' : 'h-[155px]'} flex items-center justify-center mb-0 overflow-hidden bg-white`}>
+      <div className={`img-wrap w-full ${showTopCountdown ? 'h-[130px]' : 'h-[155px]'} flex items-center justify-center mb-0 overflow-hidden bg-white`}>
         <img
           src={imageUrl}
           alt={name}

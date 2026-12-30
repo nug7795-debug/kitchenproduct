@@ -1026,13 +1026,13 @@ function CheckoutPageContent() {
             <div>
               <h1 className="text-base font-bold text-slate-800">
                 {step === 'address' && 'Add Delivery Address'}
-                {step === 'summary' && 'Order Summary'}
+                {step === 'summary' && 'Confirm details'}
                 {(step === 'payment' || step === 'utr_entry' || step === 'verifying') && 'Payments'}
                 {step === 'success' && 'Order Successful'}
               </h1>
             </div>
           </div>
-          {step !== 'success' && (
+          {step !== 'success' && step !== 'summary' && (
             <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider bg-slate-50 border border-slate-200 px-2 py-0.5 rounded">
               Secure
             </div>
@@ -1087,7 +1087,7 @@ function CheckoutPageContent() {
                 ? "text-slate-800 font-black"
                 : "text-slate-400 font-bold"
             )}>
-              Order Summary
+              Confirm details
             </span>
           </div>
 
@@ -1551,224 +1551,288 @@ function CheckoutPageContent() {
             </form>
           )}
 
-          {/* STEP 2: ORDER SUMMARY (100% Exact to red-box marked user reference screenshot) */}
+          {/* STEP 2: CONFIRM DETAILS (Exact match to Flipkart reference screenshot) */}
           {step === 'summary' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 bg-[#f1f3f6] -mx-4 -mb-4 min-h-[500px] flex flex-col justify-between select-none">
-              <div>
-                {/* 1. Deliver To Address Card (Displays exact user-entered address or empty if none typed) */}
-                <div className="bg-white p-3.5 border-b border-slate-200 relative flex flex-col gap-0.5 mb-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs flex-wrap">
-                      <span className="text-slate-600 font-normal">Deliver to:</span>
-                      {address.fullName && (
-                        <span className="font-bold text-slate-900">{address.fullName}</span>
-                      )}
-                      {address.postalCode && (
-                        <span className="bg-slate-100 text-slate-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-slate-200">
-                          {address.postalCode}
-                        </span>
-                      )}
+              <div className="pb-4">
+                {/* 1. Delivering to */}
+                <div className="px-3.5 pt-3 pb-2">
+                  <h2 className="text-[16px] font-bold text-[#212121]">Delivering to</h2>
+                </div>
+                <div className="mx-3 bg-white rounded-[12px] border border-[#e4e7ed] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="#212121" className="shrink-0" aria-hidden="true">
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+                      </svg>
+                      <span className="text-[15px] font-bold text-[#212121] truncate">
+                        {address.fullName || 'Customer'}
+                      </span>
                     </div>
                     <button
                       type="button"
                       onClick={goBackFromSummary}
-                      className="border border-slate-300 bg-white hover:bg-slate-50 text-[#2874f0] text-xs font-bold px-3 py-1 rounded transition-all shadow-2xs cursor-pointer"
+                      className="text-[#2874f0] text-[13px] font-semibold bg-transparent border-none p-0 cursor-pointer shrink-0"
                     >
                       Change
                     </button>
                   </div>
                   {[address.streetAddress, address.city, address.state].filter(Boolean).length > 0 && (
-                    <p className="text-xs text-slate-600 font-medium mt-0.5 leading-relaxed">
+                    <p className="text-[12.5px] text-[#4a4a4a] mt-1 leading-snug">
                       {[address.streetAddress, address.city, address.state].filter(Boolean).join(', ') + (address.postalCode ? ` - ${address.postalCode}` : '')}
                     </p>
                   )}
                   {address.phone && (
-                    <p className="text-xs text-slate-600 font-medium font-mono">
-                      +91 {address.phone}
-                    </p>
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[12.5px] text-[#4a4a4a]">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                      <span>{address.phone}</span>
+                    </div>
                   )}
                 </div>
 
-                {/* 2. Product Card with Badges, Quantity Stepper, Red Box 2 & Red Box 3 */}
-                <div className="bg-white border-y border-slate-200 p-3.5 mb-2">
-                  {/* Badges */}
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="bg-[#00b59c] text-white text-[9.5px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">BESTSELLER</span>
-                    <span className="bg-[#dcfce7] text-[#15803d] text-[9.5px] font-black px-1.5 py-0.5 rounded tracking-wider">Hot Deal</span>
-                  </div>
+                {/* 2. Product Item Card(s) */}
+                {cartItems.map((item, idx) => {
+                  const discountPercent = item.price > item.salePrice
+                    ? Math.round(((item.price - item.salePrice) / item.price) * 100)
+                    : 90;
+                  const delFormatted = getDynamicDeliveryDate(item.productId);
 
-                  {cartItems.map((item, idx) => {
-                    const discountPercent = item.price > item.salePrice 
-                      ? Math.round(((item.price - item.salePrice) / item.price) * 100)
-                      : 99;
-
-                    const delFormatted = getDynamicDeliveryDate(item.productId);
-
-                    return (
-                      <div key={idx} className="space-y-3">
-                        <div className="flex gap-3">
-                          {/* Image */}
-                          <div className="w-20 h-20 bg-white rounded-lg border border-slate-200 shrink-0 p-1 flex items-center justify-center overflow-hidden">
+                  return (
+                    <div key={idx} className="mx-3 mt-3 bg-white rounded-[12px] border border-[#e4e7ed] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                      <div className="flex items-start gap-3">
+                        {/* Left: Image + Quantity Stepper */}
+                        <div className="w-[88px] shrink-0 flex flex-col items-center">
+                          <div className="w-[88px] h-[88px] bg-[#f8f9fa] rounded-[8px] border border-[#eef0f4] p-1 flex items-center justify-center overflow-hidden">
                             <img
                               src={item.imageUrl}
                               alt={item.name}
                               srcSet={buildMediaSrcSet(item.imageUrl)}
-                              sizes="80px"
-                              width={80}
-                              height={80}
+                              sizes="88px"
+                              width={88}
+                              height={88}
                               loading="lazy"
                               decoding="async"
                               className="w-full h-full object-contain"
                             />
                           </div>
-
-                          {/* Details */}
-                          <div className="flex-1 min-w-0 flex flex-col">
-                            <h4 className="text-[13px] font-bold text-[#111827] line-clamp-2 leading-snug">
-                              {item.name}
-                            </h4>
-                            {item.size ? (
-                              <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-[11px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                                  Size: <span className="text-[#2874f0] font-black">{item.size}</span>
-                                </span>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-slate-400 font-medium mt-0.5">Default</span>
-                            )}
-
-                            {/* Ratings & Assured */}
-                            <div className="flex items-center gap-1.5 mt-1">
-                              <span className="bg-[#15803d] text-white text-[9.5px] font-bold px-1 py-0.5 rounded flex items-center gap-0.5">
-                                4.2 ★
-                              </span>
-                              <img src="/fa_62673a.png" alt="Assured" className="h-3.5 w-auto object-contain inline-block shrink-0" />
-                            </div>
-
-                            {/* Price */}
-                            <div className="flex items-center gap-2 mt-1.5">
-                              {discountPercent > 0 && (
-                                <span className="text-[#15803d] text-xs font-bold">↓ {discountPercent}%</span>
-                              )}
-                              <span className="text-xs text-slate-400 line-through">₹{(item.price || 0).toLocaleString()}</span>
-                              <span className="text-[15px] font-extrabold text-[#111827]">₹{(item.salePrice || item.price || 0).toLocaleString()}</span>
-                            </div>
-
-                            {/* Red Box 2: 1 coupon applied • 1 offer available */}
-                            <span className="text-[11px] text-[#15803d] font-bold mt-1">1 coupon applied • 1 offer available</span>
+                          <div className="mt-2 flex items-center justify-between border border-[#d4d7de] rounded-[8px] bg-white h-[30px] w-full px-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (item.quantity > 1) {
+                                  const q = item.quantity - 1;
+                                  setCartItems(cartItems.map((it, i) => (i === idx ? { ...it, quantity: q } : it)));
+                                }
+                              }}
+                              className="w-6 h-full flex items-center justify-center text-[#757575] text-[16px] font-medium bg-transparent border-none cursor-pointer"
+                            >
+                              −
+                            </button>
+                            <span className="text-[13px] font-semibold text-[#212121]">{item.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const q = item.quantity + 1;
+                                setCartItems(cartItems.map((it, i) => (i === idx ? { ...it, quantity: q } : it)));
+                              }}
+                              className="w-6 h-full flex items-center justify-center text-[#212121] text-[16px] font-medium bg-transparent border-none cursor-pointer"
+                            >
+                              +
+                            </button>
                           </div>
                         </div>
 
-                        {/* Quantity Stepper */}
-                        <div className="flex items-center border border-slate-300 rounded-md w-fit select-none">
-                          <button 
-                            type="button" 
-                            onClick={() => {
-                              if (item.quantity > 1) {
-                                const q = item.quantity - 1;
-                                const updated = cartItems.map((it, i) => i === idx ? { ...it, quantity: q } : it);
-                                setCartItems(updated);
-                              }
-                            }}
-                            className="px-3 py-0.5 text-slate-600 font-bold hover:bg-slate-100 text-sm"
-                          >
-                            -
-                          </button>
-                          <span className="px-3.5 py-0.5 text-xs font-bold text-slate-900 border-x border-slate-300">
-                            {item.quantity}
-                          </span>
-                          <button 
-                            type="button" 
-                            onClick={() => {
-                              const q = item.quantity + 1;
-                              const updated = cartItems.map((it, i) => i === idx ? { ...it, quantity: q } : it);
-                              setCartItems(updated);
-                            }}
-                            className="px-3 py-0.5 text-slate-600 font-bold hover:bg-slate-100 text-sm"
-                          >
-                            +
-                          </button>
-                        </div>
+                        {/* Right: Product Info */}
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-[13.5px] font-normal text-[#212121] line-clamp-2 leading-snug">
+                            {item.name}
+                          </h4>
+                          {item.size ? (
+                            <div className="text-[12px] text-[#757575] mt-0.5">Size: {item.size}</div>
+                          ) : null}
 
-                        {/* Express Delivery Row with Red Box 3: FREE tag on right */}
-                        <div className="flex items-center gap-2 pt-2.5 border-t border-slate-100 text-xs">
-                          <span className="text-slate-700 font-medium">🚚 Delivery by <span className="font-bold text-slate-900">{delFormatted}</span></span>
-                          <span className="text-[#15803d] font-extrabold ml-auto uppercase">FREE</span>
+                          {/* Rating pill */}
+                          <div className="mt-1.5 inline-flex items-center gap-1 bg-[#f5f6f8] border border-[#e4e7ed] rounded-[6px] px-1.5 py-0.5 text-[11px]">
+                            <span className="font-bold text-[#212121]">4.3</span>
+                            <span className="text-[#008c00] text-[10px]">★</span>
+                            <span className="text-[#757575]">196</span>
+                          </div>
+
+                          {/* Price row */}
+                          <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                            {discountPercent > 0 && (
+                              <span className="text-[#008c00] text-[14px] font-semibold">↓{discountPercent}%</span>
+                            )}
+                            <span className="text-[14px] text-[#878787] line-through">
+                              ₹{(item.price || 0).toLocaleString()}
+                            </span>
+                            <span className="text-[15px] font-bold text-[#212121]">
+                              ₹{(item.salePrice || item.price || 0).toLocaleString()}
+                            </span>
+                          </div>
+
+                          <div className="text-[11.5px] text-[#d9534f] font-medium mt-1">Only 2 left</div>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
 
-                {/* 4. Rest assured with Open Box Delivery */}
-                <div className="bg-white p-4.5 border-y border-slate-200 mb-2 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm">📦</span>
-                    <h4 className="text-[11px] font-extrabold text-[#873e23] uppercase tracking-wide">
-                      Take a look at it with open box delivery
-                    </h4>
-                  </div>
-                  <p className="text-[9.5px] text-slate-500 font-bold leading-normal pl-6">
-                    Delivery agent will open the package so you can check for correct product, damage or missing items. Share OTP to accept the delivery.
-                  </p>
-                </div>
+                      {/* Delivery Date Pill */}
+                      <div className="mt-3 bg-[#f7f8fa] rounded-[8px] px-3 py-2 flex items-center gap-2 text-[12.5px] text-[#212121]">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                          <rect x="1" y="3" width="15" height="13" rx="1" />
+                          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                          <circle cx="5.5" cy="18.5" r="2.5" />
+                          <circle cx="18.5" cy="18.5" r="2.5" />
+                        </svg>
+                        <span>
+                          Delivery by <strong className="font-semibold">{delFormatted}</strong>
+                        </span>
+                      </div>
 
-                {/* 5. Price Details Breakdown & 6. Green Savings Banner - FULL BLEED UNIFIED CONTAINER */}
-                <div className="bg-white border-y border-slate-200 overflow-hidden">
-                  <div className="py-4 px-5 space-y-3">
-                    <h3 className="text-[15px] font-bold text-slate-800 pb-2 border-b border-slate-150 mb-1">Price Details</h3>
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-500 font-medium">Price ({cartItems.length} items)</span>
-                      <span className="font-bold text-slate-700">₹{totalOriginal.toLocaleString()}</span>
+                      {/* Open Box Delivery Pill */}
+                      <div className="mt-2 bg-[#f7f8fa] rounded-[8px] px-3 py-2 flex items-center justify-between text-[12.5px] text-[#212121]">
+                        <div className="flex items-center gap-2">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                            <line x1="12" y1="22.08" x2="12" y2="12" />
+                          </svg>
+                          <span>
+                            <strong className="font-semibold">Open Box Delivery</strong> will be done
+                          </span>
+                        </div>
+                        <span className="text-[#757575] text-[15px] leading-none">›</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-500 font-medium">Discount Savings</span>
-                      <span className="font-bold text-green-600">-₹{(totalOriginal - baseSaleTotal).toLocaleString()}</span>
+                  );
+                })}
+
+                {/* 3. WOW! Savings zone */}
+                <div className="mx-3 mt-3 rounded-[14px] bg-[#edf3ff] p-3 border border-[#dce7fe]">
+                  <div className="flex items-center gap-2 mb-2.5">
+                    <span className="inline-flex items-center justify-center bg-white border border-[#2874f0]/25 rounded-[6px] px-1.5 py-0.5 text-[11px] font-black italic text-[#212121] tracking-tight shadow-2xs">
+                      WOW!
+                    </span>
+                    <span className="text-[14px] font-bold text-[#212121]">Savings zone</span>
+                  </div>
+                  <div className="bg-white rounded-[10px] px-3.5 py-2.5 flex items-center justify-between border border-[#e4e7ed]">
+                    <span className="text-[13.5px] font-semibold text-[#212121]">View all coupons and offers</span>
+                    <span className="text-[#4a4a4a] text-[16px] leading-none">›</span>
+                  </div>
+                </div>
+
+                {/* 4. You can make a difference! (Flipkart Foundation) */}
+                <div className="mx-3 mt-3 bg-white rounded-[12px] border border-[#e4e7ed] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-[13.5px] font-bold text-[#212121] leading-snug">
+                        You can make a difference!
+                      </h3>
+                      <p className="text-[12px] text-[#555555] mt-1 leading-snug">
+                        Help Flipkart Foundation in empowering our local communities
+                      </p>
+                    </div>
+                    <img
+                      src="/images/flipkart-foundation-heart.png"
+                      alt="Flipkart Foundation"
+                      className="w-[88px] h-[64px] object-contain shrink-0"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 mt-3">
+                    {[10, 20, 50, 100].map((amt) => {
+                      const active = donationAmount === amt;
+                      return (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => setDonationAmount(active ? 0 : amt)}
+                          className={cn(
+                            'rounded-[8px] border py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors',
+                            active
+                              ? 'border-[#2874f0] bg-[#f0f5ff] text-[#2874f0] font-semibold'
+                              : 'border-[#d4d7de] bg-white text-[#212121]'
+                          )}
+                        >
+                          ₹{amt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2.5 text-[11px] text-[#757575]">
+                    Note: GST and No Cost EMI not applicable
+                  </div>
+                </div>
+
+                {/* 5. Price Details */}
+                <div className="px-3.5 pt-4 pb-2">
+                  <h3 className="text-[16px] font-bold text-[#212121]">Price Details</h3>
+                </div>
+                <div className="mx-3 bg-white rounded-[12px] border border-[#e4e7ed] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div className="p-3.5 space-y-2.5 text-[13px]">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[#212121] border-b border-dotted border-[#9e9e9e]">
+                        Selling Price (incl. of all taxes)
+                      </span>
+                      <span className="text-[#212121]">₹{totalOriginal.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-[#212121] border-b border-dotted border-[#9e9e9e]">
+                        Platform Fee
+                      </span>
+                      <span className="text-[#212121]">₹10</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-[#212121]">Discount on Selling Price</span>
+                      <span className="text-[#008c00] font-medium">
+                        -₹{Math.max(0, totalOriginal + 10 - totalSale).toLocaleString()}
+                      </span>
                     </div>
                     {isBlackMembershipAdded && (
-                      <div className="flex justify-between items-center text-xs animate-in fade-in">
-                        <span className="text-slate-500 font-medium">Black Membership (1 Year)</span>
-                        <span className="font-bold text-slate-705 text-slate-800">₹990</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-[#212121]">Black Membership (1 Year)</span>
+                        <span className="text-[#212121]">₹990</span>
                       </div>
                     )}
                     {donationAmount > 0 && (
-                      <div className="flex justify-between items-center text-xs animate-in fade-in">
-                        <span className="text-slate-500 font-medium">UPI Donation Support</span>
-                        <span className="font-bold text-slate-705 text-slate-800">₹{donationAmount}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-[#212121]">Flipkart Foundation Donation</span>
+                        <span className="text-[#212121]">₹{donationAmount}</span>
                       </div>
                     )}
                     {couponDiscount > 0 && (
-                      <div className="flex justify-between items-center text-xs bg-emerald-50/50 p-2 rounded-lg border border-emerald-100/50 animate-in fade-in">
-                        <span className="text-emerald-700 font-bold flex items-center gap-1">
-                          <Ticket className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Coupon Discount ({appliedCoupon?.code})
-                        </span>
-                        <span className="font-black text-emerald-600">-₹{couponDiscount.toLocaleString()}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-[#008c00] font-medium">Coupon Discount ({appliedCoupon?.code})</span>
+                        <span className="text-[#008c00] font-medium">-₹{couponDiscount.toLocaleString()}</span>
                       </div>
                     )}
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-500 font-medium">Delivery Charges</span>
-                      <span className="font-bold text-green-600">FREE</span>
-                    </div>
-                    <div className="pt-2.5 border-t border-dashed border-slate-200 flex justify-between items-center">
-                      <span className="text-sm font-black text-slate-900 uppercase">Total Payable</span>
-                      <span className="text-base font-black text-[#2874f0]">₹{totalSale.toLocaleString()}</span>
+                    <div className="pt-2.5 border-t border-dashed border-[#e0e0e0] flex justify-between items-center">
+                      <span className="text-[14px] font-bold text-[#212121]">Total Amount</span>
+                      <span className="text-[14px] font-bold text-[#212121]">₹{totalSale.toLocaleString()}</span>
                     </div>
                   </div>
-
-                  {/* Green Savings Banner */}
-                  <div className="bg-[#e8f5e9]/70 border-t border-dashed border-[#c8e6c9] py-3.5 px-5 flex items-center gap-2 text-xs font-bold text-[#388e3c]">
-                    <span className="bg-[#388e3c] text-white p-0.5 rounded-full shrink-0 flex items-center justify-center h-4 w-4 text-[9px] font-black">
+                  <div className="bg-[#e6f7ec] px-3.5 py-2.5 flex items-center justify-center gap-1.5 text-[12.5px] font-semibold text-[#008c00]">
+                    <span className="bg-[#008c00] text-white rounded-full h-4 w-4 flex items-center justify-center text-[9px] font-black shrink-0">
                       %
                     </span>
-                    <span>You'll save ₹{(totalOriginal - totalSale).toLocaleString()} on this order!</span>
+                    <span>You&apos;ll Save ₹{Math.max(0, totalOriginal - totalSale).toLocaleString()} on this order</span>
                   </div>
                 </div>
 
-                {/* Age Consent and Terms Notice */}
-                <div className="bg-[#f8fafc] border border-slate-200/60 rounded-xl p-4 mx-4 my-4 text-[10.5px] font-bold text-slate-500 leading-relaxed shadow-3xs">
-                  By continuing with the order, you confirm that you are above 18 years of age, and you agree to the Flpkart BigSale's{' '}
-                  <span className="text-[#2874f0] font-extrabold select-none cursor-default pointer-events-none">Terms of Use</span> and{' '}
-                  <span className="text-[#2874f0] font-extrabold select-none cursor-default pointer-events-none">Privacy Policy</span>.
+                {/* 6. Trust & Terms */}
+                <div className="mx-6 mt-4 flex items-center gap-2.5 text-[11.5px] text-[#757575]">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="#9e9e9e" className="shrink-0" aria-hidden="true">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1.5 14.5l-3.5-3.5 1.41-1.41L10.5 12.67l5.59-5.59L17.5 8.5l-7 7z" />
+                  </svg>
+                  <span className="leading-snug">
+                    Safe and secure payments. Easy returns. 100% Authentic products.
+                  </span>
+                </div>
+
+                <div className="mx-4 mt-3 text-center text-[11px] text-[#757575] leading-relaxed">
+                  By proceeding, you confirm that you&apos;re above 18 years of age and you agree to Flipkart&apos;s{' '}
+                  <span className="text-[#2874f0]">Terms of Use</span> and{' '}
+                  <span className="text-[#2874f0]">Privacy Policy</span>
                 </div>
               </div>
 
@@ -1778,27 +1842,30 @@ function CheckoutPageContent() {
                 </div>
               )}
 
-              {/* 7. Bottom Sticky Payment Bar */}
-              <div className="bg-white border-t border-slate-200 p-4 flex items-center justify-between sticky bottom-0 z-30 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
-                <div className="flex flex-col">
-                  <span className="text-[11px] text-slate-400 line-through">
-                    ₹{totalOriginal.toLocaleString()}
-                  </span>
-                  <div className="flex items-center gap-1 leading-none mt-0.5">
-                    <span className="text-lg font-black text-slate-900">
+              {/* 7. Sticky Bottom Bar */}
+              <div className="bg-white border-t border-[#e4e7ed] sticky bottom-0 z-30 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
+                <div className="bg-[#e6f7ec] px-4 py-1.5 text-[11.5px] font-semibold text-[#008c00]">
+                  You&apos;ll save ₹{Math.max(0, totalOriginal - totalSale).toLocaleString()} on this order
+                </div>
+                <div className="px-4 py-2.5 flex items-center justify-between">
+                  <div className="flex flex-col">
+                    <span className="text-[12px] text-[#878787] line-through leading-none">
+                      ₹{totalOriginal.toLocaleString()}
+                    </span>
+                    <span className="text-[17px] font-bold text-[#212121] leading-tight mt-0.5">
                       ₹{totalSale.toLocaleString()}
                     </span>
-                    <span className="text-slate-400 text-[10px] cursor-pointer">ⓘ</span>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={handleProceedToPayment}
+                    disabled={loading}
+                    className="bg-[#ffc200] hover:bg-[#f5b800] text-[#212121] px-10 py-2.5 rounded-[8px] text-[14px] font-semibold border-none shadow-2xs transition-transform active:scale-97 shrink-0 cursor-pointer"
+                  >
+                    {loading ? 'Processing...' : 'Continue'}
+                  </button>
                 </div>
-                
-                <Button 
-                  onClick={handleProceedToPayment}
-                  disabled={loading}
-                  className="bg-[#ff5722] hover:bg-[#e64a19] text-white px-10 py-5 rounded-md text-xs font-black shadow-sm transition-transform active:scale-97 uppercase tracking-wider shrink-0 cursor-pointer"
-                >
-                  {loading ? 'Processing...' : 'Continue'}
-                </Button>
               </div>
             </div>
           )}

@@ -76,7 +76,7 @@ export const StorefrontView = ({
       </div>
 
       {/* Product Grid */}
-      <div className="bg-[#f1f3f6] pb-2" id="products-section">
+      <div className="bg-[#f1f3f6] pb-0" id="products-section">
         <div className="w-full max-w-[520px] mx-auto bg-white px-[14px] pt-[10px] pb-[8px] flex items-center justify-between select-none border-b border-[#e5e7eb]">
           <h2 className="text-[16px] font-bold text-[#111827] tracking-tight">
             Suggested For You
@@ -120,7 +120,7 @@ export const StorefrontView = ({
             <div
               id="moreProductsLoader"
               aria-live="polite"
-              className="w-full max-w-[520px] mx-auto pt-4 pb-8 flex flex-col items-center justify-center gap-2 select-none"
+              className="w-full max-w-[520px] mx-auto py-3 flex flex-col items-center justify-center gap-1.5 select-none"
             >
               <div className="flex items-center gap-2 text-[#5f6368] text-[12.5px] font-medium">
                 <span className="w-4 h-4 rounded-full border-2 border-[#2874f0] border-t-transparent animate-spin inline-block" />

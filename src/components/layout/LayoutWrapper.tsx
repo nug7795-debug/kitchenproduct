@@ -4,7 +4,6 @@ import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
-import { BottomNav } from './BottomNav';
 import { isHomeOfferPathname } from '../../lib/routes';
 import { getOrInitOfferEndsAt } from '../../lib/offer-timer';
 
@@ -94,7 +93,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
         </div>
       ) : null}
       <div className="flex flex-col min-h-screen items-center overflow-x-clip bg-slate-100">
-        <div className="w-full bg-white shadow-2xl relative flex flex-col min-h-screen max-w-[520px] pb-[60px]">
+        <div className="w-full bg-white shadow-2xl relative flex flex-col min-h-screen max-w-[520px]">
           {hasHeader && (
             <div className="w-full max-w-[520px] shrink-0">
               <Header />
@@ -106,7 +105,6 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
             </div>
             {!isHomePage && pathname !== '/cart' && pathname !== '/settings' && <Footer />}
           </main>
-          <BottomNav />
         </div>
       </div>
     </>

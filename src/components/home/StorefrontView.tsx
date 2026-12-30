@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { HeroHeader } from './HeroHeader';
 import { ProductCard } from '../product/ProductCard';
 import type { StorefrontCategory } from '../../lib/storefront-server';
@@ -60,18 +60,6 @@ export const StorefrontView = ({
             <span className="deal-sep text-[#9aa3b2]">•</span>
             <LiveSaleTimer />
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              const el = document.getElementById('homeList') || document.getElementById('products-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="deal-btn shrink-0 text-white font-bold text-[12px] py-[6px] px-[12px] rounded-[10px] bg-gradient-to-br from-[#2874f0] to-[#1f4bd8] shadow-[0_6px_14px_rgba(40,116,240,0.35)] active:scale-97 flex items-center gap-0.5 cursor-pointer"
-          >
-            Shop Now
-            <ChevronRight className="w-3.5 h-3.5 text-white stroke-[2.5]" />
-          </button>
         </div>
       </div>
 

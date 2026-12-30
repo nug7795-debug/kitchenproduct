@@ -71,6 +71,7 @@ function PaymentPageContent() {
   })();
 
   const [user, setUser] = useState<any>({});
+  const [giftCardExpanded, setGiftCardExpanded] = useState(false);
   const [cartData, setCartData] = useState<any>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -804,6 +805,35 @@ function PaymentPageContent() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Have a Flipkart Gift Card? */}
+        <div className="mx-3 mt-3 bg-white rounded-[12px] border border-[#e4e7ed] overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setGiftCardExpanded((prev) => !prev)}
+            className="w-full px-4 py-[14px] flex items-center justify-between bg-white border-none cursor-pointer text-left"
+          >
+            <div className="flex items-center gap-3.5">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="2.2" stroke="#212121" strokeWidth="1.5" />
+                <line x1="2.5" y1="10.5" x2="21.5" y2="10.5" stroke="#212121" strokeWidth="1.4" />
+                <line x1="8.5" y1="4.5" x2="8.5" y2="19.5" stroke="#212121" strokeWidth="1.4" />
+                <path d="M8.5 10.5C7 8.2 5.2 8.8 6.4 10.5" stroke="#212121" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M8.5 10.5C10 8.2 11.8 8.8 10.6 10.5" stroke="#212121" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="text-[14px] font-semibold text-[#212121]">Have a Flipkart Gift Card?</span>
+            </div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+              <circle cx="12" cy="12" r="9.5" stroke="#2874f0" strokeWidth="1.6" />
+              <path d="M12 8.2V15.8M8.2 12H15.8" stroke="#2874f0" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+          {giftCardExpanded ? (
+            <div className="px-4 pb-3.5 pt-1 border-t border-[#f0f0f0] text-[12px] text-[#878787]">
+              Flipkart Gift Card is currently unavailable for this special offer order.
+            </div>
+          ) : null}
         </div>
 
         {/* Trust Footer */}

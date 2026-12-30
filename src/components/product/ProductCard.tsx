@@ -51,14 +51,18 @@ const PROMO_COUNTDOWN_KEYWORDS = [
   'home theater',
   'home theatre',
   'boombox',
+];
+
+const PROMO_COUNTDOWN_EXCLUDES = [
+  'earbud',
+  'tws',
+  'neckband',
+  'smart google tv',
+  'led smart',
   'trolley',
   'luggage',
   'suitcase',
-  'cabin pro',
-  'duffel',
 ];
-
-const PROMO_COUNTDOWN_EXCLUDES = ['earbud', 'tws', 'neckband', 'smart google tv', 'led smart'];
 
 export const hasTopCountdownBadge = (prod: any): boolean => {
   const text = `${prod?.name || ''} ${prod?.slug || ''}`.toLowerCase();

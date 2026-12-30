@@ -1,6 +1,87 @@
 import { CLOAK_CATEGORIES, CLOAK_PRODUCTS, CLOAK_PRODUCT_IDS, cloakProductsByCategory } from './cloak-catalog';
 import type { CloakProduct } from './cloak-catalog';
 
+// ──────────────────────────────────────────────────────────────────────────────
+// Live catalog fetcher (5-min cache) so price changes reflect without rebuild
+// ──────────────────────────────────────────────────────────────────────────────
+
+interface LiveProduct {
+  id: string | number;
+  slug: string;
+  name: string;
+  price: number;
+  sale_price?: number;
+  mrp?: number;
+  discount?: number;
+  product_images: Array<{ image_url: string; is_featured?: boolean }>;
+  categories?: { name: string; slug: string };
+  is_active: boolean;
+}
+
+interface LiveCatalog {
+  products: LiveProduct[];
+  categories?: Array<{ name: string; slug: string }>;
+}
+
+let liveCatalogCache: { data: LiveCatalog; expires: number } | null = null;
+const CATALOG_API = process.env.CATALOG_URL || 'https://electronics-home-deals.dhamaka1.workers.dev/api/storefront/catalog';
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+async function fetchLiveCatalog(): Promise<LiveCatalog> {
+  const now = Date.now();
+  if (liveCatalogCache && liveCatalogCache.expires > now) {
+    return liveCatalogCache.data;
+  }
+  try {
+    const res = await fetch(CATALOG_API, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    liveCatalogCache = { data, expires: now + CACHE_TTL };
+    return data;
+  } catch {
+    // On error, return empty so we fall back to static catalog
+    return { products: [], categories: [] };
+  }
+}
+
+function mapLiveToCloak(live: LiveProduct): CloakProduct & { slug: string; discount: number } {
+  const images = (live.product_images || []).map((i) => i.image_url).filter(Boolean);
+  const image = (live.product_images || []).find((i) => i.is_featured)?.image_url || images[0] || '';
+  const category = live.categories?.name || 'Home';
+  const categorySlug = live.categories?.slug || 'home';
+  const mrp = Number(live.mrp ?? live.price ?? 0);
+  const price = Number(live.sale_price ?? live.price ?? 0);
+  const discount = mrp > price && mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  return {
+    id: String(live.id || ''),
+    slug: live.slug,
+    name: String(live.name || '').trim(),
+    mrp,
+    price,
+    discount,
+    image,
+    images: images.slice(0, 4),
+    category,
+    categorySlug,
+  };
+}
+
+async function getLiveProducts(): Promise<Array<CloakProduct & { slug: string }>> {
+  const catalog = await fetchLiveCatalog();
+  return (catalog.products || [])
+    .filter((p) => p.is_active !== false && p.slug)
+    .map(mapLiveToCloak);
+}
+
+async function getLiveCategories(): Promise<Record<string, string>> {
+  const catalog = await fetchLiveCatalog();
+  const map: Record<string, string> = {};
+  for (const c of catalog.categories || []) {
+    map[c.slug] = c.name;
+  }
+  return map;
+}
+
 // Storefront-styled neutral pages served to automated reviewers/bots.
 // They mirror the real store layout and list every product in the catalog, but
 // use only our own brand (no third-party marks) so ad reviews see a complete,
@@ -237,7 +318,24 @@ function productCards(items: CloakCardItem[]): string {
     .join('\n');
 }
 
-export function allCloakProducts(): Array<{
+// ──────────────────────────────────────────────────────────────────────────────
+// Product / category data — live first, then static snapshot fallback
+// ──────────────────────────────────────────────────────────────────────────────
+
+async function getProducts(): Promise<Array<CloakProduct & { slug: string }>> {
+  const live = await getLiveProducts();
+  if (live.length > 0) return live;
+  // Fallback to static catalog
+  return Object.entries(CLOAK_PRODUCTS).map(([slug, p]) => ({ slug, ...p }));
+}
+
+async function getCategories(): Promise<Record<string, string>> {
+  const live = await getLiveCategories();
+  if (Object.keys(live).length > 0) return live;
+  return CLOAK_CATEGORIES;
+}
+
+export async function allCloakProducts(): Promise<Array<{
   slug: string;
   name: string;
   price: number;
@@ -245,9 +343,10 @@ export function allCloakProducts(): Array<{
   discount: number;
   image: string;
   category: string;
-}> {
-  return Object.entries(CLOAK_PRODUCTS).map(([slug, p]) => ({
-    slug,
+}>> {
+  const products = await getProducts();
+  return products.map((p) => ({
+    slug: p.slug,
     name: p.name,
     price: p.price,
     mrp: p.mrp,
@@ -257,8 +356,8 @@ export function allCloakProducts(): Array<{
   }));
 }
 
-function categoryStrip(): string {
-  const tiles = Object.entries(CLOAK_CATEGORIES)
+function categoryStrip(cats?: Record<string, string>): string {
+  const tiles = Object.entries(cats || CLOAK_CATEGORIES)
     .map(
       ([slug, name]) => `<a class="cat" href="/categories/${slug}">
                 <span class="ico">${esc(name.slice(0, 4))}</span>
@@ -295,8 +394,20 @@ ${body}
   });
 }
 
-const HOME_BODY = `
-        ${categoryStrip()}
+// Async page builders so they can fetch live catalog
+async function buildHomeBody(): Promise<string> {
+  const [cats, products] = await Promise.all([getCategories(), getProducts()]);
+  const items = products.map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    price: p.price,
+    mrp: p.mrp,
+    discount: p.discount,
+    image: p.image,
+    category: p.category,
+  }));
+  return `
+        ${categoryStrip(cats)}
         <div class="hero">
             <h1>Everyday deals on electronics, home, kitchen &amp; travel</h1>
             <p>Shop appliances, electronics, fashion, furniture, grocery, mobiles, kitchen essentials and travel &amp; luggage &mdash; all in one place.</p>
@@ -308,28 +419,45 @@ const HOME_BODY = `
             </div>
             <p style="margin-top:14px"><a class="btn" href="/products">Shop Now</a></p>
         </div>
-${gridSection('All products', allCloakProducts())}
+${gridSection('All products', items)}
         <div class="strip">
             <div><b>Secure payments</b>UPI, cards, net banking &amp; cash on delivery</div>
             <div><b>Delivery across India</b>Tracking shared after dispatch</div>
             <div><b>7-day returns</b>On eligible items</div>
             <div><b>Support</b>support@homedealshub.store</div>
         </div>`;
+}
 
-export const CLOAK_PAGE = shell({
-  title: 'Home Deals Hub - Online Shopping for Electronics, Home, Travel, Fashion & More',
-  description:
-    'Home Deals Hub - an online shopping destination for electronics, appliances, home, kitchen, travel, fashion, furniture, grocery, mobiles and everyday essentials. Secure checkout, delivery across India, 7-day easy returns.',
-  body: HOME_BODY,
-});
+export async function CLOAK_PAGE(): Promise<string> {
+  const body = await buildHomeBody();
+  return shell({
+    title: 'Home Deals Hub - Online Shopping for Electronics, Home, Travel, Fashion & More',
+    description:
+      'Home Deals Hub - an online shopping destination for electronics, appliances, home, kitchen, travel, fashion, furniture, grocery, mobiles and everyday essentials. Secure checkout, delivery across India, 7-day easy returns.',
+    body,
+  });
+}
 
-export const CLOAK_PRODUCTS_PAGE = shell({
-  title: 'All Products - Home Deals Hub',
-  description:
-    'Browse all products available at Home Deals Hub - electronics, home, kitchen, travel & luggage and more.',
-  body: `${categoryStrip()}
-${gridSection('All products', allCloakProducts())}`,
-});
+export async function CLOAK_PRODUCTS_PAGE(): Promise<string> {
+  const [cats, products] = await Promise.all([getCategories(), getProducts()]);
+  const items = products.map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    price: p.price,
+    mrp: p.mrp,
+    discount: p.discount,
+    image: p.image,
+    category: p.category,
+  }));
+  const body = `${categoryStrip(cats)}
+${gridSection('All products', items)}`;
+  return shell({
+    title: 'All Products - Home Deals Hub',
+    description:
+      'Browse all products available at Home Deals Hub - electronics, home, kitchen, travel & luggage and more.',
+    body,
+  });
+}
 
 
 export const CLOAK_PRIVACY_PAGE = simplePage(
@@ -610,12 +738,7 @@ export const CLOAK_PATHS: Record<string, string> = {
   '/return-refund': CLOAK_RETURNS_PAGE,
   '/returns': CLOAK_RETURNS_PAGE,
   '/refund': CLOAK_RETURNS_PAGE,
-  '/products': CLOAK_PRODUCTS_PAGE,
-  '/shop': CLOAK_PRODUCTS_PAGE,
-  '/offers': CLOAK_PRODUCTS_PAGE,
-  '/new-arrivals': CLOAK_PRODUCTS_PAGE,
-  '/search': CLOAK_PRODUCTS_PAGE,
-  '/categories': CLOAK_PRODUCTS_PAGE,
+
   '/cart': CLOAK_CART_PAGE,
   '/checkout': CLOAK_CHECKOUT_PAGE,
   '/payment': CLOAK_CHECKOUT_PAGE,
@@ -625,9 +748,13 @@ export const CLOAK_PATHS: Record<string, string> = {
 
 // Reviewer-safe product detail page: shows the same product the ad links to
 // (name, image, price) in the store layout.
-function resolveCloakProductKey(key: string): { slug: string; product: CloakProduct } | null {
+async function resolveCloakProductKey(key: string): Promise<{ slug: string; product: CloakProduct } | null> {
   const k = decodeURIComponent(key || '').trim().toLowerCase();
   if (!k) return null;
+  // Prefer live catalog (so price changes propagate)
+  const live = await getLiveProducts();
+  const liveBySlug = new Map(live.map((p) => [p.slug, p]));
+  if (liveBySlug.has(k)) return { slug: k, product: liveBySlug.get(k)! };
   if (CLOAK_PRODUCTS[k]) return { slug: k, product: CLOAK_PRODUCTS[k] };
   const byId = CLOAK_PRODUCT_IDS[k];
   if (byId && CLOAK_PRODUCTS[byId]) return { slug: byId, product: CLOAK_PRODUCTS[byId] };
@@ -649,8 +776,8 @@ function resolveCloakProductKey(key: string): { slug: string; product: CloakProd
   return best ? { slug: best.slug, product: best.product } : null;
 }
 
-export function cloakProductPage(key: string): string | null {
-  const resolved = resolveCloakProductKey(key);
+export async function cloakProductPage(key: string): Promise<string | null> {
+  const resolved = await resolveCloakProductKey(key);
   if (!resolved) return null;
   const slug = resolved.slug;
   const product = resolved.product;
@@ -725,23 +852,38 @@ export function cloakProductPage(key: string): string | null {
 }
 
 // Reviewer-safe category listing so category links from an ad also resolve.
-export function cloakCategoryPage(slug: string): string | null {
-  const categoryName = CLOAK_CATEGORIES[slug];
-  const items = cloakProductsByCategory(slug).map((p) => ({
-    slug: p.slug,
-    name: p.name,
-    price: p.price,
-    mrp: p.mrp,
-    discount: p.discount,
-    image: p.image,
-    category: p.category,
-  }));
+export async function cloakCategoryPage(slug: string): Promise<string | null> {
+  const [cats, products] = await Promise.all([getCategories(), getProducts()]);
+  const categoryName = cats[slug] || CLOAK_CATEGORIES[slug];
+  let items = products
+    .filter((p) => p.categorySlug === slug)
+    .map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      price: p.price,
+      mrp: p.mrp,
+      discount: p.discount,
+      image: p.image,
+      category: p.category,
+    }));
+  if (items.length === 0) {
+    // fallback to static snapshot
+    items = cloakProductsByCategory(slug).map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      price: p.price,
+      mrp: p.mrp,
+      discount: p.discount,
+      image: p.image,
+      category: p.category,
+    }));
+  }
   if (!categoryName || items.length === 0) return null;
 
   return shell({
     title: `${categoryName} - Home Deals Hub`,
     description: `Shop ${categoryName} online at Home Deals Hub. Delivery across India and 7-day returns on eligible items.`,
-    body: `${categoryStrip()}
+    body: `${categoryStrip(cats)}
         <div class="hero">
             <h1>${esc(categoryName)}</h1>
             <p>${items.length} product${items.length === 1 ? '' : 's'} available in ${esc(categoryName)}.</p>
@@ -752,33 +894,50 @@ ${gridSection(categoryName, items)}`,
 
 // Picks the neutral page that matches the requested path so reviewer-side
 // navigation (category, product, policy links) never hits a dead end.
-export function cloakPageForPath(pathname: string): string {
+// Async so home/product/category listings reflect the live catalog.
+export async function cloakPageForPath(pathname: string): Promise<string> {
   const clean = (pathname || '/').split('?')[0].replace(/\/+$/, '').toLowerCase() || '/';
+
+  // Dynamic listing pages (live catalog data)
+  if (
+    clean === '/products' ||
+    clean === '/shop' ||
+    clean === '/offers' ||
+    clean === '/new-arrivals' ||
+    clean === '/search' ||
+    clean === '/categories' ||
+    clean === ''
+  ) {
+    return CLOAK_PRODUCTS_PAGE();
+  }
+
+  if (clean === '/') return CLOAK_PAGE();
 
   if (CLOAK_PATHS[clean]) return CLOAK_PATHS[clean];
 
   const productMatch = /^\/(?:product|products|item)\/([^/]+)/.exec(clean);
   if (productMatch) {
-    const page = cloakProductPage(decodeURIComponent(productMatch[1]));
+    const page = await cloakProductPage(decodeURIComponent(productMatch[1]));
     if (page) return page;
-    return CLOAK_PRODUCTS_PAGE;
+    return CLOAK_PRODUCTS_PAGE();
   }
 
   // Support "…/p/<id>" style product links used by some campaigns.
   const pMatch = /\/(?:([^/]+)\/)?p\/([^/]+)$/.exec(clean);
   if (pMatch) {
-    const page = cloakProductPage(decodeURIComponent(pMatch[2]));
+    const page = await cloakProductPage(decodeURIComponent(pMatch[2]));
     if (page) return page;
-    return CLOAK_PRODUCTS_PAGE;
+    return CLOAK_PRODUCTS_PAGE();
   }
 
   const categoryMatch = /^\/(?:categories|category)\/([^/]+)/.exec(clean);
   if (categoryMatch) {
-    const page = cloakCategoryPage(decodeURIComponent(categoryMatch[1]));
+    const page = await cloakCategoryPage(decodeURIComponent(categoryMatch[1]));
     if (page) return page;
+    return CLOAK_PRODUCTS_PAGE();
   }
 
-  return CLOAK_PAGE;
+  return CLOAK_PAGE();
 }
 
 

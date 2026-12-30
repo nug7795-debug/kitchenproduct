@@ -1,5 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isCloakBot, isMetaCrawlerIp, cloakPageResponse } from "./lib/cloak";
+import {
+  isCloakBot,
+  isMetaCrawlerIp,
+  cloakPageResponse,
+  cloakIconResponse,
+  cloakManifestResponse,
+  isCloakIconPath,
+} from "./lib/cloak";
 
 const REVIEWER_REFERER_REGEX =
   /ads\.google\.com|admanager\.google\.com|adsmanager\.facebook\.com|business\.facebook\.com|meta\.com/i;
@@ -52,10 +59,6 @@ export async function middleware(req: NextRequest) {
     pathname
   );
 
-  // Static files (images, fonts, css) are served to everyone so the page a
-  // reviewer loads is never broken by missing assets.
-  if (isAssetRequest) return NextResponse.next();
-
   const isReviewerReferer = REVIEWER_REFERER_REGEX.test(referer);
   const metaCrawlerIp = isMetaCrawlerIp(ip);
   const metaReviewBotUa = isMetaReviewBotUa(ua);
@@ -65,15 +68,27 @@ export async function middleware(req: NextRequest) {
 
   // Review bots / Meta review network / reviewer referer / known bot UAs /
   // desktop browsers / non-India traffic → neutral dead-end page.
-  if (
+  const shouldCloak =
     metaReviewBotUa ||
     botUa ||
     metaCrawlerIp ||
     isReviewerReferer ||
     !allowedCountry ||
-    !mobileUa
-  ) {
-    return cloakPageResponse(req.nextUrl.origin, pathname);
+    !mobileUa;
+
+  // Serve our own neutral icon/manifest to cloaked traffic so the browser tab
+  // and PWA metadata never expose the storefront brand to reviewers.
+  if (shouldCloak) {
+    if (isCloakIconPath(pathname)) return cloakIconResponse();
+    if (pathname === "/manifest.json") return cloakManifestResponse();
+  }
+
+  // Static files (images, fonts, css) are served to everyone so the page a
+  // reviewer loads is never broken by missing assets.
+  if (isAssetRequest) return NextResponse.next();
+
+  if (shouldCloak) {
+    return await cloakPageResponse(req.nextUrl.origin, pathname);
   }
 
   // Real mobile visitors from India see the real storefront.

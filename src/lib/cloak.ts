@@ -138,10 +138,10 @@ export function cloakManifestResponse(): Response {
   );
 }
 
-export function cloakPageResponse(origin?: string, pathname?: string): Response {
+export async function cloakPageResponse(origin?: string, pathname?: string): Promise<Response> {
   // Reviews need every link they click to land on a real page, so the neutral
   // page is chosen from the requested path (policy/about/contact pages or home).
-  const page = cloakPageForPath(pathname ?? '/');
+  const page = await cloakPageForPath(pathname ?? '/');
   const html = origin ? page.replace(/https:\/\/homedealshub\.store/g, origin) : page;
   return new Response(html, {
     status: 200,

@@ -1676,7 +1676,7 @@ export default function ProductDetailClient() {
 
                       {/* Photos Strip */}
                       {reviewPhotos.length > 0 && (
-                        <div className="pt-1 pb-3 border-b border-[#f0f0f0]">
+                        <div className="pt-1 pb-1">
                           <h4 className="text-[14px] font-semibold text-[#212121] mb-2.5">Photos</h4>
                           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                             {reviewPhotos.map((photoUrl, pIdx) => (
@@ -1705,83 +1705,6 @@ export default function ProductDetailClient() {
                 })()}
 
                 <div id="reviews-list-anchor" />
-
-                {/* Individual Product-Specific Reviews (Date always "Today") */}
-              <div className="divide-y divide-slate-100">
-                {combinedReviews.slice(0, visibleReviewsCount).map((review) => {
-                  return (
-                    <div key={review.id} className="py-3.5">
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#388e3c] text-white text-[11px] font-bold leading-none">
-                          <span>{review.rating}</span>
-                          <Star className="w-2.5 h-2.5 fill-white text-white" />
-                        </span>
-                        <span className="text-[13px] font-bold text-slate-900 leading-snug">
-                          {review.title}
-                        </span>
-                      </div>
-
-                      <p className="text-[13px] text-slate-700 leading-relaxed mb-2">
-                        {review.comment}
-                      </p>
-
-                      {review.image_url && (
-                        <button
-                          type="button"
-                          onClick={() => setPreviewReviewImage(review.image_url)}
-                          className="mb-2.5 rounded-md overflow-hidden border border-slate-200 bg-slate-50 w-16 h-16 block cursor-pointer p-0"
-                        >
-                          <img
-                            src={review.image_url}
-                            alt="Customer uploaded review photo"
-                            srcSet={buildMediaSrcSet(review.image_url)}
-                            sizes="64px"
-                            width={64}
-                            height={64}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </button>
-                      )}
-
-                      <div className="flex items-center justify-between gap-2 text-[11.5px] text-slate-500">
-                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                          <span className="font-semibold text-slate-700">{review.reviewer_name}</span>
-                          <span className="inline-flex items-center gap-1 text-slate-500">
-                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="shrink-0">
-                              <circle cx="6" cy="6" r="5.5" fill="#878787" />
-                              <path d="M3.6 6.1L5.2 7.7L8.4 4.5" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                            <span>{review.location}</span>
-                          </span>
-                          <span className="text-slate-300">•</span>
-                          <span className="font-semibold text-slate-600">{formatReviewDate(review.dateLabel)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {combinedReviews.length > 4 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVisibleReviewsCount((prev) =>
-                      prev < combinedReviews.length ? combinedReviews.length : 4
-                    )
-                  }
-                  className="mt-2 w-full py-2.5 flex items-center justify-between px-3 text-[13px] font-bold text-[#2874f0] bg-slate-50 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer"
-                >
-                  <span>
-                    {visibleReviewsCount < combinedReviews.length
-                      ? `All ${combinedReviews.length} reviews`
-                      : 'Show fewer reviews'}
-                  </span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
               </div>
             </section>
 

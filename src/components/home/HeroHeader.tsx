@@ -1,7 +1,21 @@
 'use client';
 
 import * as React from 'react';
+import NoPrefetchLink from '../NoPrefetchLink';
 import type { StorefrontCategory } from '../../lib/storefront-server';
+
+const HEADER_CATEGORIES = [
+  { label: 'For You', icon: '/images/fk_header/cat-foryou.png', active: true },
+  { label: 'Fashion', icon: '/images/fk_header/cat-fashion.png', active: false },
+  { label: 'Mobiles', icon: '/images/fk_header/cat-mobiles.png', active: false },
+  { label: 'Electronics', icon: '/images/fk_header/cat-electronics.png', active: false },
+  { label: 'Beauty', icon: '/images/fk_header/cat-beauty.png', active: false },
+  { label: 'Home', icon: '/images/fk_header/cat-home.png', active: false },
+  { label: 'Appliances', icon: '/images/fk_header/cat-appliances.png', active: false },
+  { label: 'Toys, baby c...', icon: '/images/fk_header/cat-toys.png', active: false },
+  { label: 'Food and hea...', icon: '/images/fk_header/cat-food.png', active: false },
+  { label: 'Auto accesso...', icon: '/images/fk_header/cat-auto.png', active: false },
+];
 
 interface HeroHeaderProps {
   category?: StorefrontCategory | null;
@@ -108,50 +122,106 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
 
   return (
     <div className="w-full bg-white pb-0 select-none font-sans max-w-[520px] mx-auto">
-      {/* Top Header (Exact cropped Flipkart festive party header + rising balloons) */}
-      <div className="relative top-image-full w-full max-w-[520px] mx-auto p-0 leading-none bg-white overflow-hidden">
-        <img
-          id="topImage"
-          src="/banners/home_top_header_party.png?v=2"
-          alt="Header"
-          width={576}
-          height={374}
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          draggable={false}
-          className="w-full h-auto block select-none pointer-events-none"
-        />
+      {/* Mobile Flipkart Header (Clean white background, exact cropped icons & layout) */}
+      <div className="w-full max-w-[520px] mx-auto bg-white">
+        {/* Row 1: Flipkart pill + Travel + Location */}
+        <div className="px-2.5 pt-2 pb-1.5 flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="h-[26px] rounded-[7px] overflow-hidden bg-[#ffe500] flex items-center justify-center">
+              <img
+                src="/images/fk_header/fk-brand-pill.png"
+                alt="Flipkart"
+                width={336}
+                height={44}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                draggable={false}
+                className="h-full w-auto object-cover block"
+              />
+            </div>
+            <img
+              src="/images/fk_header/fk-travel-pill.png"
+              alt="Travel"
+              width={82}
+              height={32}
+              loading="eager"
+              decoding="async"
+              draggable={false}
+              className="h-[20px] w-auto object-contain block"
+            />
+          </div>
 
-        {/* Foreground UI Cutout (cards, location pill, search bar, category icons) above balloons */}
-        <img
-          src="/banners/home_top_header_party_fg.png"
-          alt=""
-          aria-hidden="true"
-          width={576}
-          height={374}
-          loading="eager"
-          decoding="async"
-          draggable={false}
-          className="absolute inset-0 z-20 w-full h-full block select-none pointer-events-none"
-        />
+          <div className="flex items-center gap-1 min-w-0 text-[10.5px] leading-none">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#111827" className="shrink-0" aria-hidden="true">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+            </svg>
+            <span className="font-semibold text-[#111827] truncate">Location not set</span>
+            <span className="font-semibold text-[#2874f0] whitespace-nowrap shrink-0">
+              Select delivery location &rsaquo;
+            </span>
+          </div>
+        </div>
 
-        {/* Clean location text inside translucent location pill */}
-        <span
-          aria-hidden="true"
-          className="absolute z-30 left-[11%] right-[35%] top-[34.2%] text-[10.5px] leading-none truncate pointer-events-none"
-        >
-          <strong className="font-bold text-[#111827]">Location not set</strong>{' '}
-          <span className="font-semibold text-[#1d4ed8]">Select delivery location</span>
-        </span>
+        {/* Row 2: Blue-bordered Search Box + App & Cart icons */}
+        <div className="px-2.5 pb-2 flex items-center gap-2.5 border-b border-[#f0f0f0]">
+          <NoPrefetchLink
+            href="/search"
+            className="flex-1 min-w-0 h-[36px] rounded-[10px] border-[1.5px] border-[#2874f0] bg-white px-2.5 flex items-center gap-2 no-underline"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#757575" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span className="text-[12.5px] text-[#757575] truncate">
+              Search for Products, Brands and More
+            </span>
+          </NoPrefetchLink>
 
-        {/* Clean placeholder inside white search bar */}
-        <span
-          aria-hidden="true"
-          className="absolute z-30 left-[17%] top-[55.5%] text-[13px] font-normal text-[#6b7280] pointer-events-none"
-        >
-          Search for Products
-        </span>
+          <div className="flex items-center gap-2.5 shrink-0 text-[#212121]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#212121" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2" />
+              <path d="M12 9v6m0 0l-2.5-2.5M12 15l2.5-2.5" />
+            </svg>
+            <NoPrefetchLink href="/cart" className="flex items-center gap-1 text-[#212121] no-underline">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#212121" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+              </svg>
+              <span className="text-[12px] font-medium">Cart</span>
+            </NoPrefetchLink>
+          </div>
+        </div>
+
+        {/* Row 3: Category Icons Strip */}
+        <div className="flex items-stretch overflow-x-auto no-scrollbar bg-white border-b border-[#e8eaed] px-1 pt-1.5">
+          {HEADER_CATEGORIES.map((cat) => (
+            <div
+              key={cat.label}
+              className={`min-w-[68px] px-1.5 pb-1.5 flex flex-col items-center justify-end gap-0.5 shrink-0 ${
+                cat.active ? 'border-b-[2.5px] border-[#2874f0]' : ''
+              }`}
+            >
+              <img
+                src={cat.icon}
+                alt={cat.label}
+                width={48}
+                height={42}
+                loading="eager"
+                decoding="async"
+                className="h-[34px] w-auto object-contain block pointer-events-none"
+              />
+              <span
+                className={`text-[10.5px] leading-tight whitespace-nowrap ${
+                  cat.active ? 'font-bold text-[#111827]' : 'font-medium text-[#374151]'
+                }`}
+              >
+                {cat.label}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Hero Promo Banner */}

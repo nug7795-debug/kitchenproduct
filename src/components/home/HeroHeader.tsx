@@ -208,8 +208,8 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
       {/* Mobile Flipkart Header (Clean white background, real Flipkart mobile layout) */}
       <div className="w-full max-w-[520px] mx-auto bg-white">
         {/* Row 1: Big Flipkart pill (left) + empty space + Big Travel pill (right) */}
-        <div className="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-4">
-          <div className="h-[38px] w-[44%] rounded-[10px] bg-[#FFE51F] flex items-center justify-center shrink-0">
+        <div className="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-3">
+          <div className="h-[44px] w-[46%] rounded-[11px] bg-[#FFE51F] flex items-center justify-center shrink-0">
             <img
               src="/images/fk_header/fk-logo-tight.png"
               alt="Flipkart"
@@ -219,21 +219,17 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
               decoding="async"
               fetchPriority="high"
               draggable={false}
-              className="h-[26px] w-auto object-contain block"
+              className="h-[36px] w-auto object-contain block"
             />
           </div>
 
-          <div className="h-[38px] w-[44%] rounded-[10px] bg-[#f7f8fa] flex items-center justify-center shrink-0">
-            <img
-              src="/images/fk_header/fk-travel-pill.png"
-              alt="Travel"
-              width={82}
-              height={32}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              className="h-[24px] w-auto object-contain block"
-            />
+          <div className="h-[44px] w-[46%] rounded-[11px] bg-[#f7f8fa] flex items-center justify-center gap-2 shrink-0">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#ff5722" aria-hidden="true" className="shrink-0">
+              <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+            </svg>
+            <span className="text-[16px] font-extrabold italic text-[#111827] tracking-tight">
+              Travel
+            </span>
           </div>
         </div>
 

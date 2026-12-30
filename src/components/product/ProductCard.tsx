@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { buildMediaSrcSet, proxyStorageUrl } from '../../lib/image-url';
+import { formatOfferTimerColon, useSharedOfferTimer } from '../../lib/offer-timer';
 
 interface ProductCardProps {
   product: any;
@@ -36,6 +37,48 @@ const getProductStarCount = (productId?: string | number) => {
     hash = idStr.charCodeAt(i) * 31 + ((hash << 5) - hash);
   }
   return STAR_COUNTS[Math.abs(hash) % STAR_COUNTS.length];
+};
+
+const SOUND_BOX_KEYWORDS = [
+  'speaker',
+  'loudspeaker',
+  'soundbar',
+  'partybox',
+  'partypal',
+  'sound feast',
+  'sound box',
+  'soundbox',
+  'home theater',
+  'home theatre',
+  'boombox',
+];
+
+const SOUND_BOX_EXCLUDES = ['earbud', 'tws', 'neckband', 'smart google tv', 'led smart'];
+
+export const isSoundBoxProduct = (prod: any): boolean => {
+  const text = `${prod?.name || ''} ${prod?.slug || ''}`.toLowerCase();
+  if (!text.trim()) return false;
+  if (SOUND_BOX_EXCLUDES.some((ex) => text.includes(ex))) return false;
+  if (text.includes('hisense tv')) return false;
+  return SOUND_BOX_KEYWORDS.some((kw) => text.includes(kw));
+};
+
+const SoundBoxCountdownBadge = () => {
+  const timeLeft = useSharedOfferTimer();
+  const display = timeLeft === null ? '--:--' : formatOfferTimerColon(timeLeft, true);
+
+  return (
+    <div className="w-full flex justify-center pt-[6px] px-[6px] pb-[2px]">
+      <div
+        className="inline-flex items-center justify-center py-[3px] px-2.5 rounded-full border border-[#ffddbe] select-none text-[10.5px] font-bold shadow-2xs"
+        style={{ backgroundColor: '#FFF1E3' }}
+      >
+        <span className="font-extrabold text-[#e65100] tabular-nums leading-none whitespace-nowrap">
+          Offer ends in {display}
+        </span>
+      </div>
+    </div>
+  );
 };
 
 const FilledStar = () => (
@@ -74,6 +117,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const offerPrice = displaySalePrice;
   const productTag = getProductTag(id);
   const starCount = getProductStarCount(id);
+  const isSoundBox = isSoundBoxProduct(product);
 
   return (
     <Link
@@ -81,8 +125,10 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       className="item flex flex-col w-full h-full text-left bg-white p-0 rounded-none cursor-pointer overflow-hidden select-none min-w-0"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
+      {isSoundBox && <SoundBoxCountdownBadge />}
+
       {/* Product Image Wrapper */}
-      <div className="img-wrap w-full h-[155px] flex items-center justify-center mb-0 overflow-hidden bg-white">
+      <div className={`img-wrap w-full ${isSoundBox ? 'h-[130px]' : 'h-[155px]'} flex items-center justify-center mb-0 overflow-hidden bg-white`}>
         <img
           src={imageUrl}
           alt={name}

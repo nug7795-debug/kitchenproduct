@@ -124,22 +124,23 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
     <div className="w-full bg-white pb-0 select-none font-sans max-w-[520px] mx-auto">
       {/* Mobile Flipkart Header (Clean white background, exact cropped icons & layout) */}
       <div className="w-full max-w-[520px] mx-auto bg-white">
-        {/* Row 1: Flipkart pill + Travel + Location */}
-        <div className="px-2.5 pt-2 pb-1.5 flex items-center justify-between gap-1.5">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="h-[26px] rounded-[7px] overflow-hidden bg-[#ffe500] flex items-center justify-center">
-              <img
-                src="/images/fk_header/fk-brand-pill.png"
-                alt="Flipkart"
-                width={336}
-                height={44}
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-                draggable={false}
-                className="h-full w-auto object-cover block"
-              />
-            </div>
+        {/* Row 1: Big Flipkart pill (left) + empty space + Big Travel (right) */}
+        <div className="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-4">
+          <div className="h-[34px] w-[155px] rounded-[9px] overflow-hidden bg-[#ffe500] flex items-center justify-center shrink-0">
+            <img
+              src="/images/fk_header/fk-brand-pill.png"
+              alt="Flipkart"
+              width={336}
+              height={44}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              draggable={false}
+              className="h-full w-full object-cover object-center block"
+            />
+          </div>
+
+          <div className="h-[32px] px-2 rounded-[9px] bg-white border border-[#f0f0f0] flex items-center justify-center shrink-0">
             <img
               src="/images/fk_header/fk-travel-pill.png"
               alt="Travel"
@@ -148,19 +149,20 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
               loading="eager"
               decoding="async"
               draggable={false}
-              className="h-[20px] w-auto object-contain block"
+              className="h-[24px] w-auto object-contain block"
             />
           </div>
+        </div>
 
-          <div className="flex items-center gap-1 min-w-0 text-[10.5px] leading-none">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="#111827" className="shrink-0" aria-hidden="true">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
-            </svg>
-            <span className="font-semibold text-[#111827] truncate">Location not set</span>
-            <span className="font-semibold text-[#2874f0] whitespace-nowrap shrink-0">
-              Select delivery location &rsaquo;
-            </span>
-          </div>
+        {/* Row 2: Location bar between Flipkart/Travel and Search bar */}
+        <div className="px-3 pb-2 flex items-center gap-1 text-[11.5px] leading-none">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#111827" className="shrink-0" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
+          </svg>
+          <span className="font-semibold text-[#111827]">Location not set</span>
+          <span className="font-semibold text-[#2874f0] whitespace-nowrap">
+            Select delivery location &rsaquo;
+          </span>
         </div>
 
         {/* Row 2: Blue-bordered Search Box + App & Cart icons */}

@@ -4,17 +4,100 @@ import * as React from 'react';
 import NoPrefetchLink from '../NoPrefetchLink';
 import type { StorefrontCategory } from '../../lib/storefront-server';
 
+const CategorySvg = ({ id }: { id: string }) => {
+  switch (id) {
+    case 'foryou':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 7.5C5 6.4 5.9 5.5 7 5.5H17C18.1 5.5 19 6.4 19 7.5L20 18.5C20.1 19.6 19.2 20.5 18.1 20.5H5.9C4.8 20.5 3.9 19.6 4 18.5L5 7.5Z" stroke="#212121" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M8.5 9.2C8.5 11.4 10.1 13 12 13C13.9 13 15.5 11.4 15.5 9.2Z" fill="#FFE51F" stroke="#212121" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'fashion':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8.5 4.5C9.2 5.7 10.5 6.4 12 6.4C13.5 6.4 14.8 5.7 15.5 4.5L19.5 6.8L18 11.2L16 10.4V19.5H8V10.4L6 11.2L4.5 6.8L8.5 4.5Z" stroke="#212121" strokeWidth="1.6" strokeLinejoin="round" />
+          <rect x="8" y="16.2" width="8" height="3.3" fill="#FFE51F" stroke="#212121" strokeWidth="1.4" />
+        </svg>
+      );
+    case 'mobiles':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="7.5" y="3.5" width="9" height="17" rx="1.8" stroke="#212121" strokeWidth="1.6" />
+          <rect x="8" y="16.5" width="8" height="3.5" fill="#FFE51F" />
+          <line x1="10.8" y1="6" x2="13.2" y2="6" stroke="#212121" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
+    case 'electronics':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="14" height="10.5" rx="1.3" stroke="#212121" strokeWidth="1.6" />
+          <path d="M3 16.5H21L19.8 19.2H4.2L3 16.5Z" fill="#FFE51F" stroke="#212121" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'beauty':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10 9V4.8L14 3.5V9" fill="#FFE51F" stroke="#212121" strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="8.5" y="9" width="7" height="4" rx="0.8" stroke="#212121" strokeWidth="1.5" />
+          <rect x="7.8" y="13" width="8.4" height="7" rx="1" stroke="#212121" strokeWidth="1.6" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 5H16L17.8 12H6.2L8 5Z" fill="#FFE51F" stroke="#212121" strokeWidth="1.5" strokeLinejoin="round" />
+          <line x1="12" y1="12" x2="12" y2="19.5" stroke="#212121" strokeWidth="1.6" strokeLinecap="round" />
+          <line x1="8.5" y1="19.5" x2="15.5" y2="19.5" stroke="#212121" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case 'appliances':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="5.5" width="16" height="11.5" rx="1.4" stroke="#212121" strokeWidth="1.6" />
+          <rect x="4.5" y="14.5" width="15" height="2.2" fill="#FFE51F" />
+          <path d="M9.5 19.5L12 17L14.5 19.5" stroke="#212121" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'toys':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="8" cy="6.5" r="2" stroke="#212121" strokeWidth="1.4" />
+          <circle cx="16" cy="6.5" r="2" stroke="#212121" strokeWidth="1.4" />
+          <circle cx="12" cy="9.5" r="4" fill="#FFFFFF" stroke="#212121" strokeWidth="1.5" />
+          <path d="M7.5 16.5C7.5 14.2 9.5 12.8 12 12.8C14.5 12.8 16.5 14.2 16.5 16.5C16.5 18.8 14.5 20 12 20C9.5 20 7.5 18.8 7.5 16.5Z" stroke="#212121" strokeWidth="1.5" />
+          <circle cx="12" cy="11.5" r="2.2" fill="#FFE51F" stroke="#212121" strokeWidth="1.4" />
+        </svg>
+      );
+    case 'food':
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="8.5" y="4" width="7" height="2.8" rx="0.8" stroke="#212121" strokeWidth="1.5" />
+          <rect x="6.8" y="7" width="10.4" height="13" rx="2" stroke="#212121" strokeWidth="1.6" />
+          <rect x="7" y="10.5" width="10" height="4.5" fill="#FFE51F" stroke="#212121" strokeWidth="1.3" />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 12C6 7.8 8.8 5 13 5C16.8 5 19 7.8 19 12V18.5C19 19.3 18.3 20 17.5 20H11.5C7.8 20 6 16.8 6 12Z" stroke="#212121" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M11 9.5H18.8V14.5H12.5C11.5 14.5 11 13.8 11 12.8V9.5Z" fill="#FFE51F" stroke="#212121" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      );
+  }
+};
+
 const HEADER_CATEGORIES = [
-  { label: 'For You', icon: '/images/fk_header/cat-foryou.png', active: true },
-  { label: 'Fashion', icon: '/images/fk_header/cat-fashion.png', active: false },
-  { label: 'Mobiles', icon: '/images/fk_header/cat-mobiles.png', active: false },
-  { label: 'Electronics', icon: '/images/fk_header/cat-electronics.png', active: false },
-  { label: 'Beauty', icon: '/images/fk_header/cat-beauty.png', active: false },
-  { label: 'Home', icon: '/images/fk_header/cat-home.png', active: false },
-  { label: 'Appliances', icon: '/images/fk_header/cat-appliances.png', active: false },
-  { label: 'Toys, baby c...', icon: '/images/fk_header/cat-toys.png', active: false },
-  { label: 'Food and hea...', icon: '/images/fk_header/cat-food.png', active: false },
-  { label: 'Auto accesso...', icon: '/images/fk_header/cat-auto.png', active: false },
+  { id: 'foryou', label: 'For You', active: true },
+  { id: 'fashion', label: 'Fashion', active: false },
+  { id: 'mobiles', label: 'Mobiles', active: false },
+  { id: 'electronics', label: 'Electronics', active: false },
+  { id: 'beauty', label: 'Beauty', active: false },
+  { id: 'home', label: 'Home', active: false },
+  { id: 'appliances', label: 'Appliances', active: false },
+  { id: 'toys', label: 'Toys, baby c...', active: false },
+  { id: 'food', label: 'Food and hea...', active: false },
+  { id: 'auto', label: 'Auto accesso...', active: false },
 ];
 
 interface HeroHeaderProps {
@@ -122,25 +205,25 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
 
   return (
     <div className="w-full bg-white pb-0 select-none font-sans max-w-[520px] mx-auto">
-      {/* Mobile Flipkart Header (Clean white background, exact cropped icons & layout) */}
+      {/* Mobile Flipkart Header (Clean white background, real Flipkart mobile layout) */}
       <div className="w-full max-w-[520px] mx-auto bg-white">
-        {/* Row 1: Big Flipkart pill (left) + empty space + Big Travel (right) */}
+        {/* Row 1: Big Flipkart pill (left) + empty space + Big Travel pill (right) */}
         <div className="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-4">
-          <div className="h-[34px] w-[155px] rounded-[9px] overflow-hidden bg-[#ffe500] flex items-center justify-center shrink-0">
+          <div className="h-[38px] w-[44%] rounded-[10px] bg-[#FFE51F] flex items-center justify-center shrink-0">
             <img
-              src="/images/fk_header/fk-brand-pill.png"
+              src="/images/fk_header/fk-logo-tight.png"
               alt="Flipkart"
-              width={336}
-              height={44}
+              width={110}
+              height={36}
               loading="eager"
               decoding="async"
               fetchPriority="high"
               draggable={false}
-              className="h-full w-full object-cover object-center block"
+              className="h-[26px] w-auto object-contain block"
             />
           </div>
 
-          <div className="h-[32px] px-2 rounded-[9px] bg-white border border-[#f0f0f0] flex items-center justify-center shrink-0">
+          <div className="h-[38px] w-[44%] rounded-[10px] bg-[#f7f8fa] flex items-center justify-center shrink-0">
             <img
               src="/images/fk_header/fk-travel-pill.png"
               alt="Travel"
@@ -155,67 +238,50 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
         </div>
 
         {/* Row 2: Location bar between Flipkart/Travel and Search bar */}
-        <div className="px-3 pb-2 flex items-center gap-1 text-[11.5px] leading-none">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="#111827" className="shrink-0" aria-hidden="true">
+        <div className="px-3 pt-1 pb-2 flex items-center gap-1.5 text-[12px] leading-none">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#212121" className="shrink-0" aria-hidden="true">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
           </svg>
-          <span className="font-semibold text-[#111827]">Location not set</span>
+          <span className="font-semibold text-[#212121]">Location not set</span>
           <span className="font-semibold text-[#2874f0] whitespace-nowrap">
             Select delivery location &rsaquo;
           </span>
         </div>
 
-        {/* Row 2: Blue-bordered Search Box + App & Cart icons */}
-        <div className="px-2.5 pb-2 flex items-center gap-2.5 border-b border-[#f0f0f0]">
+        {/* Row 3: Full-width Blue-bordered Search Box (NO Cart/App icon) */}
+        <div className="px-3 pb-2.5">
           <NoPrefetchLink
             href="/search"
-            className="flex-1 min-w-0 h-[36px] rounded-[10px] border-[1.5px] border-[#2874f0] bg-white px-2.5 flex items-center gap-2 no-underline"
+            className="w-full h-[40px] rounded-[10px] border-[1.5px] border-[#2874f0] bg-white px-3 flex items-center gap-2.5 no-underline"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#757575" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#757575" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <span className="text-[12.5px] text-[#757575] truncate">
+            <span className="text-[13.5px] text-[#757575] truncate">
               Search for Products, Brands and More
             </span>
           </NoPrefetchLink>
-
-          <div className="flex items-center gap-2.5 shrink-0 text-[#212121]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#212121" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="6" y="2" width="12" height="20" rx="2" />
-              <path d="M12 9v6m0 0l-2.5-2.5M12 15l2.5-2.5" />
-            </svg>
-            <NoPrefetchLink href="/cart" className="flex items-center gap-1 text-[#212121] no-underline">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#212121" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-              </svg>
-              <span className="text-[12px] font-medium">Cart</span>
-            </NoPrefetchLink>
-          </div>
         </div>
 
-        {/* Row 3: Category Icons Strip */}
-        <div className="flex items-stretch overflow-x-auto no-scrollbar bg-white border-b border-[#e8eaed] px-1 pt-1.5">
+        {/* Row 4: Category Icons Strip */}
+        <div className="flex items-stretch overflow-x-auto no-scrollbar bg-white border-b border-[#e8eaed] px-1.5 pt-1">
           {HEADER_CATEGORIES.map((cat) => (
             <div
-              key={cat.label}
-              className={`min-w-[68px] px-1.5 pb-1.5 flex flex-col items-center justify-end gap-0.5 shrink-0 ${
+              key={cat.id}
+              className={`min-w-[66px] px-1.5 pb-1.5 flex flex-col items-center justify-end gap-1 shrink-0 ${
                 cat.active ? 'border-b-[2.5px] border-[#2874f0]' : ''
               }`}
             >
-              <img
-                src={cat.icon}
-                alt={cat.label}
-                width={48}
-                height={42}
-                loading="eager"
-                decoding="async"
-                className="h-[34px] w-auto object-contain block pointer-events-none"
-              />
+              <div
+                className={`w-[38px] h-[32px] rounded-[9px] flex items-center justify-center ${
+                  cat.active ? 'bg-[#e6f2ff]' : 'bg-transparent'
+                }`}
+              >
+                <CategorySvg id={cat.id} />
+              </div>
               <span
-                className={`text-[10.5px] leading-tight whitespace-nowrap ${
+                className={`text-[11px] leading-tight whitespace-nowrap ${
                   cat.active ? 'font-bold text-[#111827]' : 'font-medium text-[#374151]'
                 }`}
               >

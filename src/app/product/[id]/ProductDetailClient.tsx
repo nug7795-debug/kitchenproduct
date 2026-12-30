@@ -1407,24 +1407,6 @@ export default function ProductDetailClient() {
                 </div>
               </div>
 
-              {/* 1 Year Manufacturer Warranty */}
-              <div className="w-full p-[12px]">
-                <div className="flex items-center justify-center gap-[12px]">
-                  <img
-                    src="/uploads/ref_warranty_fk.png"
-                    alt="1 Year Manufacturer Warranty"
-                    width={28}
-                    height={28}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[28px] w-[28px] object-contain shrink-0"
-                  />
-                  <span className="text-[15px] font-normal leading-[1.5] text-[#212529]">
-                    1 Year Manufacturer Warranty
-                  </span>
-                </div>
-              </div>
-
               {/* Flipkart Pay Later Banner */}
               <div className="w-full bg-white p-[12px] mb-[3px] rounded-[3px]">
                 <img

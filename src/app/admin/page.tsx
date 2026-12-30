@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import NoPrefetchLink from '../../components/NoPrefetchLink';
 import { supabase } from '../../lib/supabase';
 import { ShoppingBag, Users, Package, TrendingUp, ArrowUpRight, ArrowDownRight, MoreVertical, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -278,9 +278,9 @@ export default function AdminDashboard() {
                   <h3 className="text-xl font-black text-slate-900 tracking-tight">Recent Orders</h3>
                   <p className="text-xs font-semibold text-slate-400 mt-1">LATEST 10 TRANSACTIONS</p>
                 </div>
-                <Link href="/admin/orders">
+                <NoPrefetchLink href="/admin/orders">
                   <button className="rounded-xl bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">View All</button>
-                </Link>
+                </NoPrefetchLink>
               </div>
               
               <div className="overflow-x-auto">

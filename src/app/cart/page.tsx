@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import NoPrefetchLink from '../../components/NoPrefetchLink';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/ui/button';
@@ -125,7 +125,7 @@ export default function CartPage() {
           <p className="text-[12px] text-slate-500 mt-1 text-center font-medium">Add items to it now to place an order</p>
           
           <Button className="mt-6 bg-[#2874f0] hover:bg-[#1a5fcc] text-white px-10 py-5 rounded-[4px] font-bold text-sm tracking-wide shadow-md transition-all active:scale-95 border-none" asChild>
-            <Link href={STOREFRONT_HOME_PATH}>Shop Now</Link>
+            <NoPrefetchLink href={STOREFRONT_HOME_PATH}>Shop Now</NoPrefetchLink>
           </Button>
         </div>
       </div>
@@ -292,7 +292,7 @@ export default function CartPage() {
                   Save for later
                </button>
                <div className="h-5 w-px bg-slate-200" />
-               <Link 
+               <NoPrefetchLink 
                  href={`/checkout?productId=${item.id}`}
                  className="flex-1 py-2.5 text-xs font-black text-[#2874f0] uppercase tracking-wide flex items-center justify-center gap-1.5 hover:bg-slate-50 transition-colors"
                >
@@ -300,7 +300,7 @@ export default function CartPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                   Buy this now
-               </Link>
+               </NoPrefetchLink>
             </div>
           </div>
         ))}
@@ -366,7 +366,7 @@ export default function CartPage() {
             </div>
          </div>
          <Button className="bg-[#fb641b] hover:bg-[#f35c12] text-white rounded-[4px] px-8 py-5 font-black text-[14px] shadow-md border-none transition-transform active:scale-95 uppercase tracking-wide" asChild>
-            <Link href="/checkout">Place Order</Link>
+            <NoPrefetchLink href="/checkout">Place Order</NoPrefetchLink>
          </Button>
       </div>
     </div>

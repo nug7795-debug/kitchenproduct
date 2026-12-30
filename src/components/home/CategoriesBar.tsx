@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import NoPrefetchLink from '../NoPrefetchLink';
 import { supabase } from '../../lib/supabase';
 import { 
   Sparkles, 
@@ -84,7 +84,7 @@ export const CategoriesBar = () => {
         ))
       ) : (
         categories.map((cat) => (
-          <Link key={cat.id} href={`/categories/${cat.id}`} className="flex flex-col items-center gap-1.5 shrink-0 active:scale-95 transition-transform group">
+          <NoPrefetchLink key={cat.id} href={`/categories/${cat.id}`} className="flex flex-col items-center gap-1.5 shrink-0 active:scale-95 transition-transform group">
             <div className="h-[52px] w-[52px] rounded-full flex items-center justify-center p-1 bg-slate-50 border border-slate-50 transition-all group-hover:shadow-md">
                <img 
                  src={getIcon(cat)} 
@@ -97,7 +97,7 @@ export const CategoriesBar = () => {
                />
             </div>
             <span className="text-[10px] font-bold text-slate-700 whitespace-nowrap tracking-tight">{cat.name}</span>
-          </Link>
+          </NoPrefetchLink>
         ))
       )}
     </div>

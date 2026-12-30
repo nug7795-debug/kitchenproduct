@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import NoPrefetchLink from '../../components/NoPrefetchLink';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChefHat, Utensils, Zap, Coffee, Package } from 'lucide-react';
 
@@ -70,7 +70,7 @@ export default function CategoriesPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <Link href={`/category/${cat.id}`} className="group relative block overflow-hidden rounded-3xl bg-white shadow-sm border border-slate-100 hover:shadow-xl transition-all h-[400px]">
+            <NoPrefetchLink href={`/category/${cat.id}`} className="group relative block overflow-hidden rounded-3xl bg-white shadow-sm border border-slate-100 hover:shadow-xl transition-all h-[400px]">
               {/* Background Image */}
               <div className="absolute inset-0 z-0">
                 <Image
@@ -102,7 +102,7 @@ export default function CategoriesPage() {
                   </div>
                 </div>
               </div>
-            </Link>
+            </NoPrefetchLink>
           </motion.div>
         ))}
       </div>

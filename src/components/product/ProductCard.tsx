@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import NoPrefetchLink from '../NoPrefetchLink';
 import { buildMediaSrcSet, proxyStorageUrl } from '../../lib/image-url';
 import { useSharedOfferTimer } from '../../lib/offer-timer';
 
@@ -137,7 +137,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const showTopCountdown = hasTopCountdownBadge(product);
 
   return (
-    <Link
+    <NoPrefetchLink
       href={`/product/${id}`}
       className="item flex flex-col w-full h-full text-left bg-white p-0 rounded-none cursor-pointer overflow-hidden select-none min-w-0"
       style={{ textDecoration: 'none', color: 'inherit' }}
@@ -227,6 +227,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           className="assured h-[15px] ml-auto max-w-[60px] w-auto object-contain inline-block shrink-0"
         />
       </div>
-    </Link>
+    </NoPrefetchLink>
   );
 };

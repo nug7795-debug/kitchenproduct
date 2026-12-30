@@ -24,7 +24,7 @@ import {
   Star
 } from 'lucide-react';
 import { Button } from '../../../../../components/ui/button';
-import Link from 'next/link';
+import NoPrefetchLink from '../../../../../components/NoPrefetchLink';
 import { cn } from '../../../../../lib/utils';
 import { supabase } from '../../../../../lib/supabase';
 import { compressImageForUpload, create400wVariant } from '../../../../../lib/compress-image';
@@ -348,11 +348,11 @@ export default function EditProductClient() {
       <div className="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-md pt-4 pb-6 border-b border-slate-200 mb-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Link href="/admin/products">
+            <NoPrefetchLink href="/admin/products">
               <Button variant="ghost" size="icon" className="rounded-full bg-white shadow-sm border">
                 <ChevronLeft className="h-5 w-5" />
               </Button>
-            </Link>
+            </NoPrefetchLink>
             <div>
               <h1 className="text-2xl font-black text-slate-900 tracking-tight">Edit Product</h1>
               <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Kitchen & Dining / Appliances</p>

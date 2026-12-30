@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import NoPrefetchLink from '../../../components/NoPrefetchLink';
 import { useRouter, usePathname, useParams } from 'next/navigation';
 import { ShoppingCart, Heart, Search, ArrowLeft, Star, ChevronRight, ChevronDown, ChevronUp, MapPin, Tag, ShieldCheck, X, Upload, Share2, Wrench, CircleSlash, Truck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -200,7 +201,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
 
           return (
             <div key={item.id} className="w-[172px] min-w-[172px] max-w-[172px] shrink-0 snap-start flex flex-col">
-              <Link
+              <NoPrefetchLink
                 href={`/product/${item.id}`}
                 className="flex flex-col w-full h-full text-left bg-white p-2.5 rounded-[8px] border border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.06)] active:shadow-md cursor-pointer overflow-hidden select-none transition-all"
                 style={{ textDecoration: 'none', color: 'inherit' }}
@@ -251,7 +252,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
                     className="h-[14px] w-auto object-contain inline-block shrink-0 ml-0.5"
                   />
                 </div>
-              </Link>
+              </NoPrefetchLink>
             </div>
           );
         })}

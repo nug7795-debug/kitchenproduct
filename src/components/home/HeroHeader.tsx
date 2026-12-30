@@ -152,58 +152,6 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
         >
           Search for Products
         </span>
-
-        {/* Rising Party Balloons Animation Overlay (behind foreground cards, search bar & icons) */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 520 260"
-          preserveAspectRatio="none"
-          className="absolute inset-0 z-10 w-full h-full pointer-events-none"
-        >
-          <g className="balloon-rise-1">
-            <path d="M78 44 Q72 54 81 62 Q86 68 77 76" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-            <ellipse cx="78" cy="22" rx="18" ry="22" fill="#fde047" stroke="#ca8a04" strokeWidth="1.4" />
-            <ellipse cx="72" cy="14" rx="4" ry="7" fill="#fef9c3" opacity="0.7" transform="rotate(-18 72 14)" />
-            <polygon points="78,-12 69,3 87,3" fill="#ec4899" stroke="#9d174d" strokeWidth="1.2" />
-            <line x1="73" y1="-3" x2="83" y2="-3" stroke="#fde047" strokeWidth="2" />
-            <circle cx="78" cy="-12" r="2.2" fill="#fde047" />
-            <circle cx="72" cy="20" r="1.8" fill="#111827" />
-            <circle cx="84" cy="20" r="1.8" fill="#111827" />
-            <path d="M72 26 Q78 32 84 26" stroke="#111827" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          </g>
-
-          <g className="balloon-rise-2">
-            <path d="M148 48 Q155 58 144 68 Q139 74 150 82" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-            <ellipse cx="148" cy="22" rx="22" ry="26" fill="#f9a8d4" stroke="#db2777" strokeWidth="1.5" />
-            <ellipse cx="140" cy="11" rx="5" ry="9" fill="#ffffff" opacity="0.55" transform="rotate(-20 140 11)" />
-            <polygon points="145,48 151,48 148,52" fill="#db2777" />
-          </g>
-
-          <g className="balloon-rise-3">
-            <path d="M258 44 Q265 54 255 64 Q250 70 260 78" stroke="#9d174d" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-            <ellipse cx="258" cy="22" rx="18" ry="22" fill="#fde047" stroke="#ca8a04" strokeWidth="1.4" />
-            <ellipse cx="252" cy="14" rx="4" ry="7" fill="#fef9c3" opacity="0.7" transform="rotate(-18 252 14)" />
-            <polygon points="258,-12 249,3 267,3" fill="#f43f5e" stroke="#9f1239" strokeWidth="1.2" />
-            <line x1="253" y1="-3" x2="263" y2="-3" stroke="#fde047" strokeWidth="2" />
-            <circle cx="258" cy="-12" r="2.2" fill="#38bdf8" />
-            <circle cx="252" cy="20" r="1.8" fill="#111827" />
-            <circle cx="264" cy="20" r="1.8" fill="#111827" />
-            <path d="M252 26 Q258 32 264 26" stroke="#111827" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          </g>
-
-          <g className="balloon-rise-4">
-            <path d="M382 45 Q375 55 386 64 Q392 70 380 78" stroke="#0369a1" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-            <ellipse cx="382" cy="22" rx="19" ry="23" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.5" />
-            <ellipse cx="375" cy="12" rx="4.5" ry="8" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 375 12)" />
-            <polygon points="379,45 385,45 382,49" fill="#0284c7" />
-          </g>
-
-          <g className="balloon-rise-5">
-            <path d="M442 38 Q438 46 445 52" stroke="#0369a1" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-            <ellipse cx="442" cy="24" rx="13" ry="16" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.3" />
-            <ellipse cx="438" cy="17" rx="3" ry="5" fill="#e0f2fe" opacity="0.7" transform="rotate(-18 438 17)" />
-          </g>
-        </svg>
       </div>
 
       {/* Hero Promo Banner */}

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Package, Plus, Search, Filter, Edit2, Trash2, Copy, ExternalLink, Upload, Loader2, Star, CheckCircle2 } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
-import Link from 'next/link';
+import NoPrefetchLink from '../../../components/NoPrefetchLink';
 import { cn } from '../../../lib/utils';
 import { supabase } from '../../../lib/supabase';
 import { proxyStorageUrl } from '../../../lib/image-url';
@@ -486,19 +486,19 @@ export default function ProductsPage() {
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <Link
+            <NoPrefetchLink
               href={`/admin/products/edit/${duplicateNotice.id}`}
               className="px-3 py-1 rounded-full bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors"
             >
               Edit Copy
-            </Link>
-            <Link
+            </NoPrefetchLink>
+            <NoPrefetchLink
               href={`/product/${duplicateNotice.id}`}
               target="_blank"
               className="px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-800 font-bold hover:bg-emerald-100 transition-colors inline-flex items-center gap-1"
             >
               View in Store <ExternalLink className="h-3 w-3" />
-            </Link>
+            </NoPrefetchLink>
           </div>
         </div>
       )}
@@ -530,11 +530,11 @@ export default function ProductsPage() {
           <Button variant="outline" className="rounded-full border-2 font-bold gap-2">
             <Upload className="h-4 w-4" /> Bulk Upload
           </Button>
-          <Link href="/admin/products/add">
+          <NoPrefetchLink href="/admin/products/add">
             <Button className="rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold gap-2 shadow-lg shadow-slate-200">
               <Plus className="h-4 w-4" /> Add Product
             </Button>
-          </Link>
+          </NoPrefetchLink>
         </div>
       </div>
 
@@ -643,11 +643,11 @@ export default function ProductsPage() {
                           <Copy className="h-4 w-4 text-blue-600" />
                         )}
                       </Button>
-                      <Link href={`/admin/products/edit/${product.id}`}>
+                      <NoPrefetchLink href={`/admin/products/edit/${product.id}`}>
                         <Button variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200">
                           <Edit2 className="h-4 w-4 text-slate-600" />
                         </Button>
-                      </Link>
+                      </NoPrefetchLink>
                       <Button onClick={() => handleDelete(product.id)} variant="ghost" size="sm" className="h-8 w-8 p-0 rounded-full bg-red-50 hover:bg-red-100 border border-red-100">
                         <Trash2 className="h-4 w-4 text-red-500" />
                       </Button>

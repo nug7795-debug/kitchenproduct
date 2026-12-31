@@ -13,6 +13,86 @@ export type CloakProduct = {
 };
 
 export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
+  "libra-6l-electric-pressure-cooker": {
+    "id": "bca1ab3e-a38e-4ad6-82d6-af08d48982ac",
+    "name": "Libra 6L Electric Pressure Cooker",
+    "mrp": 13999,
+    "price": 8963,
+    "discount": 36,
+    "image": "/api/media/1797052720138-ff5ijav",
+    "images": [
+      "/api/media/1797052720138-ff5ijav",
+      "/api/media/1797052726604-9q9z9lv",
+      "/api/media/1797052728598-tyjrw8n",
+      "/api/media/1797052732071-zouae1h"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "luxury-womens-watch---elegant-gift-for-her-": {
+    "id": "95ea6c06-9983-410a-aafb-bb7500e69957",
+    "name": "Luxury Women's Watch - Elegant Gift for Her",
+    "mrp": 4877,
+    "price": 2572,
+    "discount": 47,
+    "image": "/api/media/1797054790828-4yqw8qz",
+    "images": [
+      "/api/media/1797054790828-4yqw8qz",
+      "/api/media/1797054799608-lm68lvq",
+      "/api/media/1797054803508-9heku3k",
+      "/api/media/1797054806533-l4blxva"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "safari-pentagon-pro-8-wheels-set-of-3-trolley-bags": {
+    "id": "47ebe97b-0b5c-4b16-833f-b8f25c3a3b0d",
+    "name": "Safari Pentagon Pro 8 Wheels Set of 3 Trolley Bags",
+    "mrp": 17991,
+    "price": 299,
+    "discount": 98,
+    "image": "/api/media/1798607041142-4nc3d4u",
+    "images": [
+      "/api/media/1798607041142-4nc3d4u",
+      "/api/media/1798607048060-1o164tq",
+      "/api/media/1798607050814-hgjy7f3",
+      "/api/media/1798607052385-dlwlh81"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "digitek-drl18rt-c9-professional-led-ring-light-with-remote--light-stand-runs-on-ac-power-with-no-shadow-apertures-ideal-use-for-makeup-video-shoot-fashion-photography--many-more": {
+    "id": "77778a07-7bf8-498d-8785-1c82713a95bd",
+    "name": "Digitek (DRL18RT C9) Professional LED Ring Light with Remote & Light Stand, Runs on AC Power with No Shadow apertures, Ideal use for Makeup, Video Shoot, Fashion Photography & Many More",
+    "mrp": 7899,
+    "price": 299,
+    "discount": 96,
+    "image": "/api/media/1798605199597-rivcc3b",
+    "images": [
+      "/api/media/1798605199597-rivcc3b",
+      "/api/media/1798605211075-s5ic17d",
+      "/api/media/1798605213518-lzvy9x1",
+      "/api/media/1798605215848-yxlrxh1"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "oneplus-buds-4-wireless-earbuds": {
+    "id": "d4136775-5d6d-4387-8ecd-80a31d0e3052",
+    "name": "OnePlus Buds 4 Wireless Earbuds",
+    "mrp": 7695,
+    "price": 5397,
+    "discount": 30,
+    "image": "/api/media/1797088318783-cnesput",
+    "images": [
+      "/api/media/1797088318783-cnesput",
+      "/api/media/1797088968247-glwo42k",
+      "/api/media/1797089047870-7sswk65",
+      "/api/media/1797089082743-rhw99my"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
   "nivea-essentially-enriched-body-lotion-for-very-dry-skin-with-hyaluronic-acid-almond-oil-and-deep-nourishing-serum-72-hour-body-moisturizer-pack-of-2": {
     "id": "df265aea-d840-43bf-aadf-0f994f6998b2",
     "name": "NIVEA Essentially Enriched Body Lotion for Very Dry Skin with Hyaluronic Acid, Almond Oil and Deep Nourishing Serum, 72-Hour Body Moisturizer, Pack of 2",
@@ -29,711 +109,18 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "syara-uee_456r_vlogging-video-making-kit-with-tripod": {
-    "id": "532671bb-da3a-43f7-9d61-e1eef96cac2a",
-    "name": "Syara Uee_456r_Vlogging Video Making Kit With Tripod",
-    "mrp": 1899,
-    "price": 199,
-    "discount": 90,
-    "image": "/api/media/1798605466015-llmqkra",
-    "images": [
-      "/api/media/1798605466015-llmqkra",
-      "/api/media/1798605470670-1bgp5yd"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "zebronics-sound-feast-450-upto-5hrs-playback-dual-drivers": {
-    "id": "4af4bfda-a3ef-4973-b28b-b2627bf7d9c5",
-    "name": "Zebronics Sound Feast 450 Upto 5hrs Playback Dual Drivers",
-    "mrp": 3997,
-    "price": 197,
-    "discount": 95,
-    "image": "/api/media/1798602694311-456mzta",
-    "images": [
-      "/api/media/1798602694311-456mzta",
-      "/api/media/1798602704926-vhxnzz6",
-      "/api/media/1798602706505-2znvfzq",
-      "/api/media/1798602708319-15j5pme"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "sony-srs-bluetooth-party-speaker": {
-    "id": "4e8dddb2-d55b-447b-949e-8809d0742e2b",
-    "name": "Sony SRS-Bluetooth Party Speaker",
-    "mrp": 65898,
-    "price": 639,
-    "discount": 99,
-    "image": "/api/media/1797052160287-9906ovg",
-    "images": [
-      "/api/media/1797052160287-9906ovg",
-      "/api/media/1797052165605-xbisrf7",
-      "/api/media/1797052166996-uwnyslw",
-      "/api/media/1797052168607-9ivqsju"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "pascal-hard-lightweight-luggage-swiss-military": {
-    "id": "214e2b17-0801-432c-8389-56bcb28ea022",
-    "name": "Pascal Hard Lightweight Luggage Swiss Military",
-    "mrp": 27991,
-    "price": 497,
-    "discount": 98,
-    "image": "/api/media/1798607291170-0w5c4ck",
-    "images": [
-      "/api/media/1798607291170-0w5c4ck",
-      "/api/media/1798607301290-du4pb63",
-      "/api/media/1798607303271-3c25i64",
-      "/api/media/1798607305299-68qrkio"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "lloyd-stellar-duo-15-ton-5-star-wi-fi-inverter-split-ac": {
-    "id": "cf42d760-54a3-4c97-a652-8ef56431d25b",
-    "name": "Lloyd Stellar Duo 1.5 Ton 5 Star Wi-Fi Inverter Split AC",
-    "mrp": 71967,
-    "price": 879,
-    "discount": 99,
-    "image": "/api/media/1797060451100-ds1kg7k",
-    "images": [
-      "/api/media/1797060451100-ds1kg7k",
-      "/api/media/1797060460769-pqqltf9",
-      "/api/media/1797060462012-zb7jiew",
-      "/api/media/1797060462861-t8zlhz9"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "autun-backpack": {
-    "id": "46020174-c85b-4ad2-b6d5-9912584a2ef6",
-    "name": "Autun Backpack",
-    "mrp": 7988,
-    "price": 199,
-    "discount": 98,
-    "image": "/api/media/1796989870259-tb1dkna",
-    "images": [
-      "/api/media/1796989870259-tb1dkna",
-      "/api/media/1796989887440-oynlkqw",
-      "/api/media/1796989889050-u4znki3",
-      "/api/media/1796989890881-jbj0a6r"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "libra-6l-electric-pressure-cooker": {
-    "id": "bca1ab3e-a38e-4ad6-82d6-af08d48982ac",
-    "name": "Libra 6L Electric Pressure Cooker",
-    "mrp": 13999,
-    "price": 369,
-    "discount": 97,
-    "image": "/api/media/1797052720138-ff5ijav",
-    "images": [
-      "/api/media/1797052720138-ff5ijav",
-      "/api/media/1797052726604-9q9z9lv",
-      "/api/media/1797052728598-tyjrw8n",
-      "/api/media/1797052732071-zouae1h"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "samsung-galaxy-s24-fe-5g": {
-    "id": "3b75ad5e-fe87-4529-bfaa-c26ce6d850ec",
-    "name": "Samsung Galaxy S24 FE 5G",
-    "mrp": 64191,
-    "price": 799,
-    "discount": 99,
-    "image": "/api/media/1798608260060-pb4nw8h",
-    "images": [
-      "/api/media/1798608260060-pb4nw8h",
-      "/api/media/1798608269426-shimei8",
-      "/api/media/1798608271001-j3eui5t",
-      "/api/media/1798608272252-5rveo0b"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "xiaomipower-bank-4i-20000mah-33w-super-fast-charging": {
-    "id": "0df21fd4-c266-4725-aea7-e324c0b24982",
-    "name": "XiaomiPower Bank 4i 20000mAh 33W Super Fast Charging",
-    "mrp": 4911,
-    "price": 389,
-    "discount": 92,
-    "image": "/api/media/1797041615155-iie1uvr",
-    "images": [
-      "/api/media/1797041615155-iie1uvr",
-      "/api/media/1797041626647-a8ygrc1",
-      "/api/media/1797041631320-wss1wyj",
-      "/api/media/1797041638355-4hauz58"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "boat-partypal-500-200w-bluetooth-party-speaker-with-6-hours-playback": {
-    "id": "44b66c2d-8488-4ef4-a595-3ddb3800d781",
-    "name": "boAt Partypal 500 200w Bluetooth Party Speaker with 6 Hours Playback",
-    "mrp": 36782,
-    "price": 391,
-    "discount": 99,
-    "image": "/api/media/1797578555529-86682sb",
-    "images": [
-      "/api/media/1797578555529-86682sb",
-      "/api/media/1797578604641-e31dev9",
-      "/api/media/1797578605885-0c89kk5",
-      "/api/media/1797578616134-adrtt33"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "milton-euroline-combo-set-go-electro-stainless-steel-electric-kettle-18-litres-silver--lid-thermosteel-hot-or-cold-stainless-steel-water-bottle-with-jacket-500-ml-silver": {
-    "id": "0b53f53b-988d-4f07-a9b8-4e704630c5ee",
-    "name": "Milton Euroline Combo Set Go Electro Stainless Steel Electric Kettle, 1.8 Litres, Silver  Lid Thermosteel Hot or Cold Stainless Steel Water Bottle with Jacket, 500 ml, Silver",
-    "mrp": 2965,
-    "price": 249,
-    "discount": 92,
-    "image": "/api/media/1797044865080-jhf97ez",
-    "images": [
-      "/api/media/1797044865080-jhf97ez",
-      "/api/media/1797044890095-fhxaexr",
-      "/api/media/1797044891165-ync33rf",
-      "/api/media/1797044893021-abx0uu7"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "sony-ear-bt-earbuds-with-up-to-22h-battery-ambient-sound-mode-yellow": {
-    "id": "89bcfa33-7b2b-4b30-84e9-336afe3c49a0",
-    "name": "Sony Ear BT Earbuds with Up to 22H Battery, Ambient Sound Mode (Yellow)",
-    "mrp": 8968,
-    "price": 367,
-    "discount": 96,
-    "image": "/api/media/1797057140353-0g9jlg5",
-    "images": [
-      "/api/media/1797057140353-0g9jlg5",
-      "/api/media/1797057149967-7n2iqak",
-      "/api/media/1797057152804-2l5ds4i",
-      "/api/media/1797057153827-1qsd47b"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "dyson-ontrac-headphones-ceramic-cinnabar": {
-    "id": "6cf2daa3-6a74-4d8c-81ec-9e6cbc50687f",
-    "name": "Dyson OnTrac™ headphones Ceramic Cinnabar",
-    "mrp": 9771,
-    "price": 299,
-    "discount": 97,
-    "image": "/api/media/1797005252781-phhwxr5",
-    "images": [
-      "/api/media/1797005252781-phhwxr5"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "jbl-partybox-ultimate-1100w-bluetooth-party-speaker": {
-    "id": "1500d3e3-3eec-4840-a056-40afde38a15f",
-    "name": "JBL Partybox Ultimate 1100W Bluetooth Party Speaker",
-    "mrp": 159999,
+  "marshall-bromley-750-portable-bluetooth-party-speaker-with-loud-stereo-sound-deep-bass--treble-control-mic--instrument-inputs": {
+    "id": "ca2f102f-e8ba-48e4-9547-fe95a4e83131",
+    "name": "Marshall Bromley 750 Portable Bluetooth Party Speaker with Loud Stereo Sound, Deep Bass & Treble Control, Mic & Instrument Inputs",
+    "mrp": 29999,
     "price": 499,
-    "discount": 100,
-    "image": "/api/media/1798603154974-elrodf9",
-    "images": [
-      "/api/media/1798603154974-elrodf9",
-      "/api/media/1798603165417-a4676w2",
-      "/api/media/1798603167355-ynj92o9",
-      "/api/media/1798603168962-hjal3kz"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "bose-f1-loudspeaker": {
-    "id": "b428330f-5c2d-4cc7-a933-e24e5130595b",
-    "name": "Bose F1 Loudspeaker",
-    "mrp": 123677,
-    "price": 749,
-    "discount": 99,
-    "image": "/api/media/1797053533117-yd6845m",
-    "images": [
-      "/api/media/1797053533117-yd6845m",
-      "/api/media/1797053542959-3393lpg",
-      "/api/media/1797053547955-hhzq2rj",
-      "/api/media/1797053549739-u0ym11m"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "2-bhk-interiors-design-for-home": {
-    "id": "9ac17d57-585c-4c95-ae26-7768b29278ac",
-    "name": "2 Bhk Interiors Design for home",
-    "mrp": 9794,
-    "price": 587,
-    "discount": 94,
-    "image": "/api/media/1797040519926-eudzchs",
-    "images": [
-      "/api/media/1797040519926-eudzchs",
-      "/api/media/1797040524754-vpx93ub",
-      "/api/media/1797040527033-sae7bol"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "lorenzo-hard-top-trolley-luggage--htl172173174": {
-    "id": "7fdd6afc-309f-4920-a24d-d268399d45d4",
-    "name": "Lorenzo Hard Top Trolley Luggage | HTL172,173,174",
-    "mrp": 53799,
-    "price": 499,
-    "discount": 99,
-    "image": "/api/media/1798606090981-lrsj1d2",
-    "images": [
-      "/api/media/1798606090981-lrsj1d2",
-      "/api/media/1798606097846-rg8mkml",
-      "/api/media/1798606099173-z7mii99",
-      "/api/media/1798606101022-5t3sxos"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "nothing-phone": {
-    "id": "135fe12d-921b-4d53-9932-08cfd0629014",
-    "name": "Nothing Phone",
-    "mrp": 67981,
-    "price": 877,
-    "discount": 99,
-    "image": "/api/media/1798608769961-zuvy0s7",
-    "images": [
-      "/api/media/1798608769961-zuvy0s7",
-      "/api/media/1798608776615-alvz4we",
-      "/api/media/1798608777987-xe4nzxb",
-      "/api/media/1798608779556-e8nu3li"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "30000-mah-solar-powerbank-with-inbuilt-cables": {
-    "id": "8b40803d-f9ee-4670-aafd-748acd0bea77",
-    "name": "30000 Mah Solar Powerbank With Inbuilt Cables",
-    "mrp": 7988,
-    "price": 347,
-    "discount": 96,
-    "image": "/api/media/1797005653551-54xx1mu",
-    "images": [
-      "/api/media/1797005653551-54xx1mu",
-      "/api/media/1797005665626-os56c1w",
-      "/api/media/1797005668121-3omihl2",
-      "/api/media/1797005674526-x6pzj24"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "safari-pentagon-pro-8-wheels-set-of-3-trolley-bags": {
-    "id": "47ebe97b-0b5c-4b16-833f-b8f25c3a3b0d",
-    "name": "Safari Pentagon Pro 8 Wheels Set of 3 Trolley Bags",
-    "mrp": 17991,
-    "price": 399,
     "discount": 98,
-    "image": "/api/media/1798607041142-4nc3d4u",
+    "image": "/api/media/1796983872316-u56v9mg",
     "images": [
-      "/api/media/1798607041142-4nc3d4u",
-      "/api/media/1798607048060-1o164tq",
-      "/api/media/1798607050814-hgjy7f3",
-      "/api/media/1798607052385-dlwlh81"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "orange-baybee-r7-baby-electric-bike-for-kids-with-led-lights--music-1-3-years": {
-    "id": "a59c90ec-9992-4325-abe9-c204c75018f2",
-    "name": "Orange BAYBEE R7 Baby Electric Bike for Kids with LED Lights & Music (1-3 Years)",
-    "mrp": 25911,
-    "price": 497,
-    "discount": 98,
-    "image": "/api/media/1797180283660-5t5ljuq",
-    "images": [
-      "/api/media/1797180283660-5t5ljuq",
-      "/api/media/1797180298257-dvn03m6",
-      "/api/media/1797180303338-2ca89ra",
-      "/api/media/1797180324387-aywgw9k"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "google-44w-usb-c-power-charger-adapter-with-cable": {
-    "id": "7ae55a9d-5a84-4529-b7a1-b279a01fae3c",
-    "name": "Google 44W USB-C Power Charger (Adapter With Cable)",
-    "mrp": 4898,
-    "price": 199,
-    "discount": 96,
-    "image": "/api/media/1797039932280-9yscbb3",
-    "images": [
-      "/api/media/1797039932280-9yscbb3",
-      "/api/media/1797039983586-65fulfz",
-      "/api/media/1797040005723-fd1mmme",
-      "/api/media/1797040023023-dd50a4l"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "emotorad-ranger-electric-cycle": {
-    "id": "0c621f0a-0157-40d7-afff-bc70b6fd7c70",
-    "name": "EMotorad Ranger Electric Cycle",
-    "mrp": 57969,
-    "price": 899,
-    "discount": 98,
-    "image": "/api/media/1798604018319-gj5x6lo",
-    "images": [
-      "/api/media/1798604018319-gj5x6lo",
-      "/api/media/1798604024278-6qecm9b",
-      "/api/media/1798604026484-vcwdjd8",
-      "/api/media/1798604028018-0yarm2r"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "wireless-noise-canceling-over-ear-headphones": {
-    "id": "81576538-55c4-4ded-bd71-3fc532adae62",
-    "name": "Wireless Noise-Canceling Over-Ear Headphones",
-    "mrp": 3695,
-    "price": 459,
-    "discount": 88,
-    "image": "/api/media/1797053267723-g01tal1",
-    "images": [
-      "/api/media/1797053267723-g01tal1",
-      "/api/media/1797053274546-tjfvokw",
-      "/api/media/1797053275576-ei1j1ab",
-      "/api/media/1797053276381-1i0w4y7"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "jbl-live-beam-3hi-res-audio-true-anc-twssmart-case-with-touch-display": {
-    "id": "155515d3-8036-449b-ba2c-e02c46942281",
-    "name": "JBL Live Beam 3,Hi-Res Audio True ANC TWS,Smart Case with Touch Display",
-    "mrp": 15831,
-    "price": 347,
-    "discount": 98,
-    "image": "/api/media/1797041846212-4boecq9",
-    "images": [
-      "/api/media/1797041846212-4boecq9",
-      "/api/media/1797041853114-i0oh6xv",
-      "/api/media/1797041854827-r5tpeq0",
-      "/api/media/1797041855998-8eatg2v"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "-127cm-2-star-4k-ultra-hd-led-smart-google-tv-50-with-dolby-audio": {
-    "id": "77f27e79-6fb1-4516-a400-63f53ee34b2d",
-    "name": "127cm 2 Star 4K Ultra HD LED Smart Google TV 5.0 with Dolby Audio",
-    "mrp": 40741,
-    "price": 681,
-    "discount": 98,
-    "image": "/api/media/1797058137419-lgy8hrr",
-    "images": [
-      "/api/media/1797058137419-lgy8hrr",
-      "/api/media/1797058143521-gjj9zg1",
-      "/api/media/1797058144862-qznicqr",
-      "/api/media/1797058145950-bsmj3jm"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "oneplus-buds-4-wireless-earbuds": {
-    "id": "d4136775-5d6d-4387-8ecd-80a31d0e3052",
-    "name": "OnePlus Buds 4 Wireless Earbuds",
-    "mrp": 7695,
-    "price": 297,
-    "discount": 96,
-    "image": "/api/media/1797088318783-cnesput",
-    "images": [
-      "/api/media/1797088318783-cnesput",
-      "/api/media/1797088968247-glwo42k",
-      "/api/media/1797089047870-7sswk65",
-      "/api/media/1797089082743-rhw99my"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "women-three-hand-gold-tone-stainless-steel-watch-set": {
-    "id": "d6bbef2b-9dd6-4bec-8e48-eab65695a0e6",
-    "name": "Women Three-Hand Gold-Tone Stainless Steel Watch Set",
-    "mrp": 19993,
-    "price": 299,
-    "discount": 99,
-    "image": "/api/media/1797146746469-awc61n1",
-    "images": [
-      "/api/media/1797146746469-awc61n1",
-      "/api/media/1797146754483-9uc1xfi",
-      "/api/media/1797146755537-i0ml83f",
-      "/api/media/1797146756366-x9l8ppc"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "stainless-steel-inner-lid-induction-safe-pressure-cooker-5-litre": {
-    "id": "7e678d03-3211-44f8-bc75-b7478c42832c",
-    "name": "Stainless Steel Inner Lid Induction Safe Pressure Cooker 5 Litre",
-    "mrp": 7199,
-    "price": 381,
-    "discount": 95,
-    "image": "/api/media/1797053898745-t3myl8o",
-    "images": [
-      "/api/media/1797053898745-t3myl8o",
-      "/api/media/1797053908068-wpm1b8h",
-      "/api/media/1797053909520-jzonka0",
-      "/api/media/1797053911309-ql6ueua"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "halo-arch-mirror": {
-    "id": "af85808f-4bc0-40a1-b5bc-a2332f009082",
-    "name": "Halo Arch Mirror",
-    "mrp": 11991,
-    "price": 399,
-    "discount": 97,
-    "image": "/api/media/1797040742833-djs3ef9",
-    "images": [
-      "/api/media/1797040742833-djs3ef9",
-      "/api/media/1797040758515-61f1rm9",
-      "/api/media/1797040767630-22akv62",
-      "/api/media/1797040778091-2v3d0qc"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "emotorad-heritage-electric-cycle-for-men-signature-black-52ah-battery-350w-hub-motor": {
-    "id": "3bd62d31-fef8-4be8-86e0-01255a60449f",
-    "name": "EMotorad Heritage Electric Cycle for Men Signature Black 5.2Ah Battery 350W Hub Motor",
-    "mrp": 27961,
-    "price": 591,
-    "discount": 98,
-    "image": "/api/media/1798604218243-z7zbx28",
-    "images": [
-      "/api/media/1798604218243-z7zbx28"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "boxtudio-f3366-aluminum-tripod-55-inch-universal-lightweight-tripod-with-mobile-phone-holder-mount--carry-bag-for-all-smart-phones-gopro-cameras": {
-    "id": "29583ebf-1fbe-4fa4-bd7c-ccffea1e940f",
-    "name": "BOXTUDIO F3366 Aluminum Tripod (55-Inch), Universal Lightweight Tripod with Mobile Phone Holder Mount & Carry Bag for All Smart Phones, Gopro, Cameras",
-    "mrp": 3791,
-    "price": 199,
-    "discount": 95,
-    "image": "/api/media/1798605039541-67y6urg",
-    "images": [
-      "/api/media/1798605039541-67y6urg",
-      "/api/media/1798605046579-4zfr1qa",
-      "/api/media/1798605048489-xshbk0c",
-      "/api/media/1798605051256-odgto99"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "oppo-f35-pro-5g": {
-    "id": "8481d686-f32b-4ada-8827-406441aa7a4f",
-    "name": "Oppo F35 Pro 5G",
-    "mrp": 83977,
-    "price": 1397,
-    "discount": 98,
-    "image": "/api/media/1798607640983-c2ifz5g",
-    "images": [
-      "/api/media/1798607640983-c2ifz5g",
-      "/api/media/1798607647983-qv6uf7w",
-      "/api/media/1798607649095-xgnpqdv",
-      "/api/media/1798607650145-n0hjq6b"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "havelock-trolley-bag-": {
-    "id": "91bb1f2b-e559-496c-b9a0-a800c0347de8",
-    "name": "Havelock trolley bag",
-    "mrp": 42963,
-    "price": 457,
-    "discount": 99,
-    "image": "/api/media/1797056543114-q4ckbv9",
-    "images": [
-      "/api/media/1797056543114-q4ckbv9",
-      "/api/media/1797056550919-5o1yyzf",
-      "/api/media/1797056554021-qfktd41",
-      "/api/media/1797056557072-847vb05"
-    ],
-    "category": "Travel",
-    "categorySlug": "travel"
-  },
-  "duopods-i6--r26-best-comb---mivi--hear-every-beat-feel-every-stepcurated-for-music": {
-    "id": "69cc7301-4511-4112-9434-8005eb14d093",
-    "name": "DuoPods i6 + R26 Best Comb - MIVI  Hear Every Beat, Feel Every StepCurated for music",
-    "mrp": 7890,
-    "price": 297,
-    "discount": 96,
-    "image": "/api/media/1797039499687-372hu3m",
-    "images": [
-      "/api/media/1797039499687-372hu3m",
-      "/api/media/1797039508900-utjfopv",
-      "/api/media/1797039511326-p4q3e8j",
-      "/api/media/1797039518249-nslwd28"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "jarviz-luggage--rideable-with-fast-speed-with-33l-capacity-travel-smarter-lighter-and-easier": {
-    "id": "2e203735-3ece-4b5f-acc1-ed182913e206",
-    "name": "Jarviz Luggage , rideable with fast speed, with 33L capacity. Travel smarter, lighter, and easier",
-    "mrp": 8799,
-    "price": 499,
-    "discount": 94,
-    "image": "/api/media/1797041268602-m69rsnc",
-    "images": [
-      "/api/media/1797041268602-m69rsnc",
-      "/api/media/1797041277685-tqq6dzz",
-      "/api/media/1797041283397-4d3xsys",
-      "/api/media/1797041287877-1qkije7"
-    ],
-    "category": "Travel",
-    "categorySlug": "travel"
-  },
-  "partybox-130-portable-party-speaker-with-200w-pro-sound": {
-    "id": "649ee890-eab3-4c4c-8235-6b864794363d",
-    "name": "PartyBox 130 Portable Party Speaker with 200W Pro Sound",
-    "mrp": 42366,
-    "price": 497,
-    "discount": 99,
-    "image": "/api/media/1797064132749-jytswp3",
-    "images": [
-      "/api/media/1797064132749-jytswp3",
-      "/api/media/1797064145844-xqbqxor",
-      "/api/media/1797064148405-l8jug3s",
-      "/api/media/1797064151204-tzvyipf"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "figo-20t---red-yellow": {
-    "id": "ed047b15-ee78-4963-81ce-d48d28636374",
-    "name": "Figo 20T - Red Yellow",
-    "mrp": 10992,
-    "price": 497,
-    "discount": 95,
-    "image": "/api/media/1798603725139-21sfa2t",
-    "images": [
-      "/api/media/1798603725139-21sfa2t",
-      "/api/media/1798603729253-lv7lzqg",
-      "/api/media/1798603731360-8qlo3t5",
-      "/api/media/1798603733389-qqje44r"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "ptron-fusion-one-48w-bluetooth-speaker-pristine-sound": {
-    "id": "66980dab-cbcb-442b-a8cb-9893be8b1a75",
-    "name": "pTron Fusion ONE 48W Bluetooth Speaker Pristine Sound",
-    "mrp": 4988,
-    "price": 389,
-    "discount": 92,
-    "image": "/api/media/1798602295846-lnjg1zo",
-    "images": [
-      "/api/media/1798602295846-lnjg1zo",
-      "/api/media/1798602324534-oa2azaj",
-      "/api/media/1798602325928-bozh5zr",
-      "/api/media/1798602327544-hs411u3"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "hamilton-beach-11-cu-deep-freezer": {
-    "id": "902133ae-3acb-4d9f-80d5-dd5aeb441399",
-    "name": "Hamilton Beach 11 Cu Deep Freezer",
-    "mrp": 97561,
-    "price": 1779,
-    "discount": 98,
-    "image": "/api/media/1797051901750-p6agthf",
-    "images": [
-      "/api/media/1797051901750-p6agthf",
-      "/api/media/1797051908135-ykex3gf",
-      "/api/media/1797051909088-qpehtee",
-      "/api/media/1797051910321-rqw11sh"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "carbon-blaze-trunk--cabin-pro---olive-green": {
-    "id": "cd123000-4ec0-4f59-816f-c553144751bc",
-    "name": "Carbon Blaze Trunk & Cabin Pro - Olive Green",
-    "mrp": 38555,
-    "price": 471,
-    "discount": 99,
-    "image": "/api/media/1797053013392-ggex080",
-    "images": [
-      "/api/media/1797053013392-ggex080",
-      "/api/media/1797053022298-jl1i8gs",
-      "/api/media/1797053025876-nko5fzx",
-      "/api/media/1797053029339-8ob5gik"
-    ],
-    "category": "Travel",
-    "categorySlug": "travel"
-  },
-  "digitek-drl18rt-c9-professional-led-ring-light-with-remote--light-stand-runs-on-ac-power-with-no-shadow-apertures-ideal-use-for-makeup-video-shoot-fashion-photography--many-more": {
-    "id": "77778a07-7bf8-498d-8785-1c82713a95bd",
-    "name": "Digitek (DRL18RT C9) Professional LED Ring Light with Remote & Light Stand, Runs on AC Power with No Shadow apertures, Ideal use for Makeup, Video Shoot, Fashion Photography & Many More",
-    "mrp": 7899,
-    "price": 399,
-    "discount": 95,
-    "image": "/api/media/1798605199597-rivcc3b",
-    "images": [
-      "/api/media/1798605199597-rivcc3b",
-      "/api/media/1798605211075-s5ic17d",
-      "/api/media/1798605213518-lzvy9x1",
-      "/api/media/1798605215848-yxlrxh1"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "thunder-t3-plus-20-channel-tower-speaker-160w-rms--bluetooth--wireless-mic-built-in-equalizer--led-display--remote-control": {
-    "id": "e9cac2c5-91c6-423a-9b54-addce1166b16",
-    "name": "Thunder-T3 Plus 2.0 Channel Tower Speaker ,160W RMS | Bluetooth | Wireless Mic ,Built-in Equalizer , LED Display | Remote Control",
-    "mrp": 20999,
-    "price": 697,
-    "discount": 97,
-    "image": "/api/media/1797041042600-vh4mvzl",
-    "images": [
-      "/api/media/1797041042600-vh4mvzl",
-      "/api/media/1797041055595-f3la3ne"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "baby-cycle-for-kids-age-1-5-years": {
-    "id": "b3e1cef5-df00-4705-9a79-d60ac311e3f6",
-    "name": "Baby Cycle For Kids Age 1-5 Years",
-    "mrp": 3741,
-    "price": 293,
-    "discount": 92,
-    "image": "/api/media/1798604641587-aq64ard",
-    "images": [
-      "/api/media/1798604641587-aq64ard",
-      "/api/media/1798604647592-95j7kkf",
-      "/api/media/1798604649126-kbf6h71",
-      "/api/media/1798604650626-u7yf503"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "victus-pro-set-of-3": {
-    "id": "f370fb8a-86c6-4fb9-9601-545054d8080f",
-    "name": "Victus PRO Set of 3",
-    "mrp": 17977,
-    "price": 499,
-    "discount": 97,
-    "image": "/api/media/1796988418990-ga6z343",
-    "images": [
-      "/api/media/1796988418990-ga6z343",
-      "/api/media/1796988433548-xvhv4mz",
-      "/api/media/1796988436073-eg6cf5i",
-      "/api/media/1796988438882-b6zfy5n"
+      "/api/media/1796983872316-u56v9mg",
+      "/api/media/1796983883699-w9eeoa5",
+      "/api/media/1796983889899-lz881on",
+      "/api/media/1796983893600-frisnji"
     ],
     "category": "Home",
     "categorySlug": "home"
@@ -754,18 +141,65 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "mokobara-the-set-of-3-luggage-small-578cm-medium-685-8-wheels": {
-    "id": "648838ab-eec7-46e3-8853-188a995df2e8",
-    "name": "Mokobara The Set Of 3 Luggage Small 57.8cm Medium 68.5, 8 Wheels",
-    "mrp": 37993,
-    "price": 399,
+  "partybox-130-portable-party-speaker-with-200w-pro-sound": {
+    "id": "649ee890-eab3-4c4c-8235-6b864794363d",
+    "name": "PartyBox 130 Portable Party Speaker with 200W Pro Sound",
+    "mrp": 42366,
+    "price": 297,
     "discount": 99,
-    "image": "/api/media/1797578301210-r9w33tx",
+    "image": "/api/media/1797064132749-jytswp3",
     "images": [
-      "/api/media/1797578301210-r9w33tx",
-      "/api/media/1797578335727-mdgatmu",
-      "/api/media/1797578336820-j71yqv7",
-      "/api/media/1797578337704-l1ua31r"
+      "/api/media/1797064132749-jytswp3",
+      "/api/media/1797064145844-xqbqxor",
+      "/api/media/1797064148405-l8jug3s",
+      "/api/media/1797064151204-tzvyipf"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "figo-20t---red-yellow": {
+    "id": "ed047b15-ee78-4963-81ce-d48d28636374",
+    "name": "Figo 20T - Red Yellow",
+    "mrp": 10992,
+    "price": 379,
+    "discount": 97,
+    "image": "/api/media/1798603725139-21sfa2t",
+    "images": [
+      "/api/media/1798603725139-21sfa2t",
+      "/api/media/1798603729253-lv7lzqg",
+      "/api/media/1798603731360-8qlo3t5",
+      "/api/media/1798603733389-qqje44r"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "polk-audio-fusion-t--series-51-channel-home-theater-speaker-package-with-polk-": {
+    "id": "786c1e07-d6e8-4378-907f-565d8f00ff45",
+    "name": "Polk Audio Fusion T- Series 5.1 Channel Home Theater Speaker Package with Polk",
+    "mrp": 97651,
+    "price": 349,
+    "discount": 100,
+    "image": "/api/media/1797060752611-tz74vem",
+    "images": [
+      "/api/media/1797060752611-tz74vem",
+      "/api/media/1797060758562-2yt0eju",
+      "/api/media/1797060759555-sgeicnb"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "lloyd-stellar-duo-15-ton-5-star-wi-fi-inverter-split-ac": {
+    "id": "cf42d760-54a3-4c97-a652-8ef56431d25b",
+    "name": "Lloyd Stellar Duo 1.5 Ton 5 Star Wi-Fi Inverter Split AC",
+    "mrp": 71967,
+    "price": 50961,
+    "discount": 29,
+    "image": "/api/media/1797060451100-ds1kg7k",
+    "images": [
+      "/api/media/1797060451100-ds1kg7k",
+      "/api/media/1797060460769-pqqltf9",
+      "/api/media/1797060462012-zb7jiew",
+      "/api/media/1797060462861-t8zlhz9"
     ],
     "category": "Home",
     "categorySlug": "home"
@@ -774,8 +208,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "id": "6e83f948-ab95-4bd0-bbac-4208abbb6ccb",
     "name": "Edifier Portable Bluetooth Speaker",
     "mrp": 18967,
-    "price": 469,
-    "discount": 98,
+    "price": 149,
+    "discount": 99,
     "image": "/api/media/1797056716460-vol99lf",
     "images": [
       "/api/media/1797056716460-vol99lf",
@@ -786,33 +220,114 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "polk-audio-fusion-t--series-51-channel-home-theater-speaker-package-with-polk-": {
-    "id": "786c1e07-d6e8-4378-907f-565d8f00ff45",
-    "name": "Polk Audio Fusion T- Series 5.1 Channel Home Theater Speaker Package with Polk",
-    "mrp": 97651,
-    "price": 589,
-    "discount": 99,
-    "image": "/api/media/1797060752611-tz74vem",
+  "wahl-super-dry-turbo-professional-styling-hair-dryer---2000watts": {
+    "id": "81337358-6fb1-40f8-8c7d-8398ef32f227",
+    "name": "Wahl Super Dry Turbo Professional Styling Hair Dryer - 2000Watts",
+    "mrp": 4651,
+    "price": 3693,
+    "discount": 21,
+    "image": "/api/media/1797054600133-ivo1tol",
     "images": [
-      "/api/media/1797060752611-tz74vem",
-      "/api/media/1797060758562-2yt0eju",
-      "/api/media/1797060759555-sgeicnb"
+      "/api/media/1797054600133-ivo1tol",
+      "/api/media/1797054607277-mts7420",
+      "/api/media/1797054608810-eb00fjs",
+      "/api/media/1797054611605-90lacse"
     ],
     "category": "Home",
     "categorySlug": "home"
   },
-  "marshall-bromley-750-portable-bluetooth-party-speaker-with-loud-stereo-sound-deep-bass--treble-control-mic--instrument-inputs": {
-    "id": "ca2f102f-e8ba-48e4-9547-fe95a4e83131",
-    "name": "Marshall Bromley 750 Portable Bluetooth Party Speaker with Loud Stereo Sound, Deep Bass & Treble Control, Mic & Instrument Inputs",
-    "mrp": 29999,
-    "price": 747,
-    "discount": 98,
-    "image": "/api/media/1796983872316-u56v9mg",
+  "orange-baybee-r7-baby-electric-bike-for-kids-with-led-lights--music-1-3-years": {
+    "id": "a59c90ec-9992-4325-abe9-c204c75018f2",
+    "name": "Orange BAYBEE R7 Baby Electric Bike for Kids with LED Lights & Music (1-3 Years)",
+    "mrp": 25911,
+    "price": 15961,
+    "discount": 38,
+    "image": "/api/media/1797180283660-5t5ljuq",
     "images": [
-      "/api/media/1796983872316-u56v9mg",
-      "/api/media/1796983883699-w9eeoa5",
-      "/api/media/1796983889899-lz881on",
-      "/api/media/1796983893600-frisnji"
+      "/api/media/1797180283660-5t5ljuq",
+      "/api/media/1797180298257-dvn03m6",
+      "/api/media/1797180303338-2ca89ra",
+      "/api/media/1797180324387-aywgw9k"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "aisle-trunk-trolley--set-of-3": {
+    "id": "b973c0d7-e2c1-4143-ba53-0a92a6d3150d",
+    "name": "Aisle Trunk trolley- Set of 3",
+    "mrp": 29618,
+    "price": 19999,
+    "discount": 32,
+    "image": "/api/media/1797061076985-7iznado",
+    "images": [
+      "/api/media/1797061076985-7iznado",
+      "/api/media/1797061049369-id4lavn",
+      "/api/media/1797061051842-dwknh93",
+      "/api/media/1797061053651-6hcmoep"
+    ],
+    "category": "Travel",
+    "categorySlug": "travel"
+  },
+  "google-44w-usb-c-power-charger-adapter-with-cable": {
+    "id": "7ae55a9d-5a84-4529-b7a1-b279a01fae3c",
+    "name": "Google 44W USB-C Power Charger (Adapter With Cable)",
+    "mrp": 4898,
+    "price": 1863,
+    "discount": 62,
+    "image": "/api/media/1797039932280-9yscbb3",
+    "images": [
+      "/api/media/1797039932280-9yscbb3",
+      "/api/media/1797039983586-65fulfz",
+      "/api/media/1797040005723-fd1mmme",
+      "/api/media/1797040023023-dd50a4l"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "zebronics-sound-feast-450-upto-5hrs-playback-dual-drivers": {
+    "id": "4af4bfda-a3ef-4973-b28b-b2627bf7d9c5",
+    "name": "Zebronics Sound Feast 450 Upto 5hrs Playback Dual Drivers",
+    "mrp": 3997,
+    "price": 99,
+    "discount": 98,
+    "image": "/api/media/1798602694311-456mzta",
+    "images": [
+      "/api/media/1798602694311-456mzta",
+      "/api/media/1798602704926-vhxnzz6",
+      "/api/media/1798602706505-2znvfzq",
+      "/api/media/1798602708319-15j5pme"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "jbl-partybox-ultimate-1100w-bluetooth-party-speaker": {
+    "id": "1500d3e3-3eec-4840-a056-40afde38a15f",
+    "name": "JBL Partybox Ultimate 1100W Bluetooth Party Speaker",
+    "mrp": 159999,
+    "price": 399,
+    "discount": 100,
+    "image": "/api/media/1798603154974-elrodf9",
+    "images": [
+      "/api/media/1798603154974-elrodf9",
+      "/api/media/1798603165417-a4676w2",
+      "/api/media/1798603167355-ynj92o9",
+      "/api/media/1798603168962-hjal3kz"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "hamilton-beach-11-cu-deep-freezer": {
+    "id": "902133ae-3acb-4d9f-80d5-dd5aeb441399",
+    "name": "Hamilton Beach 11 Cu Deep Freezer",
+    "mrp": 97561,
+    "price": 47663,
+    "discount": 51,
+    "image": "/api/media/1797051901750-p6agthf",
+    "images": [
+      "/api/media/1797051901750-p6agthf",
+      "/api/media/1797051908135-ykex3gf",
+      "/api/media/1797051909088-qpehtee",
+      "/api/media/1797051910321-rqw11sh"
     ],
     "category": "Home",
     "categorySlug": "home"
@@ -833,50 +348,109 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "luxury-womens-watch---elegant-gift-for-her-": {
-    "id": "95ea6c06-9983-410a-aafb-bb7500e69957",
-    "name": "Luxury Women's Watch - Elegant Gift for Her",
-    "mrp": 4877,
-    "price": 257,
-    "discount": 95,
-    "image": "/api/media/1797054790828-4yqw8qz",
+  "sony-srs-bluetooth-party-speaker": {
+    "id": "4e8dddb2-d55b-447b-949e-8809d0742e2b",
+    "name": "Sony SRS-Bluetooth Party Speaker",
+    "mrp": 65898,
+    "price": 279,
+    "discount": 100,
+    "image": "/api/media/1797052160287-9906ovg",
     "images": [
-      "/api/media/1797054790828-4yqw8qz",
-      "/api/media/1797054799608-lm68lvq",
-      "/api/media/1797054803508-9heku3k",
-      "/api/media/1797054806533-l4blxva"
+      "/api/media/1797052160287-9906ovg",
+      "/api/media/1797052165605-xbisrf7",
+      "/api/media/1797052166996-uwnyslw",
+      "/api/media/1797052168607-9ivqsju"
     ],
     "category": "Home",
     "categorySlug": "home"
   },
-  "boat-x-harry-potter-rockerz-pro": {
-    "id": "1abbd8ff-f98f-4f0c-8306-e64a9be89bf0",
-    "name": "boAt X Harry Potter Rockerz Pro",
-    "mrp": 9420,
-    "price": 369,
-    "discount": 96,
-    "image": "/api/media/1797055257847-rpgkvky",
+  "-electric-orient-ultimo-desert-air-cooler": {
+    "id": "2ff25493-d711-4768-805e-c307dfd00ef1",
+    "name": "Electric Orient Ultimo Desert Air Cooler",
+    "mrp": 12996,
+    "price": 9631,
+    "discount": 26,
+    "image": "/api/media/1797065308014-djdkurt",
     "images": [
-      "/api/media/1797055257847-rpgkvky",
-      "/api/media/1797055263762-p8toqte",
-      "/api/media/1797055264585-ew613nm",
-      "/api/media/1797055265852-hrlot6r"
+      "/api/media/1797065308014-djdkurt",
+      "/api/media/1797065314795-wmvswmy",
+      "/api/media/1797065316628-kzo34cz",
+      "/api/media/1797065317899-rv55uks"
     ],
     "category": "Home",
     "categorySlug": "home"
   },
-  "anime-chill-pro-bag-combo-milton-concepts": {
-    "id": "331f3b49-562f-4895-a52b-be5d97e982fe",
-    "name": "Anime Chill Pro Bag Combo (Milton Concepts)",
-    "mrp": 2833,
-    "price": 267,
-    "discount": 91,
-    "image": "/api/media/1797042451925-pudixdr",
+  "mokobara-the-set-of-3-luggage-small-578cm-medium-685-8-wheels": {
+    "id": "648838ab-eec7-46e3-8853-188a995df2e8",
+    "name": "Mokobara The Set Of 3 Luggage Small 57.8cm Medium 68.5, 8 Wheels",
+    "mrp": 37993,
+    "price": 299,
+    "discount": 99,
+    "image": "/api/media/1797578301210-r9w33tx",
     "images": [
-      "/api/media/1797042451925-pudixdr",
-      "/api/media/1797043218493-oj647p0",
-      "/api/media/1797043243858-rl8z3vb",
-      "/api/media/1797043250484-zab8mtr"
+      "/api/media/1797578301210-r9w33tx",
+      "/api/media/1797578335727-mdgatmu",
+      "/api/media/1797578336820-j71yqv7",
+      "/api/media/1797578337704-l1ua31r"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "stainless-steel-inner-lid-induction-safe-pressure-cooker-5-litre": {
+    "id": "7e678d03-3211-44f8-bc75-b7478c42832c",
+    "name": "Stainless Steel Inner Lid Induction Safe Pressure Cooker 5 Litre",
+    "mrp": 7199,
+    "price": 3819,
+    "discount": 47,
+    "image": "/api/media/1797053898745-t3myl8o",
+    "images": [
+      "/api/media/1797053898745-t3myl8o",
+      "/api/media/1797053908068-wpm1b8h",
+      "/api/media/1797053909520-jzonka0",
+      "/api/media/1797053911309-ql6ueua"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "thunder-t3-plus-20-channel-tower-speaker-160w-rms--bluetooth--wireless-mic-built-in-equalizer--led-display--remote-control": {
+    "id": "e9cac2c5-91c6-423a-9b54-addce1166b16",
+    "name": "Thunder-T3 Plus 2.0 Channel Tower Speaker ,160W RMS | Bluetooth | Wireless Mic ,Built-in Equalizer , LED Display | Remote Control",
+    "mrp": 20999,
+    "price": 297,
+    "discount": 99,
+    "image": "/api/media/1797041042600-vh4mvzl",
+    "images": [
+      "/api/media/1797041042600-vh4mvzl",
+      "/api/media/1797041055595-f3la3ne"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "milton-euroline-combo-set-go-electro-stainless-steel-electric-kettle-18-litres-silver--lid-thermosteel-hot-or-cold-stainless-steel-water-bottle-with-jacket-500-ml-silver": {
+    "id": "0b53f53b-988d-4f07-a9b8-4e704630c5ee",
+    "name": "Milton Euroline Combo Set Go Electro Stainless Steel Electric Kettle, 1.8 Litres, Silver  Lid Thermosteel Hot or Cold Stainless Steel Water Bottle with Jacket, 500 ml, Silver",
+    "mrp": 2965,
+    "price": 1396,
+    "discount": 53,
+    "image": "/api/media/1797044865080-jhf97ez",
+    "images": [
+      "/api/media/1797044865080-jhf97ez",
+      "/api/media/1797044890095-fhxaexr",
+      "/api/media/1797044891165-ync33rf",
+      "/api/media/1797044893021-abx0uu7"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "dyson-ontrac-headphones-ceramic-cinnabar": {
+    "id": "6cf2daa3-6a74-4d8c-81ec-9e6cbc50687f",
+    "name": "Dyson OnTrac™ headphones Ceramic Cinnabar",
+    "mrp": 9771,
+    "price": 5893,
+    "discount": 40,
+    "image": "/api/media/1797005252781-phhwxr5",
+    "images": [
+      "/api/media/1797005252781-phhwxr5"
     ],
     "category": "Home",
     "categorySlug": "home"
@@ -885,8 +459,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "id": "a21e0176-2416-4413-8dc3-c009e68d932e",
     "name": "Hisense TV & Soundbar Bundle: FHD TV plus the Soundbar enhanced everyday viewing with simple stereo sound",
     "mrp": 13189,
-    "price": 1999,
-    "discount": 85,
+    "price": 8632,
+    "discount": 35,
     "image": "/api/media/1797052482722-29g24e2",
     "images": [
       "/api/media/1797052482722-29g24e2",
@@ -897,21 +471,228 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "aisle-trunk-trolley--set-of-3": {
-    "id": "b973c0d7-e2c1-4143-ba53-0a92a6d3150d",
-    "name": "Aisle Trunk trolley- Set of 3",
-    "mrp": 29618,
-    "price": 471,
-    "discount": 98,
-    "image": "/api/media/1797061076985-7iznado",
+  "anime-chill-pro-bag-combo-milton-concepts": {
+    "id": "331f3b49-562f-4895-a52b-be5d97e982fe",
+    "name": "Anime Chill Pro Bag Combo (Milton Concepts)",
+    "mrp": 2833,
+    "price": 1569,
+    "discount": 45,
+    "image": "/api/media/1797042451925-pudixdr",
     "images": [
-      "/api/media/1797061076985-7iznado",
-      "/api/media/1797061049369-id4lavn",
-      "/api/media/1797061051842-dwknh93",
-      "/api/media/1797061053651-6hcmoep"
+      "/api/media/1797042451925-pudixdr",
+      "/api/media/1797043218493-oj647p0",
+      "/api/media/1797043243858-rl8z3vb",
+      "/api/media/1797043250484-zab8mtr"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "pascal-hard-lightweight-luggage-swiss-military": {
+    "id": "214e2b17-0801-432c-8389-56bcb28ea022",
+    "name": "Pascal Hard Lightweight Luggage Swiss Military",
+    "mrp": 27991,
+    "price": 399,
+    "discount": 99,
+    "image": "/api/media/1798607291170-0w5c4ck",
+    "images": [
+      "/api/media/1798607291170-0w5c4ck",
+      "/api/media/1798607301290-du4pb63",
+      "/api/media/1798607303271-3c25i64",
+      "/api/media/1798607305299-68qrkio"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "autun-backpack": {
+    "id": "46020174-c85b-4ad2-b6d5-9912584a2ef6",
+    "name": "Autun Backpack",
+    "mrp": 7988,
+    "price": 4899,
+    "discount": 39,
+    "image": "/api/media/1796989870259-tb1dkna",
+    "images": [
+      "/api/media/1796989870259-tb1dkna",
+      "/api/media/1796989887440-oynlkqw",
+      "/api/media/1796989889050-u4znki3",
+      "/api/media/1796989890881-jbj0a6r"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "boat-partypal-500-200w-bluetooth-party-speaker-with-6-hours-playback": {
+    "id": "44b66c2d-8488-4ef4-a595-3ddb3800d781",
+    "name": "boAt Partypal 500 200w Bluetooth Party Speaker with 6 Hours Playback",
+    "mrp": 36782,
+    "price": 199,
+    "discount": 99,
+    "image": "/api/media/1797578555529-86682sb",
+    "images": [
+      "/api/media/1797578555529-86682sb",
+      "/api/media/1797578604641-e31dev9",
+      "/api/media/1797578605885-0c89kk5",
+      "/api/media/1797578616134-adrtt33"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "2-bhk-interiors-design-for-home": {
+    "id": "9ac17d57-585c-4c95-ae26-7768b29278ac",
+    "name": "2 Bhk Interiors Design for home",
+    "mrp": 9794,
+    "price": 5412,
+    "discount": 45,
+    "image": "/api/media/1797040519926-eudzchs",
+    "images": [
+      "/api/media/1797040519926-eudzchs",
+      "/api/media/1797040524754-vpx93ub",
+      "/api/media/1797040527033-sae7bol"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "victus-pro-set-of-3": {
+    "id": "f370fb8a-86c6-4fb9-9601-545054d8080f",
+    "name": "Victus PRO Set of 3",
+    "mrp": 17977,
+    "price": 9999,
+    "discount": 44,
+    "image": "/api/media/1796988418990-ga6z343",
+    "images": [
+      "/api/media/1796988418990-ga6z343",
+      "/api/media/1796988433548-xvhv4mz",
+      "/api/media/1796988436073-eg6cf5i",
+      "/api/media/1796988438882-b6zfy5n"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "-127cm-2-star-4k-ultra-hd-led-smart-google-tv-50-with-dolby-audio": {
+    "id": "77f27e79-6fb1-4516-a400-63f53ee34b2d",
+    "name": "127cm 2 Star 4K Ultra HD LED Smart Google TV 5.0 with Dolby Audio",
+    "mrp": 40741,
+    "price": 27963,
+    "discount": 31,
+    "image": "/api/media/1797058137419-lgy8hrr",
+    "images": [
+      "/api/media/1797058137419-lgy8hrr",
+      "/api/media/1797058143521-gjj9zg1",
+      "/api/media/1797058144862-qznicqr",
+      "/api/media/1797058145950-bsmj3jm"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "wireless-noise-canceling-over-ear-headphones": {
+    "id": "81576538-55c4-4ded-bd71-3fc532adae62",
+    "name": "Wireless Noise-Canceling Over-Ear Headphones",
+    "mrp": 3695,
+    "price": 1863,
+    "discount": 50,
+    "image": "/api/media/1797053267723-g01tal1",
+    "images": [
+      "/api/media/1797053267723-g01tal1",
+      "/api/media/1797053274546-tjfvokw",
+      "/api/media/1797053275576-ei1j1ab",
+      "/api/media/1797053276381-1i0w4y7"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "women-three-hand-gold-tone-stainless-steel-watch-set": {
+    "id": "d6bbef2b-9dd6-4bec-8e48-eab65695a0e6",
+    "name": "Women Three-Hand Gold-Tone Stainless Steel Watch Set",
+    "mrp": 19993,
+    "price": 14966,
+    "discount": 25,
+    "image": "/api/media/1797146746469-awc61n1",
+    "images": [
+      "/api/media/1797146746469-awc61n1",
+      "/api/media/1797146754483-9uc1xfi",
+      "/api/media/1797146755537-i0ml83f",
+      "/api/media/1797146756366-x9l8ppc"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "jbl-go-4-ultra-portable-wireless-bluetooth-speaker": {
+    "id": "6e20af38-3b13-4ace-a268-c86bb7ea3764",
+    "name": "JBL Go 4 Ultra-Portable Wireless Bluetooth Speaker",
+    "mrp": 4999,
+    "price": 99,
+    "discount": 98,
+    "image": "/api/media/1798545692953-1ekzekg",
+    "images": [
+      "/api/media/1798545692953-1ekzekg",
+      "/api/media/1798545702593-1rgbfns",
+      "/api/media/1798545704466-b53ptq0",
+      "/api/media/1798545706368-h8orenl"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "jarviz-luggage--rideable-with-fast-speed-with-33l-capacity-travel-smarter-lighter-and-easier": {
+    "id": "2e203735-3ece-4b5f-acc1-ed182913e206",
+    "name": "Jarviz Luggage , rideable with fast speed, with 33L capacity. Travel smarter, lighter, and easier",
+    "mrp": 8799,
+    "price": 3698,
+    "discount": 58,
+    "image": "/api/media/1797041268602-m69rsnc",
+    "images": [
+      "/api/media/1797041268602-m69rsnc",
+      "/api/media/1797041277685-tqq6dzz",
+      "/api/media/1797041283397-4d3xsys",
+      "/api/media/1797041287877-1qkije7"
     ],
     "category": "Travel",
     "categorySlug": "travel"
+  },
+  "carbon-blaze-trunk--cabin-pro---olive-green": {
+    "id": "cd123000-4ec0-4f59-816f-c553144751bc",
+    "name": "Carbon Blaze Trunk & Cabin Pro - Olive Green",
+    "mrp": 38555,
+    "price": 29885,
+    "discount": 22,
+    "image": "/api/media/1797053013392-ggex080",
+    "images": [
+      "/api/media/1797053013392-ggex080",
+      "/api/media/1797053022298-jl1i8gs",
+      "/api/media/1797053025876-nko5fzx",
+      "/api/media/1797053029339-8ob5gik"
+    ],
+    "category": "Travel",
+    "categorySlug": "travel"
+  },
+  "samsung-with-in-built-battery-and-led-disco-lights-160-w-bluetooth-tower-speaker-black-20-channel": {
+    "id": "f437f9bf-97b1-4331-a698-2c90fbf5ea1d",
+    "name": "Samsung with In-Built Battery and LED Disco Lights 160 W Bluetooth Tower Speaker (Black, 2.0 Channel)",
+    "mrp": 28741,
+    "price": 399,
+    "discount": 99,
+    "image": "/api/media/1798605883377-d9nuepk",
+    "images": [
+      "/api/media/1798605883377-d9nuepk",
+      "/api/media/1798605890782-x54e2xn",
+      "/api/media/1798605892069-ws77ilr",
+      "/api/media/1798605893432-9asdfla"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "bose-f1-loudspeaker": {
+    "id": "b428330f-5c2d-4cc7-a933-e24e5130595b",
+    "name": "Bose F1 Loudspeaker",
+    "mrp": 123677,
+    "price": 399,
+    "discount": 100,
+    "image": "/api/media/1797053533117-yd6845m",
+    "images": [
+      "/api/media/1797053533117-yd6845m",
+      "/api/media/1797053542959-3393lpg",
+      "/api/media/1797053547955-hhzq2rj",
+      "/api/media/1797053549739-u0ym11m"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
   },
   "jbl-bar-800-soundbar": {
     "id": "13e8be76-228e-490c-a18f-bfc4eaf1e5bd",
@@ -929,95 +710,18 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "jbl-go-4-ultra-portable-wireless-bluetooth-speaker": {
-    "id": "6e20af38-3b13-4ace-a268-c86bb7ea3764",
-    "name": "JBL Go 4 Ultra-Portable Wireless Bluetooth Speaker",
-    "mrp": 4999,
-    "price": 197,
-    "discount": 96,
-    "image": "/api/media/1798545692953-1ekzekg",
-    "images": [
-      "/api/media/1798545692953-1ekzekg",
-      "/api/media/1798545702593-1rgbfns",
-      "/api/media/1798545704466-b53ptq0",
-      "/api/media/1798545706368-h8orenl"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "rustic-housewarming-surprise-setup": {
-    "id": "0f152df6-ded9-4061-8f2a-c75d63308182",
-    "name": "Rustic Housewarming Surprise Setup",
-    "mrp": 27699,
-    "price": 139,
-    "discount": 99,
-    "image": "/api/media/1797059280864-9nkxfca",
-    "images": [
-      "/api/media/1797059280864-9nkxfca"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "wahl-super-dry-turbo-professional-styling-hair-dryer---2000watts": {
-    "id": "81337358-6fb1-40f8-8c7d-8398ef32f227",
-    "name": "Wahl Super Dry Turbo Professional Styling Hair Dryer - 2000Watts",
-    "mrp": 4651,
-    "price": 369,
-    "discount": 92,
-    "image": "/api/media/1797054600133-ivo1tol",
-    "images": [
-      "/api/media/1797054600133-ivo1tol",
-      "/api/media/1797054607277-mts7420",
-      "/api/media/1797054608810-eb00fjs",
-      "/api/media/1797054611605-90lacse"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "intex-100-w-bluetooth-single-tower-speaker-black-thunder-1000-s": {
-    "id": "7abf9559-f956-43fd-af63-f9abca48ce77",
-    "name": "INTEX 100 W Bluetooth Single Tower Speaker Black, Thunder 1000 (S)",
-    "mrp": 8961,
-    "price": 399,
-    "discount": 96,
-    "image": "/api/media/1798545276135-p3wu4dh",
-    "images": [
-      "/api/media/1798545276135-p3wu4dh",
-      "/api/media/1798545284732-pgsioe1",
-      "/api/media/1798545286061-l2n3x42",
-      "/api/media/1798545287680-gvipx8x"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
   "5pcs-cookware-set-3l-pressure-cooker--20cm-deep-kadai--20cm-frypan--14cm-milkpan--18cm-tope-with-lid": {
     "id": "0ff6d027-396e-476f-bcfd-ee9da1ddc140",
     "name": "5pcs Cookware Set (3L Pressure cooker + 20cm Deep kadai + 20cm Frypan + 14cm Milkpan + 18cm Tope with Lid)",
     "mrp": 15771,
-    "price": 477,
-    "discount": 97,
+    "price": 9631,
+    "discount": 39,
     "image": "/api/media/1797057369831-hmhki1f",
     "images": [
       "/api/media/1797057369831-hmhki1f",
       "/api/media/1797057381732-qlykvc3",
       "/api/media/1797057384267-q8cqrl8",
       "/api/media/1797057388113-vxcvxz6"
-    ],
-    "category": "Home",
-    "categorySlug": "home"
-  },
-  "guess-men-tone-watch": {
-    "id": "2668b5a6-d895-4d60-b490-387924f4138d",
-    "name": "Guess Men Tone Watch",
-    "mrp": 17969,
-    "price": 267,
-    "discount": 99,
-    "image": "/api/media/1797064374345-avc9v9v",
-    "images": [
-      "/api/media/1797064374345-avc9v9v",
-      "/api/media/1797064384965-esqmb68",
-      "/api/media/1797064385907-xeeew09",
-      "/api/media/1797064387096-esacltr"
     ],
     "category": "Home",
     "categorySlug": "home"
@@ -1038,50 +742,253 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "category": "Home",
     "categorySlug": "home"
   },
-  "vivo-v40-pro-5g": {
-    "id": "2a26ac26-1297-486d-903e-c1bf57daced1",
-    "name": "Vivo V40 Pro 5G",
-    "mrp": 57991,
-    "price": 999,
-    "discount": 98,
-    "image": "/api/media/1798607920231-m4t5cd7",
+  "ptron-fusion-one-48w-bluetooth-speaker-pristine-sound": {
+    "id": "66980dab-cbcb-442b-a8cb-9893be8b1a75",
+    "name": "pTron Fusion ONE 48W Bluetooth Speaker Pristine Sound",
+    "mrp": 4988,
+    "price": 389,
+    "discount": 92,
+    "image": "/api/media/1798602295846-lnjg1zo",
     "images": [
-      "/api/media/1798607920231-m4t5cd7",
-      "/api/media/1798607926526-qbnws4d",
-      "/api/media/1798607927669-24kwwgj",
-      "/api/media/1798607929124-9j48ubl"
+      "/api/media/1798602295846-lnjg1zo",
+      "/api/media/1798602324534-oa2azaj",
+      "/api/media/1798602325928-bozh5zr",
+      "/api/media/1798602327544-hs411u3"
     ],
     "category": "Home",
     "categorySlug": "home"
   },
-  "samsung-with-in-built-battery-and-led-disco-lights-160-w-bluetooth-tower-speaker-black-20-channel": {
-    "id": "f437f9bf-97b1-4331-a698-2c90fbf5ea1d",
-    "name": "Samsung with In-Built Battery and LED Disco Lights 160 W Bluetooth Tower Speaker (Black, 2.0 Channel)",
-    "mrp": 28741,
-    "price": 497,
-    "discount": 98,
-    "image": "/api/media/1798605883377-d9nuepk",
+  "rustic-housewarming-surprise-setup": {
+    "id": "0f152df6-ded9-4061-8f2a-c75d63308182",
+    "name": "Rustic Housewarming Surprise Setup",
+    "mrp": 27699,
+    "price": 18963,
+    "discount": 32,
+    "image": "/api/media/1797059280864-9nkxfca",
     "images": [
-      "/api/media/1798605883377-d9nuepk",
-      "/api/media/1798605890782-x54e2xn",
-      "/api/media/1798605892069-ws77ilr",
-      "/api/media/1798605893432-9asdfla"
+      "/api/media/1797059280864-9nkxfca"
     ],
     "category": "Home",
     "categorySlug": "home"
   },
-  "-electric-orient-ultimo-desert-air-cooler": {
-    "id": "2ff25493-d711-4768-805e-c307dfd00ef1",
-    "name": "Electric Orient Ultimo Desert Air Cooler",
-    "mrp": 12996,
-    "price": 487,
+  "boat-x-harry-potter-rockerz-pro": {
+    "id": "1abbd8ff-f98f-4f0c-8306-e64a9be89bf0",
+    "name": "boAt X Harry Potter Rockerz Pro",
+    "mrp": 9420,
+    "price": 3691,
+    "discount": 61,
+    "image": "/api/media/1797055257847-rpgkvky",
+    "images": [
+      "/api/media/1797055257847-rpgkvky",
+      "/api/media/1797055263762-p8toqte",
+      "/api/media/1797055264585-ew613nm",
+      "/api/media/1797055265852-hrlot6r"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "boxtudio-f3366-aluminum-tripod-55-inch-universal-lightweight-tripod-with-mobile-phone-holder-mount--carry-bag-for-all-smart-phones-gopro-cameras": {
+    "id": "29583ebf-1fbe-4fa4-bd7c-ccffea1e940f",
+    "name": "BOXTUDIO F3366 Aluminum Tripod (55-Inch), Universal Lightweight Tripod with Mobile Phone Holder Mount & Carry Bag for All Smart Phones, Gopro, Cameras",
+    "mrp": 3791,
+    "price": 199,
+    "discount": 95,
+    "image": "/api/media/1798605039541-67y6urg",
+    "images": [
+      "/api/media/1798605039541-67y6urg",
+      "/api/media/1798605046579-4zfr1qa",
+      "/api/media/1798605048489-xshbk0c",
+      "/api/media/1798605051256-odgto99"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "syara-uee_456r_vlogging-video-making-kit-with-tripod": {
+    "id": "532671bb-da3a-43f7-9d61-e1eef96cac2a",
+    "name": "Syara Uee_456r_Vlogging Video Making Kit With Tripod",
+    "mrp": 1899,
+    "price": 199,
+    "discount": 90,
+    "image": "/api/media/1798605466015-llmqkra",
+    "images": [
+      "/api/media/1798605466015-llmqkra",
+      "/api/media/1798605470670-1bgp5yd"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "jbl-live-beam-3hi-res-audio-true-anc-twssmart-case-with-touch-display": {
+    "id": "155515d3-8036-449b-ba2c-e02c46942281",
+    "name": "JBL Live Beam 3,Hi-Res Audio True ANC TWS,Smart Case with Touch Display",
+    "mrp": 15831,
+    "price": 9621,
+    "discount": 39,
+    "image": "/api/media/1797041846212-4boecq9",
+    "images": [
+      "/api/media/1797041846212-4boecq9",
+      "/api/media/1797041853114-i0oh6xv",
+      "/api/media/1797041854827-r5tpeq0",
+      "/api/media/1797041855998-8eatg2v"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "havelock-trolley-bag-": {
+    "id": "91bb1f2b-e559-496c-b9a0-a800c0347de8",
+    "name": "Havelock trolley bag",
+    "mrp": 42963,
+    "price": 29631,
+    "discount": 31,
+    "image": "/api/media/1797056543114-q4ckbv9",
+    "images": [
+      "/api/media/1797056543114-q4ckbv9",
+      "/api/media/1797056550919-5o1yyzf",
+      "/api/media/1797056554021-qfktd41",
+      "/api/media/1797056557072-847vb05"
+    ],
+    "category": "Travel",
+    "categorySlug": "travel"
+  },
+  "30000-mah-solar-powerbank-with-inbuilt-cables": {
+    "id": "8b40803d-f9ee-4670-aafd-748acd0bea77",
+    "name": "30000 Mah Solar Powerbank With Inbuilt Cables",
+    "mrp": 7988,
+    "price": 347,
     "discount": 96,
-    "image": "/api/media/1797065308014-djdkurt",
+    "image": "/api/media/1797005653551-54xx1mu",
     "images": [
-      "/api/media/1797065308014-djdkurt",
-      "/api/media/1797065314795-wmvswmy",
-      "/api/media/1797065316628-kzo34cz",
-      "/api/media/1797065317899-rv55uks"
+      "/api/media/1797005653551-54xx1mu",
+      "/api/media/1797005665626-os56c1w",
+      "/api/media/1797005668121-3omihl2",
+      "/api/media/1797005674526-x6pzj24"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "sony-ear-bt-earbuds-with-up-to-22h-battery-ambient-sound-mode-yellow": {
+    "id": "89bcfa33-7b2b-4b30-84e9-336afe3c49a0",
+    "name": "Sony Ear BT Earbuds with Up to 22H Battery, Ambient Sound Mode (Yellow)",
+    "mrp": 8968,
+    "price": 367,
+    "discount": 96,
+    "image": "/api/media/1797057140353-0g9jlg5",
+    "images": [
+      "/api/media/1797057140353-0g9jlg5",
+      "/api/media/1797057149967-7n2iqak",
+      "/api/media/1797057152804-2l5ds4i",
+      "/api/media/1797057153827-1qsd47b"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "xiaomipower-bank-4i-20000mah-33w-super-fast-charging": {
+    "id": "0df21fd4-c266-4725-aea7-e324c0b24982",
+    "name": "XiaomiPower Bank 4i 20000mAh 33W Super Fast Charging",
+    "mrp": 4911,
+    "price": 389,
+    "discount": 92,
+    "image": "/api/media/1797041615155-iie1uvr",
+    "images": [
+      "/api/media/1797041615155-iie1uvr",
+      "/api/media/1797041626647-a8ygrc1",
+      "/api/media/1797041631320-wss1wyj",
+      "/api/media/1797041638355-4hauz58"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "baby-cycle-for-kids-age-1-5-years": {
+    "id": "b3e1cef5-df00-4705-9a79-d60ac311e3f6",
+    "name": "Baby Cycle For Kids Age 1-5 Years",
+    "mrp": 3741,
+    "price": 287,
+    "discount": 92,
+    "image": "/api/media/1798604641587-aq64ard",
+    "images": [
+      "/api/media/1798604641587-aq64ard",
+      "/api/media/1798604647592-95j7kkf",
+      "/api/media/1798604649126-kbf6h71",
+      "/api/media/1798604650626-u7yf503"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "duopods-i6--r26-best-comb---mivi--hear-every-beat-feel-every-stepcurated-for-music": {
+    "id": "69cc7301-4511-4112-9434-8005eb14d093",
+    "name": "DuoPods i6 + R26 Best Comb - MIVI  Hear Every Beat, Feel Every StepCurated for music",
+    "mrp": 7890,
+    "price": 6923,
+    "discount": 12,
+    "image": "/api/media/1797039499687-372hu3m",
+    "images": [
+      "/api/media/1797039499687-372hu3m",
+      "/api/media/1797039508900-utjfopv",
+      "/api/media/1797039511326-p4q3e8j",
+      "/api/media/1797039518249-nslwd28"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "guess-men-tone-watch": {
+    "id": "2668b5a6-d895-4d60-b490-387924f4138d",
+    "name": "Guess Men Tone Watch",
+    "mrp": 17969,
+    "price": 13927,
+    "discount": 22,
+    "image": "/api/media/1797064374345-avc9v9v",
+    "images": [
+      "/api/media/1797064374345-avc9v9v",
+      "/api/media/1797064384965-esqmb68",
+      "/api/media/1797064385907-xeeew09",
+      "/api/media/1797064387096-esacltr"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "lorenzo-hard-top-trolley-luggage--htl172173174": {
+    "id": "7fdd6afc-309f-4920-a24d-d268399d45d4",
+    "name": "Lorenzo Hard Top Trolley Luggage | HTL172,173,174",
+    "mrp": 53799,
+    "price": 499,
+    "discount": 99,
+    "image": "/api/media/1798606090981-lrsj1d2",
+    "images": [
+      "/api/media/1798606090981-lrsj1d2",
+      "/api/media/1798606097846-rg8mkml",
+      "/api/media/1798606099173-z7mii99",
+      "/api/media/1798606101022-5t3sxos"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "intex-100-w-bluetooth-single-tower-speaker-black-thunder-1000-s": {
+    "id": "7abf9559-f956-43fd-af63-f9abca48ce77",
+    "name": "INTEX 100 W Bluetooth Single Tower Speaker Black, Thunder 1000 (S)",
+    "mrp": 8961,
+    "price": 299,
+    "discount": 97,
+    "image": "/api/media/1798545276135-p3wu4dh",
+    "images": [
+      "/api/media/1798545276135-p3wu4dh",
+      "/api/media/1798545284732-pgsioe1",
+      "/api/media/1798545286061-l2n3x42",
+      "/api/media/1798545287680-gvipx8x"
+    ],
+    "category": "Home",
+    "categorySlug": "home"
+  },
+  "halo-arch-mirror": {
+    "id": "af85808f-4bc0-40a1-b5bc-a2332f009082",
+    "name": "Halo Arch Mirror",
+    "mrp": 11991,
+    "price": 8693,
+    "discount": 28,
+    "image": "/api/media/1797040742833-djs3ef9",
+    "images": [
+      "/api/media/1797040742833-djs3ef9",
+      "/api/media/1797040758515-61f1rm9",
+      "/api/media/1797040767630-22akv62",
+      "/api/media/1797040778091-2v3d0qc"
     ],
     "category": "Home",
     "categorySlug": "home"
@@ -1089,74 +996,68 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
 };
 
 export const CLOAK_PRODUCT_IDS: Record<string, string> = {
-  "df265aea-d840-43bf-aadf-0f994f6998b2": "nivea-essentially-enriched-body-lotion-for-very-dry-skin-with-hyaluronic-acid-almond-oil-and-deep-nourishing-serum-72-hour-body-moisturizer-pack-of-2",
-  "532671bb-da3a-43f7-9d61-e1eef96cac2a": "syara-uee_456r_vlogging-video-making-kit-with-tripod",
-  "4af4bfda-a3ef-4973-b28b-b2627bf7d9c5": "zebronics-sound-feast-450-upto-5hrs-playback-dual-drivers",
-  "4e8dddb2-d55b-447b-949e-8809d0742e2b": "sony-srs-bluetooth-party-speaker",
-  "214e2b17-0801-432c-8389-56bcb28ea022": "pascal-hard-lightweight-luggage-swiss-military",
-  "cf42d760-54a3-4c97-a652-8ef56431d25b": "lloyd-stellar-duo-15-ton-5-star-wi-fi-inverter-split-ac",
-  "46020174-c85b-4ad2-b6d5-9912584a2ef6": "autun-backpack",
   "bca1ab3e-a38e-4ad6-82d6-af08d48982ac": "libra-6l-electric-pressure-cooker",
-  "3b75ad5e-fe87-4529-bfaa-c26ce6d850ec": "samsung-galaxy-s24-fe-5g",
-  "0df21fd4-c266-4725-aea7-e324c0b24982": "xiaomipower-bank-4i-20000mah-33w-super-fast-charging",
-  "44b66c2d-8488-4ef4-a595-3ddb3800d781": "boat-partypal-500-200w-bluetooth-party-speaker-with-6-hours-playback",
-  "0b53f53b-988d-4f07-a9b8-4e704630c5ee": "milton-euroline-combo-set-go-electro-stainless-steel-electric-kettle-18-litres-silver--lid-thermosteel-hot-or-cold-stainless-steel-water-bottle-with-jacket-500-ml-silver",
-  "89bcfa33-7b2b-4b30-84e9-336afe3c49a0": "sony-ear-bt-earbuds-with-up-to-22h-battery-ambient-sound-mode-yellow",
-  "6cf2daa3-6a74-4d8c-81ec-9e6cbc50687f": "dyson-ontrac-headphones-ceramic-cinnabar",
-  "1500d3e3-3eec-4840-a056-40afde38a15f": "jbl-partybox-ultimate-1100w-bluetooth-party-speaker",
-  "b428330f-5c2d-4cc7-a933-e24e5130595b": "bose-f1-loudspeaker",
-  "9ac17d57-585c-4c95-ae26-7768b29278ac": "2-bhk-interiors-design-for-home",
-  "7fdd6afc-309f-4920-a24d-d268399d45d4": "lorenzo-hard-top-trolley-luggage--htl172173174",
-  "135fe12d-921b-4d53-9932-08cfd0629014": "nothing-phone",
-  "8b40803d-f9ee-4670-aafd-748acd0bea77": "30000-mah-solar-powerbank-with-inbuilt-cables",
+  "95ea6c06-9983-410a-aafb-bb7500e69957": "luxury-womens-watch---elegant-gift-for-her-",
   "47ebe97b-0b5c-4b16-833f-b8f25c3a3b0d": "safari-pentagon-pro-8-wheels-set-of-3-trolley-bags",
-  "a59c90ec-9992-4325-abe9-c204c75018f2": "orange-baybee-r7-baby-electric-bike-for-kids-with-led-lights--music-1-3-years",
-  "7ae55a9d-5a84-4529-b7a1-b279a01fae3c": "google-44w-usb-c-power-charger-adapter-with-cable",
-  "0c621f0a-0157-40d7-afff-bc70b6fd7c70": "emotorad-ranger-electric-cycle",
-  "81576538-55c4-4ded-bd71-3fc532adae62": "wireless-noise-canceling-over-ear-headphones",
-  "155515d3-8036-449b-ba2c-e02c46942281": "jbl-live-beam-3hi-res-audio-true-anc-twssmart-case-with-touch-display",
-  "77f27e79-6fb1-4516-a400-63f53ee34b2d": "-127cm-2-star-4k-ultra-hd-led-smart-google-tv-50-with-dolby-audio",
+  "77778a07-7bf8-498d-8785-1c82713a95bd": "digitek-drl18rt-c9-professional-led-ring-light-with-remote--light-stand-runs-on-ac-power-with-no-shadow-apertures-ideal-use-for-makeup-video-shoot-fashion-photography--many-more",
   "d4136775-5d6d-4387-8ecd-80a31d0e3052": "oneplus-buds-4-wireless-earbuds",
-  "d6bbef2b-9dd6-4bec-8e48-eab65695a0e6": "women-three-hand-gold-tone-stainless-steel-watch-set",
-  "7e678d03-3211-44f8-bc75-b7478c42832c": "stainless-steel-inner-lid-induction-safe-pressure-cooker-5-litre",
-  "af85808f-4bc0-40a1-b5bc-a2332f009082": "halo-arch-mirror",
-  "3bd62d31-fef8-4be8-86e0-01255a60449f": "emotorad-heritage-electric-cycle-for-men-signature-black-52ah-battery-350w-hub-motor",
-  "29583ebf-1fbe-4fa4-bd7c-ccffea1e940f": "boxtudio-f3366-aluminum-tripod-55-inch-universal-lightweight-tripod-with-mobile-phone-holder-mount--carry-bag-for-all-smart-phones-gopro-cameras",
-  "8481d686-f32b-4ada-8827-406441aa7a4f": "oppo-f35-pro-5g",
-  "91bb1f2b-e559-496c-b9a0-a800c0347de8": "havelock-trolley-bag-",
-  "69cc7301-4511-4112-9434-8005eb14d093": "duopods-i6--r26-best-comb---mivi--hear-every-beat-feel-every-stepcurated-for-music",
-  "2e203735-3ece-4b5f-acc1-ed182913e206": "jarviz-luggage--rideable-with-fast-speed-with-33l-capacity-travel-smarter-lighter-and-easier",
+  "df265aea-d840-43bf-aadf-0f994f6998b2": "nivea-essentially-enriched-body-lotion-for-very-dry-skin-with-hyaluronic-acid-almond-oil-and-deep-nourishing-serum-72-hour-body-moisturizer-pack-of-2",
+  "ca2f102f-e8ba-48e4-9547-fe95a4e83131": "marshall-bromley-750-portable-bluetooth-party-speaker-with-loud-stereo-sound-deep-bass--treble-control-mic--instrument-inputs",
+  "99f537d8-6b11-4713-9e72-d26240520450": "nivea-men-creme---multipurpose-cream-for-men---face-hand-and-body-lotion-",
   "649ee890-eab3-4c4c-8235-6b864794363d": "partybox-130-portable-party-speaker-with-200w-pro-sound",
   "ed047b15-ee78-4963-81ce-d48d28636374": "figo-20t---red-yellow",
-  "66980dab-cbcb-442b-a8cb-9893be8b1a75": "ptron-fusion-one-48w-bluetooth-speaker-pristine-sound",
-  "902133ae-3acb-4d9f-80d5-dd5aeb441399": "hamilton-beach-11-cu-deep-freezer",
-  "cd123000-4ec0-4f59-816f-c553144751bc": "carbon-blaze-trunk--cabin-pro---olive-green",
-  "77778a07-7bf8-498d-8785-1c82713a95bd": "digitek-drl18rt-c9-professional-led-ring-light-with-remote--light-stand-runs-on-ac-power-with-no-shadow-apertures-ideal-use-for-makeup-video-shoot-fashion-photography--many-more",
-  "e9cac2c5-91c6-423a-9b54-addce1166b16": "thunder-t3-plus-20-channel-tower-speaker-160w-rms--bluetooth--wireless-mic-built-in-equalizer--led-display--remote-control",
-  "b3e1cef5-df00-4705-9a79-d60ac311e3f6": "baby-cycle-for-kids-age-1-5-years",
-  "f370fb8a-86c6-4fb9-9601-545054d8080f": "victus-pro-set-of-3",
-  "99f537d8-6b11-4713-9e72-d26240520450": "nivea-men-creme---multipurpose-cream-for-men---face-hand-and-body-lotion-",
-  "648838ab-eec7-46e3-8853-188a995df2e8": "mokobara-the-set-of-3-luggage-small-578cm-medium-685-8-wheels",
-  "6e83f948-ab95-4bd0-bbac-4208abbb6ccb": "edifier-portable-bluetooth-speaker",
   "786c1e07-d6e8-4378-907f-565d8f00ff45": "polk-audio-fusion-t--series-51-channel-home-theater-speaker-package-with-polk-",
-  "ca2f102f-e8ba-48e4-9547-fe95a4e83131": "marshall-bromley-750-portable-bluetooth-party-speaker-with-loud-stereo-sound-deep-bass--treble-control-mic--instrument-inputs",
-  "f0a2ce79-eac2-4a5e-b740-208474f739b7": "joyride-baby-tricycle-with-dual-storage-basket-for-kids-boys-girls-age-group-2-to-4-years-tricycle",
-  "95ea6c06-9983-410a-aafb-bb7500e69957": "luxury-womens-watch---elegant-gift-for-her-",
-  "1abbd8ff-f98f-4f0c-8306-e64a9be89bf0": "boat-x-harry-potter-rockerz-pro",
-  "331f3b49-562f-4895-a52b-be5d97e982fe": "anime-chill-pro-bag-combo-milton-concepts",
-  "a21e0176-2416-4413-8dc3-c009e68d932e": "hisense-tv--soundbar-bundle-fhd-tv-plus-the-soundbar-enhanced-everyday-viewing-with-simple-stereo-sound",
-  "b973c0d7-e2c1-4143-ba53-0a92a6d3150d": "aisle-trunk-trolley--set-of-3",
-  "13e8be76-228e-490c-a18f-bfc4eaf1e5bd": "jbl-bar-800-soundbar",
-  "6e20af38-3b13-4ace-a268-c86bb7ea3764": "jbl-go-4-ultra-portable-wireless-bluetooth-speaker",
-  "0f152df6-ded9-4061-8f2a-c75d63308182": "rustic-housewarming-surprise-setup",
+  "cf42d760-54a3-4c97-a652-8ef56431d25b": "lloyd-stellar-duo-15-ton-5-star-wi-fi-inverter-split-ac",
+  "6e83f948-ab95-4bd0-bbac-4208abbb6ccb": "edifier-portable-bluetooth-speaker",
   "81337358-6fb1-40f8-8c7d-8398ef32f227": "wahl-super-dry-turbo-professional-styling-hair-dryer---2000watts",
-  "7abf9559-f956-43fd-af63-f9abca48ce77": "intex-100-w-bluetooth-single-tower-speaker-black-thunder-1000-s",
-  "0ff6d027-396e-476f-bcfd-ee9da1ddc140": "5pcs-cookware-set-3l-pressure-cooker--20cm-deep-kadai--20cm-frypan--14cm-milkpan--18cm-tope-with-lid",
-  "2668b5a6-d895-4d60-b490-387924f4138d": "guess-men-tone-watch",
-  "2346a3e1-8ca9-43b0-bf10-0f73209beda7": "partybox-520-400w-bluetooth-party-speaker",
-  "2a26ac26-1297-486d-903e-c1bf57daced1": "vivo-v40-pro-5g",
+  "a59c90ec-9992-4325-abe9-c204c75018f2": "orange-baybee-r7-baby-electric-bike-for-kids-with-led-lights--music-1-3-years",
+  "b973c0d7-e2c1-4143-ba53-0a92a6d3150d": "aisle-trunk-trolley--set-of-3",
+  "7ae55a9d-5a84-4529-b7a1-b279a01fae3c": "google-44w-usb-c-power-charger-adapter-with-cable",
+  "4af4bfda-a3ef-4973-b28b-b2627bf7d9c5": "zebronics-sound-feast-450-upto-5hrs-playback-dual-drivers",
+  "1500d3e3-3eec-4840-a056-40afde38a15f": "jbl-partybox-ultimate-1100w-bluetooth-party-speaker",
+  "902133ae-3acb-4d9f-80d5-dd5aeb441399": "hamilton-beach-11-cu-deep-freezer",
+  "f0a2ce79-eac2-4a5e-b740-208474f739b7": "joyride-baby-tricycle-with-dual-storage-basket-for-kids-boys-girls-age-group-2-to-4-years-tricycle",
+  "4e8dddb2-d55b-447b-949e-8809d0742e2b": "sony-srs-bluetooth-party-speaker",
+  "2ff25493-d711-4768-805e-c307dfd00ef1": "-electric-orient-ultimo-desert-air-cooler",
+  "648838ab-eec7-46e3-8853-188a995df2e8": "mokobara-the-set-of-3-luggage-small-578cm-medium-685-8-wheels",
+  "7e678d03-3211-44f8-bc75-b7478c42832c": "stainless-steel-inner-lid-induction-safe-pressure-cooker-5-litre",
+  "e9cac2c5-91c6-423a-9b54-addce1166b16": "thunder-t3-plus-20-channel-tower-speaker-160w-rms--bluetooth--wireless-mic-built-in-equalizer--led-display--remote-control",
+  "0b53f53b-988d-4f07-a9b8-4e704630c5ee": "milton-euroline-combo-set-go-electro-stainless-steel-electric-kettle-18-litres-silver--lid-thermosteel-hot-or-cold-stainless-steel-water-bottle-with-jacket-500-ml-silver",
+  "6cf2daa3-6a74-4d8c-81ec-9e6cbc50687f": "dyson-ontrac-headphones-ceramic-cinnabar",
+  "a21e0176-2416-4413-8dc3-c009e68d932e": "hisense-tv--soundbar-bundle-fhd-tv-plus-the-soundbar-enhanced-everyday-viewing-with-simple-stereo-sound",
+  "331f3b49-562f-4895-a52b-be5d97e982fe": "anime-chill-pro-bag-combo-milton-concepts",
+  "214e2b17-0801-432c-8389-56bcb28ea022": "pascal-hard-lightweight-luggage-swiss-military",
+  "46020174-c85b-4ad2-b6d5-9912584a2ef6": "autun-backpack",
+  "44b66c2d-8488-4ef4-a595-3ddb3800d781": "boat-partypal-500-200w-bluetooth-party-speaker-with-6-hours-playback",
+  "9ac17d57-585c-4c95-ae26-7768b29278ac": "2-bhk-interiors-design-for-home",
+  "f370fb8a-86c6-4fb9-9601-545054d8080f": "victus-pro-set-of-3",
+  "77f27e79-6fb1-4516-a400-63f53ee34b2d": "-127cm-2-star-4k-ultra-hd-led-smart-google-tv-50-with-dolby-audio",
+  "81576538-55c4-4ded-bd71-3fc532adae62": "wireless-noise-canceling-over-ear-headphones",
+  "d6bbef2b-9dd6-4bec-8e48-eab65695a0e6": "women-three-hand-gold-tone-stainless-steel-watch-set",
+  "6e20af38-3b13-4ace-a268-c86bb7ea3764": "jbl-go-4-ultra-portable-wireless-bluetooth-speaker",
+  "2e203735-3ece-4b5f-acc1-ed182913e206": "jarviz-luggage--rideable-with-fast-speed-with-33l-capacity-travel-smarter-lighter-and-easier",
+  "cd123000-4ec0-4f59-816f-c553144751bc": "carbon-blaze-trunk--cabin-pro---olive-green",
   "f437f9bf-97b1-4331-a698-2c90fbf5ea1d": "samsung-with-in-built-battery-and-led-disco-lights-160-w-bluetooth-tower-speaker-black-20-channel",
-  "2ff25493-d711-4768-805e-c307dfd00ef1": "-electric-orient-ultimo-desert-air-cooler"
+  "b428330f-5c2d-4cc7-a933-e24e5130595b": "bose-f1-loudspeaker",
+  "13e8be76-228e-490c-a18f-bfc4eaf1e5bd": "jbl-bar-800-soundbar",
+  "0ff6d027-396e-476f-bcfd-ee9da1ddc140": "5pcs-cookware-set-3l-pressure-cooker--20cm-deep-kadai--20cm-frypan--14cm-milkpan--18cm-tope-with-lid",
+  "2346a3e1-8ca9-43b0-bf10-0f73209beda7": "partybox-520-400w-bluetooth-party-speaker",
+  "66980dab-cbcb-442b-a8cb-9893be8b1a75": "ptron-fusion-one-48w-bluetooth-speaker-pristine-sound",
+  "0f152df6-ded9-4061-8f2a-c75d63308182": "rustic-housewarming-surprise-setup",
+  "1abbd8ff-f98f-4f0c-8306-e64a9be89bf0": "boat-x-harry-potter-rockerz-pro",
+  "29583ebf-1fbe-4fa4-bd7c-ccffea1e940f": "boxtudio-f3366-aluminum-tripod-55-inch-universal-lightweight-tripod-with-mobile-phone-holder-mount--carry-bag-for-all-smart-phones-gopro-cameras",
+  "532671bb-da3a-43f7-9d61-e1eef96cac2a": "syara-uee_456r_vlogging-video-making-kit-with-tripod",
+  "155515d3-8036-449b-ba2c-e02c46942281": "jbl-live-beam-3hi-res-audio-true-anc-twssmart-case-with-touch-display",
+  "91bb1f2b-e559-496c-b9a0-a800c0347de8": "havelock-trolley-bag-",
+  "8b40803d-f9ee-4670-aafd-748acd0bea77": "30000-mah-solar-powerbank-with-inbuilt-cables",
+  "89bcfa33-7b2b-4b30-84e9-336afe3c49a0": "sony-ear-bt-earbuds-with-up-to-22h-battery-ambient-sound-mode-yellow",
+  "0df21fd4-c266-4725-aea7-e324c0b24982": "xiaomipower-bank-4i-20000mah-33w-super-fast-charging",
+  "b3e1cef5-df00-4705-9a79-d60ac311e3f6": "baby-cycle-for-kids-age-1-5-years",
+  "69cc7301-4511-4112-9434-8005eb14d093": "duopods-i6--r26-best-comb---mivi--hear-every-beat-feel-every-stepcurated-for-music",
+  "2668b5a6-d895-4d60-b490-387924f4138d": "guess-men-tone-watch",
+  "7fdd6afc-309f-4920-a24d-d268399d45d4": "lorenzo-hard-top-trolley-luggage--htl172173174",
+  "7abf9559-f956-43fd-af63-f9abca48ce77": "intex-100-w-bluetooth-single-tower-speaker-black-thunder-1000-s",
+  "af85808f-4bc0-40a1-b5bc-a2332f009082": "halo-arch-mirror"
 };
 
 export const CLOAK_CATEGORIES: Record<string, string> = {

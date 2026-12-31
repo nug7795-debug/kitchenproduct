@@ -228,7 +228,7 @@ function esc(value: string): string {
 }
 
 function inr(value: number): string {
-  return `\u20b9${Math.round(value).toLocaleString('en-IN')}`;
+  return '₹' + Math.round(value).toLocaleString('en-IN');
 }
 
 function shell(opts: { title: string; description: string; body: string }): string {

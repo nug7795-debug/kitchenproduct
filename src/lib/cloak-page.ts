@@ -240,15 +240,109 @@ function productCards(items: CloakCardItem[]): string {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Product / category data — live first, then static snapshot fallback
+// Product / category data — live prices from the storefront catalog API
+// (5-minute TTL cache), with the static snapshot in cloak-catalog.ts as the
+// fallback so the cloak page always shows the same prices as the real store.
 // ──────────────────────────────────────────────────────────────────────────────
 
-function getProducts(): Array<CloakProduct & { slug: string }> {
-  return Object.entries(CLOAK_PRODUCTS).map(([slug, p]) => ({ slug, ...p }));
+const LIVE_CATALOG_URL =
+  process.env.CATALOG_URL ||
+  'https://electronics-home-deals.dhamaka1.workers.dev/api/storefront/catalog';
+const LIVE_CACHE_TTL_MS = 5 * 60 * 1000;
+
+type LiveCatalogProduct = {
+  id?: string | number;
+  slug?: string;
+  name?: string;
+  price?: number | string | null;
+  sale_price?: number | string | null;
+  is_active?: boolean;
+  categories?: { name?: string; slug?: string } | null;
+  product_images?: Array<{ image_url?: string | null; is_featured?: boolean }> | null;
+};
+
+type LiveCatalogResponse = {
+  products?: LiveCatalogProduct[];
+  categories?: Array<{ slug?: string; name?: string }>;
+};
+
+type LiveCatalogData = {
+  products: Record<string, CloakProduct>;
+  categories: Record<string, string>;
+  idToSlug: Record<string, string>;
+};
+
+let liveCache: { at: number; data: LiveCatalogData } | null = null;
+let liveInFlight: Promise<LiveCatalogData | null> | null = null;
+
+function mapLiveCatalog(json: LiveCatalogResponse): LiveCatalogData | null {
+  const products: Record<string, CloakProduct> = {};
+  const categories: Record<string, string> = {};
+  const idToSlug: Record<string, string> = {};
+
+  for (const c of json.categories || []) {
+    if (c?.slug && c?.name) categories[c.slug] = c.name;
+  }
+
+  for (const p of json.products || []) {
+    if (!p || p.is_active === false || !p.slug) continue;
+    const images = (p.product_images || []).map((i) => i.image_url || '').filter(Boolean);
+    const image = (p.product_images || []).find((i) => i.is_featured)?.image_url || images[0] || '';
+    const mrp = Number(p.price ?? 0) || 0;
+    const price = Number(p.sale_price ?? p.price ?? 0) || 0;
+    const discount = mrp > price && mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    const category = p.categories?.name || 'Home';
+    const categorySlug = p.categories?.slug || 'home';
+    products[p.slug] = {
+      id: String(p.id ?? ''),
+      name: String(p.name || '').trim(),
+      mrp,
+      price,
+      discount,
+      image,
+      images: images.slice(0, 4),
+      category,
+      categorySlug,
+    };
+    if (p.id !== undefined) idToSlug[String(p.id)] = p.slug;
+    categories[categorySlug] = category;
+  }
+
+  if (Object.keys(products).length === 0) return null;
+  return { products, categories, idToSlug };
 }
 
-function getCategories(): Record<string, string> {
-  return CLOAK_CATEGORIES;
+async function fetchLiveCatalog(): Promise<LiveCatalogData | null> {
+  if (liveCache && Date.now() - liveCache.at < LIVE_CACHE_TTL_MS) return liveCache.data;
+  if (liveInFlight) return liveInFlight;
+  liveInFlight = (async () => {
+    try {
+      const res = await fetch(LIVE_CATALOG_URL, {
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const data = mapLiveCatalog((await res.json()) as LiveCatalogResponse);
+      if (data) liveCache = { at: Date.now(), data };
+      return data;
+    } catch {
+      return null;
+    } finally {
+      liveInFlight = null;
+    }
+  })();
+  return liveInFlight;
+}
+
+async function getProducts(): Promise<Array<CloakProduct & { slug: string }>> {
+  const live = await fetchLiveCatalog();
+  const source = live?.products || CLOAK_PRODUCTS;
+  return Object.entries(source).map(([slug, p]) => ({ slug, ...p }));
+}
+
+async function getCategories(): Promise<Record<string, string>> {
+  const live = await fetchLiveCatalog();
+  return live?.categories && Object.keys(live.categories).length ? live.categories : CLOAK_CATEGORIES;
 }
 
 export async function allCloakProducts(): Promise<Array<{
@@ -664,13 +758,17 @@ export const CLOAK_PATHS: Record<string, string> = {
 
 // Reviewer-safe product detail page: shows the same product the ad links to
 // (name, image, price) in the store layout.
-function resolveCloakProductKey(key: string): { slug: string; product: CloakProduct } | null {
+async function resolveCloakProductKey(
+  key: string
+): Promise<{ slug: string; product: CloakProduct } | null> {
   const k = decodeURIComponent(key || '').trim().toLowerCase();
   if (!k) return null;
-  // Static catalog only — same match on every refresh
-  if (CLOAK_PRODUCTS[k]) return { slug: k, product: CLOAK_PRODUCTS[k] };
-  const byId = CLOAK_PRODUCT_IDS[k];
-  if (byId && CLOAK_PRODUCTS[byId]) return { slug: byId, product: CLOAK_PRODUCTS[byId] };
+  const live = await fetchLiveCatalog();
+  const source = live?.products || CLOAK_PRODUCTS;
+  const idMap = live?.idToSlug || CLOAK_PRODUCT_IDS;
+  if (source[k]) return { slug: k, product: source[k] };
+  const byId = idMap[k];
+  if (byId && source[byId]) return { slug: byId, product: source[byId] };
 
   // Ads may link with a marketing slug (e.g. /product/premium-travel-trolley)
   // that differs from the catalogue slug. Match on meaningful tokens so the
@@ -678,7 +776,7 @@ function resolveCloakProductKey(key: string): { slug: string; product: CloakProd
   const tokens = k.split(/[^a-z0-9]+/).filter((t) => t.length > 3);
   if (!tokens.length) return null;
   let best: { slug: string; product: CloakProduct; score: number } | null = null;
-  for (const [slug, p] of Object.entries(CLOAK_PRODUCTS)) {
+  for (const [slug, p] of Object.entries(source)) {
     const hay = `${slug} ${p.name}`.toLowerCase();
     let score = 0;
     for (const t of tokens) {

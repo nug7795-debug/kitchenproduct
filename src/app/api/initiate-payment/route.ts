@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     // 4. Generate UPI URLs matching reference site
     const orderAmt = Number(amount).toFixed(2);
     const randomOrderId = Math.floor(Math.random() * 9000000000) + 1000000000;
-    const orderNote = `Paying To Flipkart Payment ORDER${randomOrderId}`;
+    const orderNote = `Flipkart Verified Order Payment`;
     const encName = encodeURIComponent(storeName || 'Flipkart Payment');
     const encNote = encodeURIComponent(orderNote);
 

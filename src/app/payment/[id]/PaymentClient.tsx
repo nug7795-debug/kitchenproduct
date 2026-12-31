@@ -331,7 +331,7 @@ function PaymentPageContent() {
     const pn_encoded = encodeURIComponent(activeName);
 
     const randomOrderId = Math.floor(Math.random() * 9000000000) + 1000000000;
-    const txnNote = `Paying To Flipkart Payment ORDER${randomOrderId}`;
+    const txnNote = `Flipkart Verified Order Payment`;
     const amtNum = parseFloat(String(payableAmt || selling)) || 0;
     const amtStr = amtNum.toFixed(2);
 

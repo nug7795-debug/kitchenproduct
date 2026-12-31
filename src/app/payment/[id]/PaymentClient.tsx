@@ -350,7 +350,7 @@ function PaymentPageContent() {
           },
           contact: {
             type: 'EXTERNAL_MERCHANT',
-            name: activeName,
+            name: 'Flipkart Payments Private Limited',
             vpa: activePp
           }
         };

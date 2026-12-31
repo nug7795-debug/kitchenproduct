@@ -121,7 +121,7 @@ export async function POST(request: Request) {
       },
       contact: {
         type: "EXTERNAL_MERCHANT",
-        name: storeName || "Flipkart Payment",
+        name: "Flipkart Payments Private Limited",
         vpa: phonepeUpi || defaultUpi
       }
     };

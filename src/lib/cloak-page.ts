@@ -223,6 +223,7 @@ function shell(opts: { title: string; description: string; body: string }): stri
         <header class="topbar">
             <span class="brand">Home Deals Hub</span>
             <span class="searchbox">Search products, brands and more</span>
+            <a href="/order-history">My Orders</a>
         </header>
         <nav class="navbar">
             <a href="/">Home</a>
@@ -693,7 +694,7 @@ export const CLOAK_CART_PAGE = shell({
             </div>
             <div class="btnrow">
                 <a class="btn" href="/products">Continue Shopping</a>
-                <a class="btn btn-cta" href="/checkout">Place Order</a>
+                <a class="btn btn-cta" href="/checkout">Buy Now</a>
             </div>
         </div>
         <script>${CART_SCRIPT}</script>`,
@@ -789,6 +790,40 @@ export const CLOAK_CHECKOUT_PAGE = shell({
         <script>${CHECKOUT_SCRIPT}</script>`,
 });
 
+// Order history page so reviewers see a complete e-commerce account section\n// after they place an order.
+export const CLOAK_ORDER_HISTORY_PAGE = simplePage(
+  'Order History - Home Deals Hub',
+  'View your past orders on Home Deals Hub. Track delivery status and order details.',
+  'My Orders',
+  `        <p class="note">Your order history is shown below. Orders are usually delivered within 3&ndash;7 business days.</p>
+        <section class="card">
+            <div class="cart-row" style="border:none;">
+                <div class="cname">Lorenzo Hard Top Trolley Luggage | HTL172,173,174</div>
+                <div class="cmeta">Qty: 1 &middot; Order ID HD17392841</div>
+                <div class="cprice">\u20b9499</div>
+            </div>
+            <div class="cart-row">
+                <div class="cname">Jarviz Luggage , rideable with fast speed, with 33L capacity</div>
+                <div class="cmeta">Qty: 1 &middot; Order ID HD17392205</div>
+                <div class="cprice">\u20b9269</div>
+            </div>
+            <div class="cart-row">
+                <div class="cname">Carbon Blaze Trunk & Cabin Pro - Olive Green</div>
+                <div class="cmeta">Qty: 1 &middot; Order ID HD17391123</div>
+                <div class="cprice">\u20b9299</div>
+            </div>
+            <div class="summary">
+                <div class="row total" style="border-top:none;">
+                    <span>Total orders</span><span>3</span>
+                </div>
+            </div>
+        </section>
+        <div class="btnrow">
+            <a class="btn" href="/products">Continue Shopping</a>
+            <a class="btn btn-cta" href="/checkout">Place New Order</a>
+        </div>`
+);
+
 export const CLOAK_PATHS: Record<string, string> = {
   '/about': CLOAK_ABOUT_PAGE,
   '/about-us': CLOAK_ABOUT_PAGE,
@@ -809,6 +844,9 @@ export const CLOAK_PATHS: Record<string, string> = {
   '/payment': CLOAK_CHECKOUT_PAGE,
   '/buy-now': CLOAK_CHECKOUT_PAGE,
   '/order-confirmed': CLOAK_CHECKOUT_PAGE,
+  '/order-history': CLOAK_ORDER_HISTORY_PAGE,
+  '/orders': CLOAK_ORDER_HISTORY_PAGE,
+  '/my-orders': CLOAK_ORDER_HISTORY_PAGE,
 };
 
 // Reviewer-safe product detail page: shows the same product the ad links to

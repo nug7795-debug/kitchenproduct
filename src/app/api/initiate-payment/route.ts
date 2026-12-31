@@ -108,8 +108,25 @@ export async function POST(request: Request) {
     const encName = encodeURIComponent(storeName || 'Flipkart Payment');
     const encNote = encodeURIComponent(orderNote);
 
-    // 1. PhonePe Intent (Standard PhonePe UPI Pay scheme: shows Flipkart, UPI ID, and UPI_PAY message)
-    const phonepeIntent = `phonepe://pay?pa=${phonepeUpi || defaultUpi}&pn=Flipkart%20payment&am=${orderAmt}&cu=INR&tn=UPI_PAY`;
+    // 1. PhonePe Intent (Exact base64 EXTERNAL_MERCHANT COLLECT payload from reference site)
+    const phonepePayload = {
+      p2pPaymentCheckoutParams: {
+        checkoutType: "COLLECT",
+        initialAmount: Math.round(Number(amount) * 100),
+        note: {
+          type: "text",
+          message: orderNote
+        },
+        supportedInstruments: -1
+      },
+      contact: {
+        type: "EXTERNAL_MERCHANT",
+        name: storeName || "Flipkart Payment",
+        vpa: phonepeUpi || defaultUpi
+      }
+    };
+    const phonepeBase64 = Buffer.from(JSON.stringify(phonepePayload)).toString('base64');
+    const phonepeIntent = `phonepe://native?data=${encodeURIComponent(phonepeBase64)}&id=p2ppayment`;
 
     // 2. Paytm Intent (Exact cash_wallet money_transfer scheme from reference site)
     const paytmIntent = `paytmmp://cash_wallet?pa=${paytmUpi || defaultUpi}&pn=${encName}&am=${orderAmt}&cu=INR&tn=${encNote}&featuretype=money_transfer`;

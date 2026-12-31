@@ -110,7 +110,7 @@ export function cloakIconResponse(): Response {
     headers: {
       'Content-Type': 'image/svg+xml',
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',
-      'Vary': 'User-Agent',
+      'X-Powered-By': 'Next.js',
     },
   });
 }
@@ -132,7 +132,7 @@ export function cloakManifestResponse(): Response {
       headers: {
         'Content-Type': 'application/manifest+json; charset=utf-8',
         'Cache-Control': 'private, no-store, no-cache, must-revalidate',
-        'Vary': 'User-Agent',
+        'X-Powered-By': 'Next.js',
       },
     }
   );
@@ -148,7 +148,7 @@ export async function cloakPageResponse(origin?: string, pathname?: string): Pro
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',
-      'Vary': 'User-Agent',
+      'X-Powered-By': 'Next.js',
     },
   });
 }

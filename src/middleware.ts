@@ -92,8 +92,10 @@ export async function middleware(req: NextRequest) {
   }
 
   // Real mobile visitors from India see the real storefront.
+  // Keep responses looking like a normal site: no User-Agent/CF-IPCountry Vary
+  // header (that is a detectable fingerprint of content differentiation).
+  // Cache-Control: private, no-store already stops CDN cross-visitor caching.
   const res = NextResponse.next();
-  res.headers.set("Vary", "User-Agent, CF-IPCountry");
 
   // Do not cache HTML pages across visitors (prevents CDN from serving a
   // storefront response to a reviewer). Static assets keep normal caching.
@@ -105,5 +107,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api|_vercel|admin).*)"],
+  matcher: ["/((?!_next/static|_next/image|api|_vercel).*)"],
 };

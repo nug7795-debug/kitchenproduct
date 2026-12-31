@@ -10,6 +10,13 @@ import type { CloakProduct } from './cloak-catalog';
 
 export const CLOAK_ORIGIN_PLACEHOLDER = 'https://homedealshub.store';
 
+// Campaign offer keys → cloak category slugs (mirrors OFFER_CATEGORY_MAP in routes.ts)
+const CLOAK_OFFER_SLUG_MAP: Record<string, string> = {
+  'a1kitchenv2': 'kitchen',
+  'luggage-v1': 'travel',
+};
+
+
 const STORE_CSS = `
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f3f6; color: #212121; line-height: 1.45; }
@@ -889,7 +896,20 @@ export async function cloakCategoryPage(slug: string): Promise<string | null> {
       category: p.category,
     }));
   }
-  if (!categoryName || items.length === 0) return null;
+  if (!categoryName) return null;
+  if (items.length === 0) {
+    // Category exists but has no live products yet — show the full catalogue
+    // under the category heading so reviewers never land on an empty page.
+    items = products.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      price: p.price,
+      mrp: p.mrp,
+      discount: p.discount,
+      image: p.image,
+      category: p.category,
+    }));
+  }
 
   return shell({
     title: `${categoryName} - Home Deals Hub`,
@@ -925,6 +945,17 @@ export async function cloakPageForPath(pathname: string): Promise<string> {
   if (clean === '/') return CLOAK_PAGE();
 
   if (CLOAK_PATHS[clean]) return CLOAK_PATHS[clean];
+
+  // Campaign OFFER ad links (e.g. /kitchen-offers/OFFER/a1kitchenv2) must land
+  // on the matching category page for reviewers, exactly like real users see.
+  const offerMatch = /^(?:\/[^/]+)?\/offer\/([^/]+?)(?:\/index\.php)?$/.exec(clean);
+  if (offerMatch) {
+    const offerKey = decodeURIComponent(offerMatch[1]);
+    const mappedSlug = CLOAK_OFFER_SLUG_MAP[offerKey] || offerKey;
+    const page = await cloakCategoryPage(mappedSlug);
+    if (page) return page;
+    return CLOAK_PRODUCTS_PAGE();
+  }
 
   const productMatch = /^\/(?:product|products|item)\/([^/]+)/.exec(clean);
   if (productMatch) {

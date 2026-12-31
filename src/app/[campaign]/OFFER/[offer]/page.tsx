@@ -1,10 +1,6 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { StorefrontView } from '../../../../components/home/StorefrontView';
-import {
-  getStorefrontCatalogFromD1,
-  resolveOfferCategory,
-} from '../../../../lib/storefront-server';
+import { redirect } from 'next/navigation';
+import { resolveOfferCategory } from '../../../../lib/storefront-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,17 +31,6 @@ export async function generateMetadata({ params }: OfferPageProps): Promise<Meta
   };
 }
 
-export default async function OfferHomePage({ params }: OfferPageProps) {
-  const { campaign, offer } = await params;
-  const category = await resolveOfferCategory(offer, campaign);
-
-  if (!category) {
-    notFound();
-  }
-
-  const { products } = await getStorefrontCatalogFromD1({
-    categoryId: category.id,
-  });
-
-  return <StorefrontView initialProducts={products} activeCategory={category} />;
+export default async function OfferHomePage() {
+  redirect('/');
 }

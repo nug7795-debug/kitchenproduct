@@ -1272,6 +1272,149 @@ export default function ProductDetailClient() {
               </div>
             </div>
 
+            {/* WOW! DEAL + Exchange + Instant Loan Offers (Matches Flipkart mobile screenshot) */}
+            <div className="mx-2.5 mt-2.5 rounded-[14px] bg-[#e9f2ff] p-3 select-none">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/images/fk_offers/wow-deal.png"
+                    alt="WOW! DEAL"
+                    width={88}
+                    height={48}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[34px] w-auto object-contain shrink-0"
+                  />
+                  <span className="text-[17px] font-bold text-[#212121]">
+                    Buy at ₹{Math.max(1, Math.round(displaySalePrice) - 100).toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+              </div>
+
+              {/* Exchange Offer Card */}
+              <div className="bg-white rounded-[10px] p-3 mt-2.5">
+                <div className="text-[12px] text-[#555555]">
+                  Exchange offer <strong className="font-semibold text-[#212121]">Not available at this Pincode</strong>
+                </div>
+                <div className="flex items-center gap-2.5 mt-2">
+                  <div className="w-8 h-8 rounded-[6px] bg-[#f7f8fa] border border-[#e4e7ed] flex items-center justify-center shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M8 10h8l-2.5-2.5M16 14H8l2.5 2.5" />
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[14px] font-bold text-[#212121]">Up to ₹2,750</div>
+                    <div className="text-[11.5px] text-[#555555] flex items-center gap-1">
+                      <span>Change pincode to exchange item</span>
+                      <span>&rsaquo;</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Instant Loan Offers Card */}
+              <div className="bg-white rounded-[10px] p-3 mt-2.5">
+                <div className="text-[12px] font-medium text-[#555555] mb-2">Instant loan offers</div>
+                <div className="rounded-[10px] border border-[#e4e7ed] overflow-hidden bg-white">
+                  <div className="bg-[#eadca6] text-[#4a3b10] text-[11px] font-semibold px-2.5 py-0.5 rounded-br-[8px] inline-block">
+                    Best value for you
+                  </div>
+                  <div className="px-3 py-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src="/images/fk_offers/pay-later.png"
+                        alt="Pay Later"
+                        width={38}
+                        height={38}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-[34px] h-[34px] rounded-[6px] object-contain shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-bold text-[#212121] leading-tight">₹100 off</div>
+                        <div className="text-[12px] text-[#555555] leading-tight mt-0.5">Flipkart Finance</div>
+                      </div>
+                    </div>
+                    <span className="text-[13.5px] font-semibold text-[#2874f0] shrink-0">Apply</span>
+                  </div>
+                  <div className="bg-[#fafafa] border-t border-[#f0f0f0] px-3 py-2 flex items-center justify-between text-[12px]">
+                    <span className="font-semibold text-[#212121]">Flipkart Pay Later</span>
+                    <span className="text-[#555555]">Know more &rsaquo;</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Apply for Card, EMI and Pay Later */}
+            <div className="mx-2.5 mt-2.5 rounded-[14px] bg-[#f4f5f7] p-3 select-none">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-[14px] font-bold text-[#212121]">Apply for Card, EMI and Pay Later</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+              </div>
+              <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar">
+                <div className="min-w-[258px] bg-white rounded-[10px] p-3 border border-[#e4e7ed] flex items-center gap-3 shrink-0">
+                  <img
+                    src="/images/fk_offers/axis-card.png"
+                    alt="Flipkart Axis Bank Credit Card"
+                    width={56}
+                    height={42}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[48px] h-[34px] rounded-[4px] object-contain shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-bold text-[#212121] truncate">5% Cashback | ₹1,500...</div>
+                    <div className="text-[11.5px] text-[#555555] truncate mt-0.5">Flipkart Axis Bank Credit...</div>
+                    <div className="text-[12.5px] font-semibold text-[#2874f0] mt-1">Apply Now</div>
+                  </div>
+                </div>
+
+                <div className="min-w-[210px] bg-white rounded-[10px] p-3 border border-[#e4e7ed] flex items-center gap-3 shrink-0">
+                  <img
+                    src="/images/fk_offers/fk-emi.png"
+                    alt="Flipkart EMI"
+                    width={48}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-[38px] h-[44px] object-contain shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-bold text-[#212121] truncate">Activate EMI</div>
+                    <div className="text-[11.5px] text-[#555555] truncate mt-0.5">₹1,000 Instant Limit</div>
+                    <div className="text-[12.5px] font-semibold text-[#2874f0] mt-1">Check Now</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Additional benefits on this purchase */}
+            <div className="mx-2.5 mt-2.5 mb-2 rounded-[14px] bg-[#f4f5f7] p-3 select-none">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span className="text-[14px] font-bold text-[#212121]">Additional benefits on this purchase</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="18 15 12 9 6 15" />
+                </svg>
+              </div>
+              <div className="bg-white rounded-[10px] px-3 py-2.5 border border-[#e4e7ed] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="inline-flex items-center justify-center w-6 h-4 rounded-[3px] bg-[#e91e8c] text-white text-[10px] font-black shrink-0">
+                    %
+                  </span>
+                  <span className="text-[13px] font-medium text-[#212121] truncate">
+                    Unlock special coupon • 10% off
+                  </span>
+                </div>
+                <span className="text-[#555555] text-[15px] leading-none shrink-0">&rsaquo;</span>
+              </div>
+            </div>
+
             {/* Size Selector for Clothing / Dress / Jackets */}
             {isApparel && (
               <div id="size-selector-section" className="w-full bg-white mt-2 p-3.5 border border-slate-200 rounded-[6px] shadow-xs select-none">

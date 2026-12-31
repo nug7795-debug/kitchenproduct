@@ -1466,39 +1466,7 @@ export default function ProductDetailClient() {
               </div>
             )}
 
-            {/* Express Free Delivery Box */}
-            <div className="bg-white border border-slate-200 rounded-[6px] mt-2 shadow-sm select-none">
-              <div className="flex p-3 gap-3.5 items-center">
-                <div className="shrink-0 w-[40px] h-[40px] flex items-center justify-center">
-                  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M2 11H8M0 16H6M2 21H7" stroke="#2874f0" strokeWidth="2" strokeLinecap="round" />
-                    <rect x="9" y="9" width="15" height="14" rx="1.5" fill="#2874f0" />
-                    <path d="M24 13H29.5L33 17.5V23H24V13Z" fill="#1e5bc6" />
-                    <path d="M25.5 14.5H28.8L31.2 17.5H25.5V14.5Z" fill="#ffffff" />
-                    <circle cx="14" cy="25" r="3" fill="#212121" stroke="#ffffff" strokeWidth="1.2" />
-                    <circle cx="28" cy="25" r="3" fill="#212121" stroke="#ffffff" strokeWidth="1.2" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-[14px] m-0 text-slate-800 font-medium">
-                    <span className="text-[15px] text-black font-bold">Express</span>{' '}
-                    <span className="text-green-600 font-semibold">Free</span>{' '}
-                    <del className="text-slate-400">₹40</del> Delivery
-                  </p>
-                  <p className="text-[13px] m-0.5 text-slate-800">
-                    Delivery by <span className="font-bold text-[#212121]">{getDeliveryDateStr()}</span>
-                  </p>
-                  <p className="text-[13px] m-0 text-slate-600 font-medium">
-                    Offer ends in{' '}
-                    <span className="font-bold text-[#c2185b] tabular-nums">
-                      {offerSeconds === null ? '\u00A0' : formatOfferTimerShort(offerSeconds)}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* 4. Trust Badges, Warranty & Flipkart Pay Later */}
+            {/* 4. Trust Badges */}
             <div className="w-full bg-[#f1f2f4] mt-3 select-none">
               <div className="w-full bg-white px-[6px] py-[12px] flex flex-row items-center justify-evenly border-t border-slate-200/70">
                 {/* 7 days Replacement */}
@@ -1548,19 +1516,6 @@ export default function ProductDetailClient() {
                     F-Assured
                   </span>
                 </div>
-              </div>
-
-              {/* Flipkart Pay Later Banner */}
-              <div className="w-full bg-white p-[12px] mb-[3px] rounded-[3px]">
-                <img
-                  src="/uploads/ref_pay_later.webp"
-                  alt="Flipkart Pay Later"
-                  width={436}
-                  height={60}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-auto my-[6px] block object-contain"
-                />
               </div>
             </div>
 

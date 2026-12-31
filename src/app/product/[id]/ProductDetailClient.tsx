@@ -1286,34 +1286,12 @@ export default function ProductDetailClient() {
                     className="h-[34px] w-auto object-contain shrink-0"
                   />
                   <span className="text-[17px] font-bold text-[#212121]">
-                    Buy at ₹{Math.max(1, Math.round(displaySalePrice) - 100).toLocaleString('en-IN')}
+                    Buy at ₹{Math.round(displaySalePrice).toLocaleString('en-IN')}
                   </span>
                 </div>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <polyline points="18 15 12 9 6 15" />
                 </svg>
-              </div>
-
-              {/* Exchange Offer Card */}
-              <div className="bg-white rounded-[10px] p-3 mt-2.5">
-                <div className="text-[12px] text-[#555555]">
-                  Exchange offer <strong className="font-semibold text-[#212121]">Not available at this Pincode</strong>
-                </div>
-                <div className="flex items-center gap-2.5 mt-2">
-                  <div className="w-8 h-8 rounded-[6px] bg-[#f7f8fa] border border-[#e4e7ed] flex items-center justify-center shrink-0">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M8 10h8l-2.5-2.5M16 14H8l2.5 2.5" />
-                    </svg>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[14px] font-bold text-[#212121]">Up to ₹2,750</div>
-                    <div className="text-[11.5px] text-[#555555] flex items-center gap-1">
-                      <span>Change pincode to exchange item</span>
-                      <span>&rsaquo;</span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Instant Loan Offers Card */}

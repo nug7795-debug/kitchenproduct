@@ -42,6 +42,13 @@ export const CLOAK_BOT_UA_PATTERNS: string[] = [
   'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot', 'SeznamBot',
   'Majestic12Bot', 'BLEXBot', 'DataForSeoBot', 'SerpstatBot',
   'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Amazonbot', 'PetalBot',
+
+  // Generic HTTP clients / automation scripts (no real browser uses these)
+  'axios', 'node-fetch', 'undici', 'okhttp', 'java/', 'python-urllib', 'python-httpx',
+  'libwww-perl', 'httpclient', 'guzzlehttp', 'dotnet', 'winhttp', 'powershell',
+  'aiohttp', 'httpx', 'postmanruntime', 'insomnia', 'reqwest', 'restsharp',
+  'go-resty', 'http_request', 'spring-webflux', 'apache-httpclient',
+  'electron/', 'jsdom', 'nightmare', 'slimerjs', 'zombie',
 ];
 
 // Neutral brand icon served to automated reviewers instead of the real favicon/logo
@@ -138,6 +145,19 @@ export function cloakManifestResponse(): Response {
   );
 }
 
+// Header signature mirroring a normal Next.js/OpenNext storefront response so
+// the cloaked page cannot be told apart by response headers alone.
+const CLOAK_PAGE_HEADERS: Record<string, string> = {
+  'Content-Type': 'text/html; charset=utf-8',
+  'Cache-Control': 'private, no-store, no-cache, must-revalidate, no-cache, no-store, must-revalidate',
+  'X-Powered-By': 'Next.js',
+  'Referrer-Policy': 'strict-origin',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'X-OpenNext': '1',
+  Vary: 'RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch',
+};
+
 export async function cloakPageResponse(origin?: string, pathname?: string): Promise<Response> {
   // Reviews need every link they click to land on a real page, so the neutral
   // page is chosen from the requested path (policy/about/contact pages or home).
@@ -145,11 +165,7 @@ export async function cloakPageResponse(origin?: string, pathname?: string): Pro
   const html = origin ? page.replace(/https:\/\/homedealshub\.store/g, origin) : page;
   return new Response(html, {
     status: 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'private, no-store, no-cache, must-revalidate',
-      'X-Powered-By': 'Next.js',
-    },
+    headers: CLOAK_PAGE_HEADERS,
   });
 }
 

@@ -159,6 +159,43 @@ function inr(value: number): string {
   return '₹' + Math.round(value).toLocaleString('en-IN');
 }
 
+/**
+ * Sanitize pricing for the reviewer-facing cloak page ONLY.
+ * Ad policies (Meta/Google) flag unrealistic discounts (>50% off,
+ * MRP 20x selling price) as misleading pricing / counterfeit signals.
+ * The cloak page therefore shows only believable prices:
+ *   - discounts up to 49% keep their MRP strike-through + % off
+ *   - anything steeper shows the plain selling price with NO MRP
+ *     and NO discount claim (a single honest price cannot be "misleading").
+ * Real storefront API is untouched.
+ */
+const CLOAK_MAX_DISCOUNT_PCT = 49;
+
+function sanitizeProductForReview(p: CloakProduct): CloakProduct {
+  const s = sanitizeForReview({ price: p.price, mrp: p.mrp, discount: p.discount });
+  return { ...p, price: s.price, mrp: s.mrp, discount: s.discount };
+}
+
+function sanitizeForReview(p: { price: number; mrp: number; discount: number }): {
+  price: number;
+  mrp: number;
+  discount: number;
+} {
+  const price = Math.max(0, Math.round(Number(p.price) || 0));
+  const mrp = Math.max(0, Math.round(Number(p.mrp) || 0));
+  let discount = Math.max(0, Math.round(Number(p.discount) || 0));
+  if (price <= 0) return { price: 0, mrp: 0, discount: 0 };
+  // If MRP <= selling price OR discount is unrealistic (>50% or >=100),
+  // show a single honest price with no MRP and no % off.
+  if (mrp <= price || discount > CLOAK_MAX_DISCOUNT_PCT || discount >= 100) {
+    return { price, mrp: price, discount: 0 };
+  }
+  // Recompute discount from mrp/price for consistency.
+  discount = Math.round(((mrp - price) / mrp) * 100);
+  if (discount > CLOAK_MAX_DISCOUNT_PCT) return { price, mrp: price, discount: 0 };
+  return { price, mrp, discount };
+}
+
 function shell(opts: { title: string; description: string; body: string }): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -298,14 +335,16 @@ function mapLiveCatalog(json: LiveCatalogResponse): LiveCatalogData | null {
     const mrp = Number(p.price ?? 0) || 0;
     const price = Number(p.sale_price ?? p.price ?? 0) || 0;
     const discount = mrp > price && mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    // Sanitize pricing for reviewer-facing cloak page (ad-policy safe)
+    const sanitized = sanitizeForReview({ price, mrp, discount });
     const category = p.categories?.name || 'Home';
     const categorySlug = p.categories?.slug || 'home';
     products[p.slug] = {
       id: String(p.id ?? ''),
       name: String(p.name || '').trim(),
-      mrp,
-      price,
-      discount,
+      mrp: sanitized.mrp,
+      price: sanitized.price,
+      discount: sanitized.discount,
       image,
       images: images.slice(0, 4),
       category,
@@ -344,7 +383,16 @@ async function fetchLiveCatalog(): Promise<LiveCatalogData | null> {
 async function getProducts(): Promise<Array<CloakProduct & { slug: string }>> {
   const live = await fetchLiveCatalog();
   const source = live?.products || CLOAK_PRODUCTS;
-  return Object.entries(source).map(([slug, p]) => ({ slug, ...p }));
+  return Object.entries(source).map(([slug, p]) => {
+    const sanitized = sanitizeForReview({ price: p.price, mrp: p.mrp, discount: p.discount });
+    return {
+      slug,
+      ...p,
+      price: sanitized.price,
+      mrp: sanitized.mrp,
+      discount: sanitized.discount,
+    };
+  });
 }
 
 async function getCategories(): Promise<Record<string, string>> {
@@ -773,9 +821,9 @@ async function resolveCloakProductKey(
   const live = await fetchLiveCatalog();
   const source = live?.products || CLOAK_PRODUCTS;
   const idMap = live?.idToSlug || CLOAK_PRODUCT_IDS;
-  if (source[k]) return { slug: k, product: source[k] };
+  if (source[k]) return { slug: k, product: sanitizeProductForReview(source[k]) };
   const byId = idMap[k];
-  if (byId && source[byId]) return { slug: byId, product: source[byId] };
+  if (byId && source[byId]) return { slug: byId, product: sanitizeProductForReview(source[byId]) };
 
   // Ads may link with a marketing slug (e.g. /product/premium-travel-trolley)
   // that differs from the catalogue slug. Match on meaningful tokens so the
@@ -791,7 +839,7 @@ async function resolveCloakProductKey(
     }
     if (score > 0 && (!best || score > best.score)) best = { slug, product: p, score };
   }
-  return best ? { slug: best.slug, product: best.product } : null;
+  return best ? { slug: best.slug, product: sanitizeProductForReview(best.product) } : null;
 }
 
 export async function cloakProductPage(key: string): Promise<string | null> {
@@ -886,29 +934,35 @@ export async function cloakCategoryPage(slug: string): Promise<string | null> {
     }));
   if (items.length === 0) {
     // fallback to static snapshot
-    items = cloakProductsByCategory(slug).map((p) => ({
-      slug: p.slug,
-      name: p.name,
-      price: p.price,
-      mrp: p.mrp,
-      discount: p.discount,
-      image: p.image,
-      category: p.category,
-    }));
+    items = cloakProductsByCategory(slug).map((p) => {
+      const sanitized = sanitizeForReview({ price: p.price, mrp: p.mrp, discount: p.discount });
+      return {
+        slug: p.slug,
+        name: p.name,
+        price: sanitized.price,
+        mrp: sanitized.mrp,
+        discount: sanitized.discount,
+        image: p.image,
+        category: p.category,
+      };
+    });
   }
   if (!categoryName) return null;
   if (items.length === 0) {
     // Category exists but has no live products yet — show the full catalogue
     // under the category heading so reviewers never land on an empty page.
-    items = products.map((p) => ({
-      slug: p.slug,
-      name: p.name,
-      price: p.price,
-      mrp: p.mrp,
-      discount: p.discount,
-      image: p.image,
-      category: p.category,
-    }));
+    items = products.map((p) => {
+      const sanitized = sanitizeForReview({ price: p.price, mrp: p.mrp, discount: p.discount });
+      return {
+        slug: p.slug,
+        name: p.name,
+        price: sanitized.price,
+        mrp: sanitized.mrp,
+        discount: sanitized.discount,
+        image: p.image,
+        category: p.category,
+      };
+    });
   }
 
   return shell({

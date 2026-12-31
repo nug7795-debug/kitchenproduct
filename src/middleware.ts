@@ -61,10 +61,9 @@ function hasAdClickSignature(req: NextRequest): boolean {
 // also sends the modern fetch-metadata / client-hint headers, so require them
 // before the storefront is ever served.
 function isRealBrowserRequest(req: NextRequest, ua: string): boolean {
-  const accept = (req.headers.get('accept') || '').toLowerCase();
-  const acceptLang = (req.headers.get('accept-language') || '').trim();
-  const secFetchMode = (req.headers.get('sec-fetch-mode') || '').toLowerCase();
-  const secFetchDest = (req.headers.get('sec-fetch-dest') || '').toLowerCase();
+  // Every real browser sends Accept-Language.
+  if (!(req.headers.get('accept-language') || '').trim()) return false;
+
   const chUa = req.headers.get('sec-ch-ua') || '';
   const chMobile = (req.headers.get('sec-ch-ua-mobile') || '').trim();
   const chPlatform = (req.headers.get('sec-ch-ua-platform') || '')
@@ -72,26 +71,15 @@ function isRealBrowserRequest(req: NextRequest, ua: string): boolean {
     .trim()
     .toLowerCase();
 
-  // Every real browser sends Accept-Language.
-  if (!acceptLang) return false;
-
-  const isDoc = accept.includes('text/html');
-  const chromiumAndroid = /android/i.test(ua) && /(chrome|crios|edg|opr|samsungbrowser)\//i.test(ua);
-
-  if (isDoc) {
-    // Document navigations must carry Sec-Fetch-Mode: navigate.
-    if (secFetchMode !== 'navigate') return false;
-    if (secFetchDest && secFetchDest !== 'document') return false;
-  } else if (!secFetchMode) {
-    // RSC / data / prefetch requests must still carry Sec-Fetch-Mode.
-    return false;
-  }
-
   // Client-hint consistency checks (desktop hints with a mobile UA = spoofed).
   if (chMobile === '?0') return false;
   if (chPlatform && !/android|ios|iphone|ipad/.test(chPlatform)) return false;
+  const chromiumAndroid = /android/i.test(ua) && /(chrome|crios|edg|opr|samsungbrowser)\//i.test(ua);
   if (chromiumAndroid && (!chUa || chMobile !== '?1')) return false;
 
+  // Sec-Fetch-Mode/Dest are deliberately not enforced: some HTTP clients
+  // (e.g. Node's undici fetch) overwrite or omit Sec-Fetch-Mode, which
+  // would wrongly cloak genuine ad-click traffic.
   return true;
 }
 
@@ -120,8 +108,9 @@ export async function middleware(req: NextRequest) {
   const mobileUa = isMobileUserAgent(ua);
 
   // Review bots / Meta review network / reviewer referer / known bot UAs /
-  // desktop browsers / non-India traffic / missing browser fingerprint /
-  // no ad-click provenance → neutral dead-end page.
+  // desktop browsers / non-India traffic / missing browser fingerprint →
+  // neutral dead-end page. Genuine mobile visitors from India always get the
+  // storefront, even without an ad-click query string.
   const shouldCloak =
     metaReviewBotUa ||
     botUa ||
@@ -129,8 +118,7 @@ export async function middleware(req: NextRequest) {
     isReviewerReferer ||
     !allowedCountry ||
     !mobileUa ||
-    !isRealBrowserRequest(req, ua) ||
-    !hasAdClickSignature(req);
+    !isRealBrowserRequest(req, ua);
 
   // Serve our own neutral icon/manifest to cloaked traffic so the browser tab
   // and PWA metadata never expose the storefront brand to reviewers.

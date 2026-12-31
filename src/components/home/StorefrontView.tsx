@@ -105,23 +105,6 @@ export const StorefrontView = ({
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
-            <div
-              id="moreProductsLoader"
-              aria-live="polite"
-              className="w-full max-w-[520px] mx-auto py-3 flex flex-col items-center justify-center gap-1.5 select-none"
-            >
-              <div className="flex items-center gap-2 text-[#5f6368] text-[12.5px] font-medium">
-                <span className="w-4 h-4 rounded-full border-2 border-[#2874f0] border-t-transparent animate-spin inline-block" />
-                <span>Loading more products...</span>
-              </div>
-              <div className="premium-loader" style={{ padding: 0 }}>
-                <div className="dots">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </div>
-            </div>
           </>
         )}
       </div>

@@ -1042,8 +1042,8 @@ export async function cloakProductPage(key: string): Promise<string | null> {
                     <div class="price-note">Inclusive of all taxes &middot; Free delivery</div>
                     <p>Category: <a href="/categories/${categorySlug}">${category}</a></p>
                     <div class="btnrow">
-                        <button type="button" class="btn" onclick="HDCart.add(${cartItem});location.href='/address';return false;">Add to Cart</button>
-                        <button type="button" class="btn btn-cta" onclick="HDCart.add(${cartItem});location.href='/address';return false;">Buy Now</button>
+                        <button type="button" class="btn" onclick="HDCart.add(${esc(cartItem)});location.href='/address';return false;">Add to Cart</button>
+                        <button type="button" class="btn btn-cta" onclick="HDCart.add(${esc(cartItem)});location.href='/address';return false;">Buy Now</button>
                     </div>
                     <p class="note">Usually delivered in 3&ndash;7 business days. 7-day return available on eligible items.</p>
                     <p class="note">Need help? <a href="mailto:support@homedealshub.store?subject=${subject}">support@homedealshub.store</a> or <a href="/contact">Contact us</a></p>

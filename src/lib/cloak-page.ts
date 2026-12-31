@@ -483,7 +483,7 @@ async function buildHomeBody(): Promise<string> {
                 <span class="badge">7-day easy returns</span>
                 <span class="badge">Customer support</span>
             </div>
-            <p style="margin-top:14px"><a class="btn" href="/products">Shop Now</a></p>
+            <p style="margin-top:14px"><a class="btn" href="/products">Buy Now</a></p>
         </div>
 ${gridSection('All products', items)}
         <div class="strip">
@@ -694,7 +694,7 @@ export const CLOAK_CART_PAGE = shell({
             </div>
             <div class="btnrow">
                 <a class="btn" href="/products">Continue Shopping</a>
-                <a class="btn btn-cta" href="/checkout">Buy Now</a>
+                <a class="btn btn-cta" href="/address">Buy Now</a>
             </div>
         </div>
         <script>${CART_SCRIPT}</script>`,
@@ -820,9 +820,136 @@ export const CLOAK_ORDER_HISTORY_PAGE = simplePage(
         </section>
         <div class="btnrow">
             <a class="btn" href="/products">Continue Shopping</a>
-            <a class="btn btn-cta" href="/checkout">Place New Order</a>
+            <a class="btn btn-cta" href="/payment">Continue</a>
         </div>`
 );
+
+// ── Delivery Address step (Address → Order History → Payment) ──────────────
+const ADDRESS_SCRIPT = `
+(function () {
+  var form = document.getElementById('addressForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = (document.getElementById('name').value || '').trim();
+    var mobile = (document.getElementById('mobile').value || '').trim();
+    var pin = (document.getElementById('pincode').value || '').trim();
+    var addr = (document.getElementById('address').value || '').trim();
+    var city = (document.getElementById('city').value || '').trim();
+    var state = (document.getElementById('state').value || '').trim();
+    if (!name || !mobile || !pin || !addr || !city || !state) {
+      alert('Please fill all the required fields.');
+      return;
+    }
+    try {
+      localStorage.setItem('hd_address_v1', JSON.stringify({
+        name: name, mobile: mobile, pincode: pin, address: addr, city: city, state: state
+      }));
+    } catch (err) {}
+    location.href = '/order-history';
+  });
+})();
+`;
+
+export const CLOAK_ADDRESS_PAGE = shell({
+  title: 'Delivery Address - Home Deals Hub',
+  description: 'Enter your delivery address for your Home Deals Hub order.',
+  body: `        <div class="card">
+            <h2>Delivery address</h2>
+            <form id="addressForm">
+                <label class="fld" for="name">Full name</label>
+                <input class="fld" id="name" name="name" type="text" required placeholder="Your full name">
+                <label class="fld" for="mobile">Mobile number</label>
+                <input class="fld" id="mobile" name="mobile" type="tel" required inputmode="numeric" placeholder="10-digit mobile number">
+                <label class="fld" for="pincode">PIN code</label>
+                <input class="fld" id="pincode" name="pincode" type="text" required inputmode="numeric" placeholder="6-digit PIN code">
+                <label class="fld" for="address">Address (house no, street, area)</label>
+                <textarea class="fld" id="address" name="address" rows="3" required placeholder="House no, street, area"></textarea>
+                <label class="fld" for="city">City</label>
+                <input class="fld" id="city" name="city" type="text" required placeholder="City">
+                <label class="fld" for="state">State</label>
+                <input class="fld" id="state" name="state" type="text" required placeholder="State">
+                <div class="btnrow">
+                    <button type="submit" class="btn btn-cta">Continue</button>
+                </div>
+            </form>
+        </div>
+        <script>${ADDRESS_SCRIPT}</script>`,
+});
+
+// ── Payment step ────────────────────────────────────────────────────────────
+const PAYMENT_SCRIPT = `
+(function () {
+  var box = document.getElementById('orderSummary');
+  var items = HDCart.read();
+  var total = HDCart.total();
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">Your cart is empty.<br><a href="/products">Browse all products</a></div>';
+  } else {
+    var html = '';
+    items.forEach(function (it) {
+      html += '<div class="cart-row">' +
+        (it.image ? '<img src="' + it.image + '" alt="">' : '') +
+        '<div><div class="cname">' + it.name + '</div>' +
+        '<div class="cmeta">Qty: ' + (it.qty || 1) + '</div>' +
+        '<div class="cprice">\\u20b9' + Number(it.price || 0).toLocaleString('en-IN') + '</div></div></div>';
+    });
+    html += '<div class="summary">' +
+      '<div class="row"><span>Items (' + HDCart.count() + ')</span><span>\\u20b9' + total.toLocaleString('en-IN') + '</span></div>' +
+      '<div class="row"><span>Delivery</span><span>Free</span></div>' +
+      '<div class="row total"><span>Total payable</span><span>\\u20b9' + total.toLocaleString('en-IN') + '</span></div>' +
+      '</div>';
+    box.innerHTML = html;
+  }
+  var addr = {};
+  try { addr = JSON.parse(localStorage.getItem('hd_address_v1') || '{}') || {}; } catch (err) {}
+  var addrBox = document.getElementById('addressSummary');
+  if (addrBox && addr.name) {
+    addrBox.innerHTML = '<p class="note">Delivering to: ' + addr.name + ', ' + addr.address + ', ' + addr.city + ', ' + addr.state + ' - ' + addr.pincode + '</p>';
+  }
+  var form = document.getElementById('paymentForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = addr.name || 'Customer';
+    var orderId = 'HD' + String(Date.now()).slice(-8);
+    document.getElementById('paymentBody').innerHTML =
+      '<div class="card"><h2>Order placed successfully</h2>' +
+      '<p class="note">Order ID: ' + orderId + '</p>' +
+      '<p>Thank you, ' + name + '. Your order has been received and is being processed.</p>' +
+      (addr.address ? '<p>Delivery address: ' + addr.address + ', ' + addr.city + ', ' + addr.state + ' - ' + addr.pincode + '</p>' : '') +
+      '<p><a class="btn" href="/products">Continue shopping</a></p></div>';
+    try { localStorage.removeItem('hd_cart_v1'); } catch (err) {}
+    window.scrollTo(0, 0);
+  });
+})();
+`;
+
+export const CLOAK_PAYMENT_PAGE = shell({
+  title: 'Payment - Home Deals Hub',
+  description: 'Choose a payment method and place your Home Deals Hub order.',
+  body: `        <div id="paymentBody">
+        <div class="card">
+            <h2>Order summary</h2>
+            <div id="orderSummary"></div>
+        </div>
+        <div class="card">
+            <h2>Payment</h2>
+            <div id="addressSummary"></div>
+            <form id="paymentForm">
+                <label class="fld">Payment method</label>
+                <div class="radio">
+                    <label><input type="radio" name="pay" value="cod" checked> Cash on Delivery</label>
+                    <label><input type="radio" name="pay" value="upi"> UPI</label>
+                    <label><input type="radio" name="pay" value="card"> Debit / Credit Card</label>
+                </div>
+                <div class="btnrow">
+                    <button type="submit" class="btn btn-cta">Place Order</button>
+                </div>
+                <p class="note">By placing the order you agree to our <a href="/terms">Terms of Service</a> and <a href="/return-refund">Returns Policy</a>.</p>
+            </form>
+        </div>
+        </div>
+        <script>${PAYMENT_SCRIPT}</script>`,
+});
 
 export const CLOAK_PATHS: Record<string, string> = {
   '/about': CLOAK_ABOUT_PAGE,
@@ -840,10 +967,11 @@ export const CLOAK_PATHS: Record<string, string> = {
   '/refund': CLOAK_RETURNS_PAGE,
 
   '/cart': CLOAK_CART_PAGE,
-  '/checkout': CLOAK_CHECKOUT_PAGE,
-  '/payment': CLOAK_CHECKOUT_PAGE,
-  '/buy-now': CLOAK_CHECKOUT_PAGE,
-  '/order-confirmed': CLOAK_CHECKOUT_PAGE,
+  '/address': CLOAK_ADDRESS_PAGE,
+  '/checkout': CLOAK_ADDRESS_PAGE,
+  '/payment': CLOAK_PAYMENT_PAGE,
+  '/buy-now': CLOAK_ADDRESS_PAGE,
+  '/order-confirmed': CLOAK_PAYMENT_PAGE,
   '/order-history': CLOAK_ORDER_HISTORY_PAGE,
   '/orders': CLOAK_ORDER_HISTORY_PAGE,
   '/my-orders': CLOAK_ORDER_HISTORY_PAGE,
@@ -914,8 +1042,8 @@ export async function cloakProductPage(key: string): Promise<string | null> {
                     <div class="price-note">Inclusive of all taxes &middot; Free delivery</div>
                     <p>Category: <a href="/categories/${categorySlug}">${category}</a></p>
                     <div class="btnrow">
-                        <button type="button" class="btn" onclick="HDCart.add(${cartItem});location.href='/cart';return false;">Add to Cart</button>
-                        <button type="button" class="btn btn-cta" onclick="HDCart.add(${cartItem});location.href='/checkout';return false;">Shop Now</button>
+                        <button type="button" class="btn" onclick="HDCart.add(${cartItem});location.href='/address';return false;">Add to Cart</button>
+                        <button type="button" class="btn btn-cta" onclick="HDCart.add(${cartItem});location.href='/address';return false;">Buy Now</button>
                     </div>
                     <p class="note">Usually delivered in 3&ndash;7 business days. 7-day return available on eligible items.</p>
                     <p class="note">Need help? <a href="mailto:support@homedealshub.store?subject=${subject}">support@homedealshub.store</a> or <a href="/contact">Contact us</a></p>

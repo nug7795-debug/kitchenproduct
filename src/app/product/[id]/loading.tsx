@@ -41,36 +41,26 @@ export function ProductPreloaderShell() {
           </div>
         </div>
 
-        {/* Placeholder Banner Carousel */}
-        <div className="bg-white pt-5 pb-4 px-2 border-b border-slate-100 flex items-center justify-center">
-          <img
-            src="/uploads/product_ready_placeholder.webp"
-            alt="Loading"
-            className="w-full h-[310px] object-contain bg-white"
-          />
+        {/* Clean Skeleton Image Box (No Big Shopping Days banner) */}
+        <div className="bg-white pt-5 pb-4 px-3 border-b border-slate-100 flex items-center justify-center">
+          <div className="w-full h-[310px] bg-slate-100 animate-pulse rounded-lg" />
         </div>
 
-        {/* Placeholder Title & Price Block */}
-        <div className="p-3 bg-white mt-1">
-          <div className="text-[16px] font-normal text-[#212121] mb-2">Loading...</div>
-          <div className="flex items-center">
-            <div className="inline-flex items-center gap-1 bg-[#26a541] px-1.5 py-0.5 rounded text-white text-[12px] font-bold">
-              <span>4.5</span>
-              <span className="text-[10px]">★</span>
-            </div>
+        {/* Clean Skeleton Title & Price Block */}
+        <div className="p-3.5 bg-white mt-1 space-y-3">
+          <div className="h-4 w-3/4 bg-slate-100 animate-pulse rounded" />
+          <div className="h-4 w-1/2 bg-slate-100 animate-pulse rounded" />
+          <div className="flex items-center gap-2 pt-1">
+            <div className="h-5 w-12 bg-slate-100 animate-pulse rounded" />
+            <div className="h-5 w-20 bg-slate-100 animate-pulse rounded" />
             <img src="/fa_62673a.png" alt="Assured" className="h-[21px] ml-auto w-auto object-contain inline-block shrink-0" />
           </div>
-          <div className="flex items-center my-2 gap-2">
-            <span className="text-[#388e3c] font-bold text-[16px]">0% off</span>
-            <span className="text-[#878787] line-through text-[16px]">000</span>
-            <span className="text-[24px] font-bold text-[#212121]">00</span>
+          <div className="flex items-center gap-2 pt-1">
+            <div className="h-6 w-14 bg-slate-100 animate-pulse rounded" />
+            <div className="h-5 w-14 bg-slate-100 animate-pulse rounded" />
+            <div className="h-7 w-20 bg-slate-200 animate-pulse rounded" />
           </div>
-          <p className="text-[14px] mb-1 text-[#212121]">
-            + <del className="text-slate-400">₹99</del> Secured Packaging Free
-          </p>
-          <p className="text-[13px] font-medium text-[#212121]">
-            Free delivery by <span className="font-bold">2 Days</span>
-          </p>
+          <div className="h-3.5 w-48 bg-slate-100 animate-pulse rounded" />
         </div>
       </div>
 

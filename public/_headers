@@ -1,0 +1,20 @@
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/banners/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/uploads/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/fk_logo.jpg
+  Cache-Control: public, max-age=2592000
+
+/kitchen_logo.png
+  Cache-Control: public, max-age=2592000
+
+/fa_62673a.png
+  Cache-Control: public, max-age=2592000
+
+/favicon.ico
+  Cache-Control: public, max-age=604800

@@ -26,8 +26,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797052728598-tyjrw8n",
       "/api/media/1797052732071-zouae1h"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Appliances",
+    "categorySlug": "appliances"
   },
   "luxury-womens-watch---elegant-gift-for-her-": {
     "id": "95ea6c06-9983-410a-aafb-bb7500e69957",
@@ -42,8 +42,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797054803508-9heku3k",
       "/api/media/1797054806533-l4blxva"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Fashion",
+    "categorySlug": "fashion"
   },
   "safari-pentagon-pro-8-wheels-set-of-3-trolley-bags": {
     "id": "47ebe97b-0b5c-4b16-833f-b8f25c3a3b0d",
@@ -90,8 +90,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797089047870-7sswk65",
       "/api/media/1797089082743-rhw99my"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "nivea-essentially-enriched-body-lotion-for-very-dry-skin-with-hyaluronic-acid-almond-oil-and-deep-nourishing-serum-72-hour-body-moisturizer-pack-of-2": {
     "id": "df265aea-d840-43bf-aadf-0f994f6998b2",
@@ -106,8 +106,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797055488227-jn8flm8",
       "/api/media/1797055491053-pie14we"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Grocery",
+    "categorySlug": "grocery"
   },
   "marshall-bromley-750-portable-bluetooth-party-speaker-with-loud-stereo-sound-deep-bass--treble-control-mic--instrument-inputs": {
     "id": "ca2f102f-e8ba-48e4-9547-fe95a4e83131",
@@ -138,8 +138,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797055706343-8i5t92v",
       "/api/media/1797055707634-oosca7r"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Grocery",
+    "categorySlug": "grocery"
   },
   "partybox-130-portable-party-speaker-with-200w-pro-sound": {
     "id": "649ee890-eab3-4c4c-8235-6b864794363d",
@@ -201,8 +201,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797060462012-zb7jiew",
       "/api/media/1797060462861-t8zlhz9"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Appliances",
+    "categorySlug": "appliances"
   },
   "edifier-portable-bluetooth-speaker": {
     "id": "6e83f948-ab95-4bd0-bbac-4208abbb6ccb",
@@ -233,8 +233,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797054608810-eb00fjs",
       "/api/media/1797054611605-90lacse"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Appliances",
+    "categorySlug": "appliances"
   },
   "orange-baybee-r7-baby-electric-bike-for-kids-with-led-lights--music-1-3-years": {
     "id": "a59c90ec-9992-4325-abe9-c204c75018f2",
@@ -281,8 +281,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797040005723-fd1mmme",
       "/api/media/1797040023023-dd50a4l"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "zebronics-sound-feast-450-upto-5hrs-playback-dual-drivers": {
     "id": "4af4bfda-a3ef-4973-b28b-b2627bf7d9c5",
@@ -595,8 +595,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797053275576-ei1j1ab",
       "/api/media/1797053276381-1i0w4y7"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "women-three-hand-gold-tone-stainless-steel-watch-set": {
     "id": "d6bbef2b-9dd6-4bec-8e48-eab65695a0e6",
@@ -611,8 +611,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797146755537-i0ml83f",
       "/api/media/1797146756366-x9l8ppc"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Fashion",
+    "categorySlug": "fashion"
   },
   "jbl-go-4-ultra-portable-wireless-bluetooth-speaker": {
     "id": "6e20af38-3b13-4ace-a268-c86bb7ea3764",
@@ -627,8 +627,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1798545704466-b53ptq0",
       "/api/media/1798545706368-h8orenl"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "jarviz-luggage--rideable-with-fast-speed-with-33l-capacity-travel-smarter-lighter-and-easier": {
     "id": "2e203735-3ece-4b5f-acc1-ed182913e206",
@@ -707,8 +707,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1798603433137-g1upo8d",
       "/api/media/1798603434188-29ilcl9"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "5pcs-cookware-set-3l-pressure-cooker--20cm-deep-kadai--20cm-frypan--14cm-milkpan--18cm-tope-with-lid": {
     "id": "0ff6d027-396e-476f-bcfd-ee9da1ddc140",
@@ -723,8 +723,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797057384267-q8cqrl8",
       "/api/media/1797057388113-vxcvxz6"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Kitchen",
+    "categorySlug": "kitchen"
   },
   "partybox-520-400w-bluetooth-party-speaker": {
     "id": "2346a3e1-8ca9-43b0-bf10-0f73209beda7",
@@ -768,8 +768,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
     "images": [
       "/api/media/1797059280864-9nkxfca"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Furniture",
+    "categorySlug": "furniture"
   },
   "boat-x-harry-potter-rockerz-pro": {
     "id": "1abbd8ff-f98f-4f0c-8306-e64a9be89bf0",
@@ -830,8 +830,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797041854827-r5tpeq0",
       "/api/media/1797041855998-8eatg2v"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "havelock-trolley-bag-": {
     "id": "91bb1f2b-e559-496c-b9a0-a800c0347de8",
@@ -862,8 +862,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797005668121-3omihl2",
       "/api/media/1797005674526-x6pzj24"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Mobiles",
+    "categorySlug": "mobiles"
   },
   "sony-ear-bt-earbuds-with-up-to-22h-battery-ambient-sound-mode-yellow": {
     "id": "89bcfa33-7b2b-4b30-84e9-336afe3c49a0",
@@ -878,8 +878,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797057152804-2l5ds4i",
       "/api/media/1797057153827-1qsd47b"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "xiaomipower-bank-4i-20000mah-33w-super-fast-charging": {
     "id": "0df21fd4-c266-4725-aea7-e324c0b24982",
@@ -894,8 +894,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797041631320-wss1wyj",
       "/api/media/1797041638355-4hauz58"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Mobiles",
+    "categorySlug": "mobiles"
   },
   "baby-cycle-for-kids-age-1-5-years": {
     "id": "b3e1cef5-df00-4705-9a79-d60ac311e3f6",
@@ -926,8 +926,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797039511326-p4q3e8j",
       "/api/media/1797039518249-nslwd28"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Electronics",
+    "categorySlug": "electronics"
   },
   "guess-men-tone-watch": {
     "id": "2668b5a6-d895-4d60-b490-387924f4138d",
@@ -942,8 +942,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797064385907-xeeew09",
       "/api/media/1797064387096-esacltr"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Fashion",
+    "categorySlug": "fashion"
   },
   "lorenzo-hard-top-trolley-luggage--htl172173174": {
     "id": "7fdd6afc-309f-4920-a24d-d268399d45d4",
@@ -990,8 +990,8 @@ export const CLOAK_PRODUCTS: Record<string, CloakProduct> = {
       "/api/media/1797040767630-22akv62",
       "/api/media/1797040778091-2v3d0qc"
     ],
-    "category": "Home",
-    "categorySlug": "home"
+    "category": "Furniture",
+    "categorySlug": "furniture"
   }
 };
 
@@ -1061,7 +1061,14 @@ export const CLOAK_PRODUCT_IDS: Record<string, string> = {
 };
 
 export const CLOAK_CATEGORIES: Record<string, string> = {
+  "appliances": "Appliances",
+  "electronics": "Electronics",
+  "fashion": "Fashion",
+  "furniture": "Furniture",
+  "grocery": "Grocery",
   "home": "Home",
+  "kitchen": "Kitchen",
+  "mobiles": "Mobiles",
   "travel": "Travel"
 };
 

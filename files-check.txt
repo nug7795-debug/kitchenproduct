@@ -1,0 +1,1 @@
+﻿C:\Users\USER\.vscode\extensions\ms-vscode.powershell-2025.4.0\examples\Assets\script.js

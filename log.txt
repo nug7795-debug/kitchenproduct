@@ -1,0 +1,1 @@
+﻿ba32116 feat: mobile India ad-click direct storefront entry (no gate page); desktop/reviewers stay cloaked

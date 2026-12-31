@@ -1,0 +1,5 @@
+﻿both.html: False
+index.html: True
+script.js: False
+style.css: False
+phrase.html: False

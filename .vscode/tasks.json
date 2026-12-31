@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "tasks": [
+    {
+      "label": "Next.js Dev Server",
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Next.js Build",
+      "type": "npm",
+      "script": "build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "ESLint",
+      "type": "npm",
+      "script": "lint",
+      "problemMatcher": ["$eslint-stylish"]
+    },
+    {
+      "label": "TypeScript Type Check",
+      "type": "shell",
+      "command": "npx tsc --noEmit",
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "Cloudflare Build (OpenNext)",
+      "type": "npm",
+      "script": "build:cf",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloudflare Preview",
+      "type": "npm",
+      "script": "preview:cf",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

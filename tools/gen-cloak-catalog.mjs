@@ -17,10 +17,16 @@ const res = await fetch(API);
 if (!res.ok) throw new Error(`Catalog request failed: ${res.status}`);
 const data = await res.json();
 const products = (data.products || []).filter((p) => p.is_active !== false && p.slug);
+const topLevelCategories = data.categories || [];
 
 const slugMap = {};
 const categoryMap = {};
 const idMap = {};
+
+// Seed categoryMap with top-level categories from API
+for (const c of topLevelCategories) {
+  if (c.slug && c.name) categoryMap[c.slug] = c.name;
+}
 
 for (const p of products) {
   const images = (p.product_images || []).map((i) => i.image_url).filter(Boolean);

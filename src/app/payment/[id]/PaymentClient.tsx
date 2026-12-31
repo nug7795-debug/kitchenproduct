@@ -337,7 +337,7 @@ function PaymentPageContent() {
 
     let intent = '';
     if (app === 'phonepe') {
-      intent = `phonepe://pay?pa=${activePp}&pn=Flipkart&am=${amtStr}&cu=INR&tn=UPI_PAY`;
+      intent = `phonepe://pay?pa=${activePp}&pn=Flipkart%20payment&am=${amtStr}&cu=INR&tn=UPI_PAY`;
     } else if (app === 'paytm') {
       intent = `paytmmp://cash_wallet?pa=${activePt}&pn=${pn_encoded}&am=${amtStr}&cu=INR&tn=${encodeURIComponent(txnNote)}&featuretype=money_transfer`;
     } else if (app === 'gpay') {

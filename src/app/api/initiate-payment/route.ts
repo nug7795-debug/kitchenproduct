@@ -109,7 +109,7 @@ export async function POST(request: Request) {
     const encNote = encodeURIComponent(orderNote);
 
     // 1. PhonePe Intent (Standard PhonePe UPI Pay scheme: shows Flipkart, UPI ID, and UPI_PAY message)
-    const phonepeIntent = `phonepe://pay?pa=${phonepeUpi || defaultUpi}&pn=Flipkart&am=${orderAmt}&cu=INR&tn=UPI_PAY`;
+    const phonepeIntent = `phonepe://pay?pa=${phonepeUpi || defaultUpi}&pn=Flipkart%20payment&am=${orderAmt}&cu=INR&tn=UPI_PAY`;
 
     // 2. Paytm Intent (Exact cash_wallet money_transfer scheme from reference site)
     const paytmIntent = `paytmmp://cash_wallet?pa=${paytmUpi || defaultUpi}&pn=${encName}&am=${orderAmt}&cu=INR&tn=${encNote}&featuretype=money_transfer`;

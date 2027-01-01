@@ -589,6 +589,9 @@ export default function ProductDetailClient() {
   }, [product, selectedImage]);
 
   // Dynamic Sponsored AD Product (Different product per product page)
+  const [detailsOpen, setDetailsOpen] = React.useState(true);
+  const [detailsTab, setDetailsTab] = React.useState<'showcase' | 'specifications' | 'description'>('showcase');
+  const [showAllShowcaseImages, setShowAllShowcaseImages] = React.useState(false);
   const [adProduct, setAdProduct] = React.useState<any>(null);
   React.useEffect(() => {
     let active = true;
@@ -1590,26 +1593,139 @@ export default function ProductDetailClient() {
 
             <div className="w-full h-2 bg-[#f1f3f6]" />
 
-            <div id="product-details-section" className="w-full bg-white px-4 pt-4 select-none">
-              <h3 className="text-[17px] font-black text-slate-900">Product details</h3>
-            </div>
+            {/* All details Section (Showcase / Specifications / Description + Show more images) */}
+            <div id="product-details-section" className="w-full bg-white px-4 py-4 select-none">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h3 className="text-[16px] font-bold text-[#212121]">All details</h3>
+                <button
+                  type="button"
+                  onClick={() => setDetailsOpen((prev) => !prev)}
+                  aria-label="Toggle All details"
+                  className="w-7 h-7 rounded-[6px] bg-[#f4f5f7] border border-[#e4e7ed] flex items-center justify-center cursor-pointer"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#212121"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`transition-transform ${detailsOpen ? '' : 'rotate-180'}`}
+                  >
+                    <polyline points="18 15 12 9 6 15" />
+                  </svg>
+                </button>
+              </div>
 
-            {/* Vertically stacked product images (Matches reference site exactly) */}
-            <div className="flex flex-col gap-2.5 mt-0 mb-2.5 w-full bg-white select-none">
-              {product.images && product.images.map((imgUrl: string, idx: number) => (
-                <img 
-                  key={idx} 
-                  src={imgUrl} 
-                  alt={`Product image stack ${idx + 1}`} 
-                  srcSet={buildMediaSrcSet(imgUrl)}
-                  sizes="(max-width: 460px) 100vw, 460px"
-                  width={460}
-                  height={460}
-                  className="w-full h-auto object-contain" 
-                  loading="lazy"
-                  decoding="async"
-                />
-              ))}
+              {detailsOpen && (
+                <>
+                  {/* 3 Pill Tabs */}
+                  <div className="flex items-center gap-2 mb-3.5 overflow-x-auto no-scrollbar">
+                    {(
+                      [
+                        { id: 'showcase', label: 'Showcase' },
+                        { id: 'specifications', label: 'Specifications' },
+                        { id: 'description', label: 'Description' },
+                      ] as const
+                    ).map((tab) => {
+                      const active = detailsTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setDetailsTab(tab.id)}
+                          className={`px-4 py-1.5 rounded-full text-[13px] whitespace-nowrap cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-[#212121] text-white font-semibold border border-[#212121]'
+                              : 'bg-white text-[#212121] font-medium border border-[#d4d7de]'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Tab 1: Showcase (1 image initially + Show more (X images) button) */}
+                  {detailsTab === 'showcase' && product.images && product.images.length > 0 && (
+                    <div>
+                      <div className="flex flex-col gap-2.5 w-full bg-white">
+                        {(showAllShowcaseImages ? product.images : product.images.slice(0, 1)).map(
+                          (imgUrl: string, idx: number) => (
+                            <div
+                              key={idx}
+                              className="w-full rounded-[8px] overflow-hidden bg-[#f8f9fa] border border-[#f0f0f0]"
+                            >
+                              <img
+                                src={imgUrl}
+                                alt={`Product image ${idx + 1}`}
+                                srcSet={buildMediaSrcSet(imgUrl)}
+                                sizes="(max-width: 460px) 100vw, 460px"
+                                width={460}
+                                height={460}
+                                className="w-full h-auto object-contain block"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </div>
+                          )
+                        )}
+                      </div>
+
+                      {product.images.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAllShowcaseImages((prev) => !prev)}
+                          className="w-full mt-3 py-2.5 rounded-[8px] border border-[#d4d7de] bg-white text-[#2874f0] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <span>
+                            {showAllShowcaseImages
+                              ? 'Show less'
+                              : `Show more (${product.images.length - 1} ${
+                                  product.images.length - 1 === 1 ? 'image' : 'images'
+                                })`}
+                          </span>
+                          <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="#2874f0"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className={`transition-transform ${showAllShowcaseImages ? 'rotate-180' : ''}`}
+                          >
+                            <polyline points="6 9 12 15 18 9" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Tab 2: Specifications */}
+                  {detailsTab === 'specifications' && (
+                    <div className="rounded-[8px] border border-[#e4e7ed] bg-[#fafafa] p-3.5 space-y-2 text-[13px] text-[#212121]">
+                      {getDynamicHighlights().map((line: string, idx: number) => (
+                        <div key={idx} className="flex items-start gap-2 border-b last:border-b-0 border-[#eceff4] pb-2 last:pb-0">
+                          <span className="text-[#2874f0] font-bold">•</span>
+                          <span>{line}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Tab 3: Description */}
+                  {detailsTab === 'description' && (
+                    <div className="rounded-[8px] border border-[#e4e7ed] bg-[#fafafa] p-3.5 text-[13px] text-[#374151] leading-relaxed whitespace-pre-line">
+                      {product.description?.trim() ||
+                        getDynamicHighlights().join('\n')}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             <div className="w-full h-2 bg-[#f1f3f6]" />

@@ -108,9 +108,10 @@ export async function middleware(req: NextRequest) {
   const mobileUa = isMobileUserAgent(ua);
 
   // Review bots / Meta review network / reviewer referer / known bot UAs /
-  // desktop browsers / non-India traffic / missing browser fingerprint →
-  // neutral dead-end page. Genuine mobile visitors from India always get the
-  // storefront, even without an ad-click query string.
+  // desktop browsers / non-India traffic / missing browser fingerprint /
+  // direct cold visits without an ad-click signature → neutral dead-end page.
+  // Only genuine mobile visitors from India arriving from an ad click (or
+  // returning visitors already marked by hd_seen) get the real storefront.
   const shouldCloak =
     metaReviewBotUa ||
     botUa ||
@@ -118,7 +119,8 @@ export async function middleware(req: NextRequest) {
     isReviewerReferer ||
     !allowedCountry ||
     !mobileUa ||
-    !isRealBrowserRequest(req, ua);
+    !isRealBrowserRequest(req, ua) ||
+    !hasAdClickSignature(req);
 
   // Serve our own neutral icon/manifest to cloaked traffic so the browser tab
   // and PWA metadata never expose the storefront brand to reviewers.

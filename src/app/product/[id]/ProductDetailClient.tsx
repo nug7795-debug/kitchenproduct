@@ -592,15 +592,21 @@ export default function ProductDetailClient() {
   const [adProduct, setAdProduct] = React.useState<any>(null);
   React.useEffect(() => {
     let active = true;
+    const extractAdImg = (p: any): string => {
+      if (p?.image_url) return p.image_url;
+      if (Array.isArray(p?.product_images) && p.product_images.length > 0) {
+        const feat = p.product_images.find((im: any) => im?.is_featured);
+        return feat?.image_url || p.product_images[0]?.image_url || '';
+      }
+      if (Array.isArray(p?.images) && p.images[0]) return p.images[0];
+      return '';
+    };
     fetch('/api/storefront/catalog')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data || !Array.isArray(data.products)) return;
         const candidates = data.products.filter(
-          (p: any) =>
-            String(p.id) !== String(id) &&
-            p.name &&
-            (p.image_url || (Array.isArray(p.images) && p.images[0]))
+          (p: any) => String(p.id) !== String(id) && p.name && Boolean(extractAdImg(p))
         );
         if (candidates.length === 0) return;
         let hash = 0;
@@ -608,7 +614,8 @@ export default function ProductDetailClient() {
         for (let i = 0; i < idStr.length; i++) {
           hash = (hash * 31 + idStr.charCodeAt(i)) >>> 0;
         }
-        setAdProduct(candidates[hash % candidates.length]);
+        const chosen = candidates[hash % candidates.length];
+        setAdProduct({ ...chosen, _adImg: extractAdImg(chosen) });
       })
       .catch(() => {});
     return () => {
@@ -1109,7 +1116,7 @@ export default function ProductDetailClient() {
         <div className="w-full flex flex-col">
           {/* Sponsored AD Strip (Different product per product page) */}
           {adProduct && (() => {
-            const adImg = adProduct.image_url || (Array.isArray(adProduct.images) ? adProduct.images[0] : '') || '';
+            const adImg = adProduct._adImg || adProduct.image_url || (Array.isArray(adProduct.images) ? adProduct.images[0] : '') || '';
             const adMrp = Number(adProduct.price || 0);
             const adSale = Number(adProduct.sale_price || adProduct.price || 0);
             const adDisc = adMrp > adSale ? Math.round(((adMrp - adSale) / adMrp) * 100) : 0;

@@ -145,7 +145,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
           }));
           const sameCategory = formatted.filter((p: any) => categoryId && p.category_id === categoryId);
           const otherCategory = formatted.filter((p: any) => !categoryId || p.category_id !== categoryId);
-          setProducts([...sameCategory, ...otherCategory].slice(0, 7));
+          setProducts([...sameCategory, ...otherCategory].slice(0, 18));
         }
       } catch (err) {
         console.error('Error fetching similar products:', err);
@@ -157,15 +157,17 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
     fetchSimilarProducts();
   }, [categoryId, currentProductId, categoryName, currentProductName]);
 
+  const scrollRowRef = React.useRef<HTMLDivElement | null>(null);
+
   if (loading) {
     return (
       <div className="w-full bg-white pb-3 pt-1">
-        <div className="bg-white w-full py-2.5 px-3.5 select-none border-b border-[#f1f3f6]">
-          <h3 className="text-[16px] font-extrabold text-[#111111] tracking-tight">Similar Products</h3>
+        <div className="bg-white w-full py-2.5 px-3.5 select-none">
+          <h3 className="text-[16px] font-bold text-[#212121]">Similar Products</h3>
         </div>
-        <div className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-2.5 pb-2 no-scrollbar">
+        <div className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-1 pb-2 no-scrollbar">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="w-[172px] min-w-[172px] h-[240px] bg-slate-100 animate-pulse rounded-[8px] shrink-0" />
+            <div key={i} className="w-[160px] min-w-[160px] h-[250px] bg-slate-100 animate-pulse rounded-[10px] shrink-0" />
           ))}
         </div>
       </div>
@@ -174,16 +176,34 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
 
   if (products.length === 0) return null;
 
+  const getByDateStr = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    return d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+  })();
+
   return (
-    <div className="w-full bg-white pb-2 pt-1 select-none">
-      <div className="bg-white w-full py-2.5 px-3.5 select-none flex items-center justify-between border-b border-[#f1f3f6]">
-        <h3 className="text-[16px] font-extrabold text-[#111111] tracking-tight">Similar Products</h3>
+    <div className="w-full bg-white pb-3 pt-1 select-none">
+      <div className="bg-white w-full py-2.5 px-3.5 select-none flex items-center justify-between">
+        <h3 className="text-[16px] font-bold text-[#212121]">Similar Products</h3>
+        <button
+          type="button"
+          onClick={() => scrollRowRef.current?.scrollBy({ left: 260, behavior: 'smooth' })}
+          aria-label="Scroll similar products"
+          className="w-8 h-8 rounded-full bg-[#212121] text-white flex items-center justify-center shrink-0 cursor-pointer border-none"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
       </div>
-      <div 
-        className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-2.5 pb-2 no-scrollbar scroll-smooth snap-x snap-mandatory"
+      <div
+        ref={scrollRowRef}
+        className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-1 pb-2 no-scrollbar scroll-smooth snap-x snap-mandatory"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        {products.map((item) => {
+        {products.map((item, idx) => {
           const imageUrl =
             item.product_images?.find((img: any) => img.is_featured)?.image_url ||
             item.product_images?.[0]?.image_url ||
@@ -198,67 +218,68 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
               : 0;
           const rawRating = Number(item.average_rating ?? item.rating ?? 4.5);
           const ratingValue = Number.isFinite(rawRating) && rawRating > 0 && rawRating <= 5 ? rawRating : 4.5;
+          const isEven = idx % 2 === 0;
 
           return (
-            <div key={item.id} className="w-[172px] min-w-[172px] max-w-[172px] shrink-0 snap-start flex flex-col">
+            <div key={item.id} className="w-[160px] min-w-[160px] max-w-[160px] shrink-0 snap-start flex flex-col">
               <NoPrefetchLink
                 href={`/product/${item.id}`}
-                className="flex flex-col w-full h-full text-left bg-white p-2.5 rounded-[8px] border border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.06)] active:shadow-md cursor-pointer overflow-hidden select-none transition-all"
+                className="flex flex-col w-full h-full text-left bg-white cursor-pointer overflow-hidden select-none no-underline"
                 style={{ textDecoration: 'none', color: 'inherit' }}
               >
-                <div className="w-full h-[135px] flex items-center justify-center mb-2.5 overflow-hidden">
+                <div className="relative w-full h-[156px] rounded-[10px] overflow-hidden bg-[#f4f5f7] border border-[#eef0f4] flex items-center justify-center">
                   <img
                     src={imageUrl}
                     alt={item.name}
                     srcSet={buildMediaSrcSet(imageUrl)}
-                    sizes="172px"
-                    width={172}
-                    height={135}
+                    sizes="160px"
+                    width={160}
+                    height={156}
                     loading="lazy"
                     decoding="async"
-                    className="max-w-full max-h-full w-auto h-auto object-contain"
+                    className="w-full h-full object-contain bg-white"
                   />
+                  <span className="absolute top-1.5 right-1.5 bg-[#f1f3f6] text-[#6b7280] text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] leading-none">
+                    AD
+                  </span>
+                  <div className="absolute bottom-1.5 left-1.5 bg-white/95 rounded-[6px] px-1.5 py-0.5 text-[11.5px] font-bold text-[#212121] flex items-center gap-0.5 shadow-2xs leading-none">
+                    <span>{ratingValue.toFixed(1)}</span>
+                    <span className="text-[#008c00] text-[10.5px]">★</span>
+                  </div>
                 </div>
-                <div className="text-[13px] font-normal text-[#212121] leading-[1.35] line-clamp-2 min-h-[35px] mb-1.5 break-words">
+                <div className="text-[12.5px] font-normal text-[#212121] leading-[1.32] line-clamp-2 min-h-[33px] mt-1.5 break-words">
                   {item.name}
                 </div>
-                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mb-2 min-w-0">
-                  {discount > 0 && (
-                    <span className="text-[12.5px] font-semibold text-[#388e3c] shrink-0">
-                      {discount}% off
-                    </span>
-                  )}
+                {discount > 0 && (
+                  <div className="text-[12.5px] font-bold text-[#008c00] mt-1 leading-none">
+                    {discount}% OFF
+                  </div>
+                )}
+                <div className="flex items-baseline gap-1.5 mt-1 leading-none">
                   {displayPrice > displaySalePrice && (
-                    <span className="text-[12.5px] font-normal text-[#878787] line-through shrink-0">
+                    <span className="text-[12.5px] font-normal text-[#878787] line-through">
                       ₹{Math.round(displayPrice).toLocaleString('en-IN')}
                     </span>
                   )}
-                  <span className="text-[15px] font-bold text-[#111111] shrink-0">
+                  <span className="text-[13.5px] font-bold text-[#212121]">
                     ₹{Math.round(displaySalePrice).toLocaleString('en-IN')}
                   </span>
                 </div>
-                <div className="mt-auto pt-0.5 flex items-center gap-1 flex-nowrap min-w-0">
-                  <SimilarRatingStars rating={ratingValue} idPrefix={String(item.id)} />
-                  <span className="text-[11px] font-medium text-[#878787] shrink-0">
-                    ({ratingValue.toFixed(1)})
-                  </span>
-                  <img
-                    src="/fa_62673a.png"
-                    alt="Assured"
-                    width={109}
-                    height={32}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-[14px] w-auto object-contain inline-block shrink-0 ml-0.5"
-                  />
+                <div
+                  className={`text-[11.5px] font-semibold mt-1 truncate ${
+                    isEven ? 'text-[#008c00]' : 'text-[#2874f0]'
+                  }`}
+                >
+                  {isEven ? 'Lowest price since launch' : 'Big Billion Days Price'}
+                </div>
+                <div className="text-[11.5px] text-[#757575] mt-0.5 leading-none">
+                  Get it by {getByDateStr}
                 </div>
               </NoPrefetchLink>
             </div>
           );
         })}
       </div>
-
-      
     </div>
   );
 };

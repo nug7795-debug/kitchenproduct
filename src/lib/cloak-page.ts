@@ -277,7 +277,7 @@ function productCards(items: CloakCardItem[]): string {
       (p) => `<a class="pcard" href="/product/${p.slug}">
                 ${p.image ? `<img src="${p.image}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ''}
                 <div class="pname">${esc(p.name)}</div>
-                <div class="pdeal">${esc(p.category)}</div>
+                <div class="pdeal">${esc(p.category.trim().toLowerCase() === "home" ? "For You" : p.category)}</div>
                 ${priceLine(p)}
             </a>`
     )

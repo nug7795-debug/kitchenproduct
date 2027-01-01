@@ -222,7 +222,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
 
           return (
             <div key={item.id} className="w-[160px] min-w-[160px] max-w-[160px] shrink-0 flex flex-col">
-              <NoPrefetchLink
+              <a
                 href={`/product/${item.id}`}
                 onClick={() => {
                   try {
@@ -287,7 +287,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
                 <div className="text-[11.5px] text-[#757575] mt-0.5 leading-none">
                   Get it by {getByDateStr}
                 </div>
-              </NoPrefetchLink>
+              </a>
             </div>
           );
         })}
@@ -1159,7 +1159,7 @@ export default function ProductDetailClient() {
             const adSale = Number(adProduct.sale_price || adProduct.price || 0);
             const adDisc = adMrp > adSale ? Math.round(((adMrp - adSale) / adMrp) * 100) : 0;
             return (
-              <NoPrefetchLink
+              <a
                 href={`/product/${adProduct.id}`}
                 className="w-full bg-[#f8f9fa] border-b border-[#ebedf0] px-3 py-2 flex items-center gap-2.5 no-underline select-none"
               >
@@ -1193,7 +1193,7 @@ export default function ProductDetailClient() {
                 <span className="bg-[#e4e6eb] text-[#6b7280] text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] shrink-0">
                   AD
                 </span>
-              </NoPrefetchLink>
+              </a>
             );
           })()}
 

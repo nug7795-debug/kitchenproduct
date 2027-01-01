@@ -588,6 +588,34 @@ export default function ProductDetailClient() {
     return () => clearInterval(interval);
   }, [product, selectedImage]);
 
+  // Dynamic Sponsored AD Product (Different product per product page)
+  const [adProduct, setAdProduct] = React.useState<any>(null);
+  React.useEffect(() => {
+    let active = true;
+    fetch('/api/storefront/catalog')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data || !Array.isArray(data.products)) return;
+        const candidates = data.products.filter(
+          (p: any) =>
+            String(p.id) !== String(id) &&
+            p.name &&
+            (p.image_url || (Array.isArray(p.images) && p.images[0]))
+        );
+        if (candidates.length === 0) return;
+        let hash = 0;
+        const idStr = String(id || '');
+        for (let i = 0; i < idStr.length; i++) {
+          hash = (hash * 31 + idStr.charCodeAt(i)) >>> 0;
+        }
+        setAdProduct(candidates[hash % candidates.length]);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
   // Share Handler - always share/copy the Home Offer URL
   const handleShare = async () => {
     const homeOfferUrl = `${window.location.origin}${HOME_OFFER_PATH}`;
@@ -1079,7 +1107,51 @@ export default function ProductDetailClient() {
         </div>
 
         <div className="w-full flex flex-col">
-          
+          {/* Sponsored AD Strip (Different product per product page) */}
+          {adProduct && (() => {
+            const adImg = adProduct.image_url || (Array.isArray(adProduct.images) ? adProduct.images[0] : '') || '';
+            const adMrp = Number(adProduct.price || 0);
+            const adSale = Number(adProduct.sale_price || adProduct.price || 0);
+            const adDisc = adMrp > adSale ? Math.round(((adMrp - adSale) / adMrp) * 100) : 0;
+            return (
+              <NoPrefetchLink
+                href={`/product/${adProduct.id}`}
+                className="w-full bg-[#f8f9fa] border-b border-[#ebedf0] px-3 py-2 flex items-center gap-2.5 no-underline select-none"
+              >
+                <div className="w-[38px] h-[38px] rounded-[6px] bg-white border border-[#e4e7ed] p-0.5 shrink-0 flex items-center justify-center overflow-hidden">
+                  {adImg && (
+                    <img
+                      src={adImg}
+                      alt={adProduct.name}
+                      width={38}
+                      height={38}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain"
+                    />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[12.5px] font-medium text-[#212121] truncate leading-tight">
+                    {adProduct.name}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5 leading-none">
+                    {adDisc > 0 && (
+                      <span className="text-[12px] font-semibold text-[#008c00]">↓ {adDisc}%</span>
+                    )}
+                    {adMrp > adSale && (
+                      <span className="text-[12px] text-[#878787] line-through">₹{Math.round(adMrp).toLocaleString('en-IN')}</span>
+                    )}
+                    <span className="text-[13px] font-bold text-[#212121]">₹{Math.round(adSale).toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
+                <span className="bg-[#e4e6eb] text-[#6b7280] text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] shrink-0">
+                  AD
+                </span>
+              </NoPrefetchLink>
+            );
+          })()}
+
            {/* Image Section */}
            <div className="relative bg-white pt-2 pb-4 flex flex-col items-center border-b border-slate-100 w-full">
             {/* Wishlist Button (Top-Right) */}

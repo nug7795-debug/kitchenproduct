@@ -614,6 +614,8 @@ export default function ProductDetailClient() {
   const [detailsOpen, setDetailsOpen] = React.useState(true);
   const [detailsTab, setDetailsTab] = React.useState<'showcase' | 'specifications' | 'description'>('showcase');
   const [showAllShowcaseImages, setShowAllShowcaseImages] = React.useState(false);
+  const [ratingsOpen, setRatingsOpen] = React.useState(true);
+  const [showAllReviewsModal, setShowAllReviewsModal] = React.useState(false);
   const [adProduct, setAdProduct] = React.useState<any>(null);
   React.useEffect(() => {
     let active = true;
@@ -1765,222 +1767,292 @@ export default function ProductDetailClient() {
 
             <div className="w-full h-2 bg-[#f1f3f6]" />
 
-            {/* Ratings & Reviews Section (Matches Flipkart mobile screenshot) */}
-            <section id="ratings-reviews" className="w-full bg-white border-t border-slate-100 select-none">
-              {/* Highlights | Reviews | ↑ Tabs Bar */}
-              <div className="flex items-center border-b border-[#e4e7ed]">
+            {/* Ratings and reviews Section (Exact match to reference screenshot) */}
+            <section id="ratings-reviews" className="w-full bg-white px-4 py-4 select-none">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h3 className="text-[16px] font-bold text-[#212121]">Ratings and reviews</h3>
                 <button
                   type="button"
-                  onClick={() => {
-                    const el = document.getElementById('highlights-section');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="flex-1 py-3 text-center text-[13.5px] font-semibold text-[#2874f0] border-b-[2.5px] border-[#2874f0] bg-white cursor-pointer"
+                  onClick={() => setRatingsOpen((prev) => !prev)}
+                  aria-label="Toggle Ratings and reviews"
+                  className="w-7 h-7 rounded-[6px] bg-[#f4f5f7] border border-[#e4e7ed] flex items-center justify-center cursor-pointer"
                 >
-                  Highlights
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById('reviews-list-anchor');
-                    if (el) el.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="flex-1 py-3 text-center text-[13.5px] font-semibold text-[#212121] border-b-[2.5px] border-transparent bg-white cursor-pointer"
-                >
-                  Reviews
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  aria-label="Scroll to top"
-                  className="w-11 py-3 flex items-center justify-center bg-[#f7f8fa] border-l border-[#e4e7ed] text-[#212121] cursor-pointer"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#212121" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 19V5M5 12l7-7 7 7" />
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#212121"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`transition-transform ${ratingsOpen ? '' : 'rotate-180'}`}
+                  >
+                    <polyline points="18 15 12 9 6 15" />
                   </svg>
                 </button>
               </div>
 
-              {/* All Details Row */}
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('product-details-section');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="w-full px-4 py-3 flex items-center justify-between border-b border-[#e4e7ed] bg-white text-left cursor-pointer"
-              >
-                <span className="text-[13.5px] font-semibold text-[#212121]">All Details</span>
-                <ChevronRight className="w-4 h-4 text-[#757575]" />
-              </button>
-
-              <div className="px-4 py-4">
-                {/* Header: Ratings & Reviews + Rate Product button */}
-                <div className="flex items-center justify-between gap-2 mb-4">
-                  <h3 className="text-[16px] font-bold text-[#212121]">Ratings &amp; Reviews</h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowRateModal(true)}
-                    className="px-3 py-1.5 rounded-[4px] border border-[#d4d7de] bg-white text-[12px] font-semibold text-[#2874f0] shadow-2xs cursor-pointer"
-                  >
-                    Rate Product
-                  </button>
-                </div>
-
-                {/* 2-Column Rating Summary */}
-                {(() => {
-                  const totalR = Number(product.reviews_count || reviewBundle.totalRatings || 8878);
-                  const totalRev = Number(reviewBundle.totalReviews || 649);
-                  const avgR = Number(product.rating || reviewBundle.averageRating || 4.4);
-                  const dist = reviewBundle.starDistribution;
-                  const maxDist = Math.max(dist['5'], dist['4'], dist['3'], dist['2'], dist['1'], 1);
-                  const ratingLabel = avgR >= 4.5 ? 'Excellent' : avgR >= 4.0 ? 'Very Good' : 'Good';
-                  const isPhone = /phone|mobile|iphone|samsung|realme|redmi|vivo|oppo|oneplus|pixel/i.test(product.name || '');
-                  const featureCircles = isPhone
-                    ? [
-                        { label: 'Camera', score: 4.4 },
-                        { label: 'Battery', score: 4.3 },
-                        { label: 'Display', score: 4.6 },
-                        { label: 'Design', score: 4.5 },
-                      ]
-                    : [
-                        { label: 'Quality', score: 4.4 },
-                        { label: 'Performance', score: 4.3 },
-                        { label: 'Value', score: 4.6 },
-                        { label: 'Design', score: 4.5 },
-                      ];
-                  const reviewPhotos = [
+              {ratingsOpen &&
+                (() => {
+                  const totalR = Number(product.reviews_count || reviewBundle.totalRatings || 500);
+                  const avgR = Number(product.rating || reviewBundle.averageRating || 4.5);
+                  const ratingLabel = avgR >= 4.0 ? 'Very Good' : 'Good';
+                  const collageImages = [
                     ...combinedReviews.map((r) => r.image_url).filter((u): u is string => Boolean(u)),
                     ...(Array.isArray(product.images) ? product.images : []),
-                  ].slice(0, 4);
+                  ].slice(0, 6);
+                  const extraPhotosCount = Math.max(1, (product.images?.length || 5) - 4);
+                  const featurePills = [
+                    { label: 'Colour', score: '4.6' },
+                    { label: 'Quality', score: '4.4' },
+                    { label: 'Design', score: '4.1' },
+                  ];
 
                   return (
                     <>
-                      <div className="flex items-center pb-5 border-b border-[#f0f0f0]">
-                        {/* Left: Very Good + 5 Green Stars + Counts */}
-                        <div className="w-[42%] pr-3 border-r border-[#e4e7ed] flex flex-col items-center justify-center text-center">
-                          <div className="text-[15px] font-medium text-[#555555] mb-1.5">{ratingLabel}</div>
-                          <div className="flex items-center gap-1 mb-2">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <Star
-                                key={s}
-                                className={`w-4 h-4 ${
-                                  avgR >= s - 0.2
-                                    ? 'fill-[#008c00] text-[#008c00]'
-                                    : avgR >= s - 0.7
-                                    ? 'fill-[#008c00]/60 text-[#008c00]'
-                                    : 'fill-[#e0e0e0] text-[#e0e0e0]'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <div className="text-[11.5px] text-[#757575] leading-snug">
-                            {totalR.toLocaleString()} ratings and
-                            <br />
-                            {totalRev.toLocaleString()} reviews
-                          </div>
+                      {/* 4.5 ★ Very Good */}
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-1">
+                          <span className="text-[22px] font-bold text-[#212121] leading-none">
+                            {avgR.toFixed(1)}
+                          </span>
+                          <span className="text-[#008c00] text-[17px] leading-none">★</span>
                         </div>
-
-                        {/* Right: 5-Star Horizontal Bars */}
-                        <div className="flex-1 pl-3.5 space-y-1.5">
-                          {(['5', '4', '3', '2', '1'] as const).map((starKey) => {
-                            const count = dist[starKey] || 0;
-                            const pct = Math.max(4, Math.round((count / maxDist) * 100));
-                            return (
-                              <div key={starKey} className="flex items-center gap-2 text-[11.5px]">
-                                <span className="w-6 font-medium text-[#212121] shrink-0 flex items-center gap-0.5">
-                                  {starKey} <span className="text-[10px]">★</span>
-                                </span>
-                                <div className="flex-1 h-[5px] bg-[#e8eaed] rounded-full overflow-hidden">
-                                  <div
-                                    className="h-full bg-[#008c00] rounded-full"
-                                    style={{ width: `${pct}%` }}
-                                  />
-                                </div>
-                                <span className="w-11 text-right text-[#757575] tabular-nums shrink-0">
-                                  {count.toLocaleString()}
-                                </span>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        <span className="bg-[#dcfce7] text-[#15803d] text-[12px] font-semibold px-2 py-0.5 rounded-[4px]">
+                          {ratingLabel}
+                        </span>
                       </div>
 
-                      {/* 4 Circular Feature Ratings */}
-                      <div className="grid grid-cols-4 gap-2 py-4">
-                        {featureCircles.map((fc) => {
-                          const radius = 22;
-                          const circ = 2 * Math.PI * radius;
-                          const dashOffset = circ * (1 - fc.score / 5);
+                      <div className="flex items-center gap-1 text-[12.5px] text-[#555555] mb-3.5">
+                        <span>based on</span>
+                        <strong className="font-bold text-[#212121]">{totalR.toLocaleString()}</strong>
+                        <span>ratings by</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555555" strokeWidth="1.8" className="inline-block shrink-0" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <path d="M8.5 12.5l2.5 2.5 4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <span>Verified Buyers</span>
+                      </div>
+
+                      {/* Photo Collage Grid (1 large left + 2x2 right with +1 overlay) */}
+                      {collageImages.length > 0 && (
+                        <div className="flex gap-1.5 h-[220px] mb-3.5">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewReviewImage(collageImages[0])}
+                            className="w-[56%] h-full rounded-[8px] overflow-hidden bg-[#f8f9fa] border border-[#eef0f4] p-0 cursor-pointer shrink-0"
+                          >
+                            <img
+                              src={collageImages[0]}
+                              alt="Customer review photo"
+                              width={240}
+                              height={220}
+                              loading="lazy"
+                              decoding="async"
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                          <div className="flex-1 grid grid-cols-2 grid-rows-2 gap-1.5 h-full">
+                            {[1, 2, 3, 4].map((slotIdx) => {
+                              const imgSrc = collageImages[slotIdx] || collageImages[0];
+                              const isLast = slotIdx === 4;
+                              return (
+                                <button
+                                  key={slotIdx}
+                                  type="button"
+                                  onClick={() => setPreviewReviewImage(imgSrc)}
+                                  className="relative w-full h-full rounded-[6px] overflow-hidden bg-[#f8f9fa] border border-[#eef0f4] p-0 cursor-pointer"
+                                >
+                                  <img
+                                    src={imgSrc}
+                                    alt={`Customer photo ${slotIdx + 1}`}
+                                    width={100}
+                                    height={108}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                  />
+                                  {isLast && (
+                                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-[16px] font-bold">
+                                      +{extraPhotosCount}
+                                    </div>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* 3 Feature Pill Badges */}
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {featurePills.map((fp) => (
+                          <div
+                            key={fp.label}
+                            className="inline-flex items-center gap-1.5 bg-[#f0f4fa] border border-[#e4e7ed] rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium text-[#212121]"
+                          >
+                            <span>{fp.label}</span>
+                            <span className="font-bold">{fp.score}</span>
+                            <span className="text-[#008c00] text-[11px]">★</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Horizontal Scrollable Review Cards */}
+                      <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                        {combinedReviews.slice(0, 6).map((rev, rIdx) => {
+                          const thumbImg = rev.image_url || collageImages[rIdx % Math.max(1, collageImages.length)];
                           return (
-                            <div key={fc.label} className="flex flex-col items-center">
-                              <div className="relative w-[56px] h-[56px] flex items-center justify-center">
-                                <svg width="56" height="56" viewBox="0 0 56 56" className="-rotate-90">
-                                  <circle
-                                    cx="28"
-                                    cy="28"
-                                    r={radius}
-                                    fill="none"
-                                    stroke="#e8eaed"
-                                    strokeWidth="4"
-                                  />
-                                  <circle
-                                    cx="28"
-                                    cy="28"
-                                    r={radius}
-                                    fill="none"
-                                    stroke="#008c00"
-                                    strokeWidth="4"
-                                    strokeLinecap="round"
-                                    strokeDasharray={circ}
-                                    strokeDashoffset={dashOffset}
-                                  />
-                                </svg>
-                                <span className="absolute text-[13px] font-semibold text-[#212121]">
-                                  {fc.score.toFixed(1)}
-                                </span>
+                            <div
+                              key={rev.id}
+                              className="w-[252px] min-w-[252px] rounded-[10px] border border-[#e4e7ed] bg-white p-3.5 flex flex-col justify-between shrink-0"
+                            >
+                              <div>
+                                <div className="flex items-start justify-between gap-2 mb-2">
+                                  <div className="flex items-start gap-2 min-w-0">
+                                    <span className="inline-flex items-center gap-0.5 text-[13px] font-bold text-[#212121] shrink-0">
+                                      {rev.rating} <span className="text-[#008c00] text-[11px]">★</span>
+                                    </span>
+                                    <span className="text-[13px] font-bold text-[#212121] leading-snug line-clamp-2">
+                                      {rev.title}
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] text-[#757575] whitespace-nowrap shrink-0">
+                                    {rIdx === 0 ? '1 months ago' : 'Today'}
+                                  </span>
+                                </div>
+
+                                <p className="text-[12.5px] text-[#374151] leading-snug line-clamp-2 mb-2.5">
+                                  {rev.comment}
+                                </p>
+
+                                {thumbImg && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewReviewImage(thumbImg)}
+                                    className="w-[52px] h-[52px] rounded-[6px] overflow-hidden border border-[#e4e7ed] bg-[#f8f9fa] mb-2.5 p-0 cursor-pointer block"
+                                  >
+                                    <img
+                                      src={thumbImg}
+                                      alt="Review photo"
+                                      width={52}
+                                      height={52}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </button>
+                                )}
                               </div>
-                              <span className="text-[11px] text-[#555555] mt-1.5 text-center">
-                                {fc.label}
-                              </span>
+
+                              <div>
+                                <div className="flex items-center gap-1 text-[11.5px] text-[#555555] mb-2">
+                                  <span className="font-medium text-[#212121] truncate">
+                                    {rev.reviewer_name || 'Flipkart Customer'}
+                                  </span>
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#757575" strokeWidth="1.8" className="shrink-0" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M8.5 12.5l2.5 2.5 4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+                                  </svg>
+                                  <span className="text-[#757575] shrink-0">Verified Buyer</span>
+                                </div>
+                                <div className="flex items-center gap-4 text-[11.5px] text-[#757575]">
+                                  <span>👍 {rev.likes ?? 44}</span>
+                                  <span>👎 {rev.dislikes ?? 0}</span>
+                                </div>
+                              </div>
                             </div>
                           );
                         })}
                       </div>
 
-                      {/* Photos Strip */}
-                      {reviewPhotos.length > 0 && (
-                        <div className="pt-1 pb-1">
-                          <h4 className="text-[14px] font-semibold text-[#212121] mb-2.5">Photos</h4>
-                          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                            {reviewPhotos.map((photoUrl, pIdx) => (
-                              <button
-                                key={pIdx}
-                                type="button"
-                                onClick={() => setPreviewReviewImage(photoUrl)}
-                                className="w-[74px] h-[74px] rounded-[6px] overflow-hidden border border-[#e4e7ed] bg-[#f8f9fa] shrink-0 p-0 cursor-pointer"
-                              >
-                                <img
-                                  src={photoUrl}
-                                  alt={`Customer photo ${pIdx + 1}`}
-                                  width={74}
-                                  height={74}
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-full h-full object-cover"
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                      {/* Show all reviews > Button */}
+                      <button
+                        type="button"
+                        onClick={() => setShowAllReviewsModal(true)}
+                        className="w-full mt-3.5 py-2.5 rounded-[10px] border border-[#d4d7de] bg-white text-[13.5px] font-semibold text-[#212121] flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <span>Show all reviews</span>
+                        <ChevronRight className="w-4 h-4 text-[#212121]" />
+                      </button>
                     </>
                   );
                 })()}
-
-                <div id="reviews-list-anchor" />
-              </div>
             </section>
+
+            {/* Full-Screen Show All Reviews Modal */}
+            {showAllReviewsModal && (
+              <div className="fixed inset-0 z-[220] bg-white flex flex-col max-w-[460px] mx-auto overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-[#e4e7ed] bg-white shrink-0">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllReviewsModal(false)}
+                      aria-label="Close all reviews"
+                      className="p-1 bg-transparent border-none cursor-pointer flex items-center"
+                    >
+                      <svg width="20" height="17" viewBox="0 0 19 16" fill="none">
+                        <path d="M17.556 7.847H1M7.45 1L1 7.877l6.45 6.817" stroke="#212121" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <span className="text-[16px] font-bold text-[#212121]">Reviews &amp; Ratings</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAllReviewsModal(false);
+                      setShowRateModal(true);
+                    }}
+                    className="px-3 py-1 rounded-[6px] border border-[#d4d7de] bg-white text-[12px] font-semibold text-[#2874f0] cursor-pointer"
+                  >
+                    Rate Product
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-[#f0f0f0]">
+                  {combinedReviews.map((rev, rIdx) => {
+                    const thumbImg = rev.image_url || (Array.isArray(product.images) ? product.images[rIdx % Math.max(1, product.images.length)] : null);
+                    return (
+                      <div key={rev.id} className="py-3.5">
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#008c00] text-white text-[11px] font-bold leading-none shrink-0">
+                              <span>{rev.rating}</span>
+                              <span>★</span>
+                            </span>
+                            <span className="text-[13.5px] font-bold text-[#212121] truncate">{rev.title}</span>
+                          </div>
+                          <span className="text-[11px] text-[#757575] shrink-0">
+                            {rIdx === 0 ? '1 months ago' : 'Today'}
+                          </span>
+                        </div>
+                        <p className="text-[13px] text-[#374151] leading-relaxed mb-2.5">{rev.comment}</p>
+                        {thumbImg && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewReviewImage(thumbImg)}
+                            className="w-16 h-16 rounded-[6px] overflow-hidden border border-[#e4e7ed] bg-[#f8f9fa] mb-2.5 p-0 cursor-pointer block"
+                          >
+                            <img src={thumbImg} alt="Customer photo" className="w-full h-full object-cover" />
+                          </button>
+                        )}
+                        <div className="flex items-center justify-between text-[11.5px] text-[#757575]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-medium text-[#212121]">{rev.reviewer_name || 'Flipkart Customer'}</span>
+                            <span>• Verified Buyer</span>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span>👍 {rev.likes ?? 44}</span>
+                            <span>👎 {rev.dislikes ?? 0}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
           </div>
         </div>

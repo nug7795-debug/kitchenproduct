@@ -205,82 +205,25 @@ export const HeroHeader = ({ category }: HeroHeaderProps) => {
 
   return (
     <div className="w-full bg-white pb-0 select-none font-sans max-w-[520px] mx-auto">
-      {/* Mobile Flipkart Header (Clean white background, real Flipkart mobile layout) */}
-      <div className="w-full max-w-[520px] mx-auto bg-white">
-        {/* Row 1: Big Flipkart pill (left) + empty space + Big Travel pill (right) */}
-        <div className="px-3 pt-2.5 pb-1.5 flex items-center justify-between gap-3">
-          <div className="h-[44px] w-[46%] rounded-[11px] bg-[#FFE51F] flex items-center justify-center gap-2 shrink-0">
-            <svg width="24" height="24" viewBox="0 0 97.296 97.296" fill="#0B50D8" aria-hidden="true" className="shrink-0">
-              <path d="M68.052,42.539c2.183,0,4.21-0.075,6.23,0.02c2.458,0.116,4.115-1.064,4.859-3.224c0.651-1.895,1.075-3.935,1.177-5.932c0.135-2.627-1.071-3.642-3.72-3.659c-2.064-0.013-4.129-0.002-6.443-0.002c0.733-3.377,1.209-6.47,2.092-9.443c1.433-4.832,4.964-7.257,10.029-7.301c1.216-0.009,2.449-0.021,3.644-0.222c2.562-0.433,3.392-1.578,3.026-4.095c-0.202-1.407-0.48-2.807-0.827-4.186c-0.759-3.013-2.156-4.255-5.256-4.437c-5.025-0.295-9.885,0.524-14.393,2.833c-8.294,4.248-12.277,11.506-13.929,20.33c-0.396,2.12-0.758,4.246-1.157,6.491c-4.755,0-9.354-0.018-13.953,0.009c-2.313,0.013-2.889,0.772-2.368,3.051c0.56,2.442,1.226,4.862,1.72,7.318c0.357,1.773,1.269,2.5,3.093,2.44c2.968-0.101,5.941-0.028,9.173-0.028c-0.086,0.669-0.114,0.998-0.172,1.321c-1.856,10.404-3.647,20.819-5.601,31.203c-1.054,5.602-4.049,7.893-9.822,7.9c-6.915,0.014-13.829-0.011-20.743,0.007c-2.547,0.007-3.736,0.929-4.344,3.38c-0.684,2.761-1.297,5.539-1.937,8.312c-0.457,1.979-0.022,2.599,2.078,2.603c9.828,0.018,19.662,0.186,29.484-0.07c12.221-0.317,19.691-6.93,21.738-18.715c1.137-6.54,2.287-13.079,3.438-19.617C66.121,53.438,67.079,48.052,68.052,42.539z" />
-            </svg>
-            <span className="text-[16px] font-extrabold italic text-[#111827] tracking-tight">
-              Flipkart
-            </span>
-          </div>
-
-          <div className="h-[44px] w-[46%] rounded-[11px] bg-[#f7f8fa] flex items-center justify-center gap-2 shrink-0">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#ff5722" aria-hidden="true" className="shrink-0">
-              <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
-            </svg>
-            <span className="text-[16px] font-extrabold italic text-[#111827] tracking-tight">
-              Travel
-            </span>
-          </div>
-        </div>
-
-        {/* Row 2: Location bar between Flipkart/Travel and Search bar */}
-        <div className="px-3 pt-1 pb-2 flex items-center gap-1.5 text-[12px] leading-none">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="#212121" className="shrink-0" aria-hidden="true">
-            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
-          </svg>
-          <span className="font-semibold text-[#212121]">Location not set</span>
-          <span className="font-semibold text-[#2874f0] whitespace-nowrap">
-            Select delivery location &rsaquo;
-          </span>
-        </div>
-
-        {/* Row 3: Full-width Blue-bordered Search Box (NO Cart/App icon) */}
-        <div className="px-3 pb-2.5">
-          <NoPrefetchLink
-            href="/search"
-            className="w-full h-[40px] rounded-[10px] border-[1.5px] border-[#2874f0] bg-white px-3 flex items-center gap-2.5 no-underline"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#757575" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <span className="text-[13.5px] text-[#757575] truncate">
-              Search for Products, Brands and More
-            </span>
-          </NoPrefetchLink>
-        </div>
-
-        {/* Row 4: Category Icons Strip */}
-        <div className="flex items-stretch overflow-x-auto no-scrollbar bg-white border-b border-[#e8eaed] px-1.5 pt-1">
-          {HEADER_CATEGORIES.map((cat) => (
-            <div
-              key={cat.id}
-              className={`min-w-[66px] px-1.5 pb-1.5 flex flex-col items-center justify-end gap-1 shrink-0 ${
-                cat.active ? 'border-b-[2.5px] border-[#2874f0]' : ''
-              }`}
-            >
-              <div
-                className={`w-[38px] h-[32px] rounded-[9px] flex items-center justify-center ${
-                  cat.active ? 'bg-[#e6f2ff]' : 'bg-transparent'
-                }`}
-              >
-                <CategorySvg id={cat.id} />
-              </div>
-              <span
-                className={`text-[11px] leading-tight whitespace-nowrap ${
-                  cat.active ? 'font-bold text-[#111827]' : 'font-medium text-[#374151]'
-                }`}
-              >
-                {cat.label}
-              </span>
-            </div>
-          ))}
-        </div>
+      {/* Mobile Flipkart Header (Exact image from reference link) */}
+      <div className="relative top-image-full w-full max-w-[520px] mx-auto p-0 leading-none bg-white overflow-hidden">
+        <img
+          id="topImage"
+          src="/banners/home_top_header_skyblue.jpg"
+          alt="Flipkart Header"
+          width={1192}
+          height={800}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          draggable={false}
+          className="w-full h-auto block select-none pointer-events-none"
+        />
+        <NoPrefetchLink
+          href="/search"
+          aria-label="Search for Products"
+          className="absolute left-[4%] right-[4%] top-[44%] h-[19%] z-20 block"
+        />
       </div>
 
       {/* Hero Promo Banner */}

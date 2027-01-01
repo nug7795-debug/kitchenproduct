@@ -200,7 +200,7 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
       </div>
       <div
         ref={scrollRowRef}
-        className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-1 pb-2 no-scrollbar scroll-smooth snap-x snap-mandatory"
+        className="flex flex-row overflow-x-auto gap-2.5 px-3.5 pt-1 pb-2 no-scrollbar"
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         {products.map((item, idx) => {
@@ -221,9 +221,21 @@ const SimilarProducts = ({ currentProductId, categoryId, categoryName, currentPr
           const isEven = idx % 2 === 0;
 
           return (
-            <div key={item.id} className="w-[160px] min-w-[160px] max-w-[160px] shrink-0 snap-start flex flex-col">
+            <div key={item.id} className="w-[160px] min-w-[160px] max-w-[160px] shrink-0 flex flex-col">
               <NoPrefetchLink
                 href={`/product/${item.id}`}
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem(
+                      `instant_product_${item.id}`,
+                      JSON.stringify({
+                        ...item,
+                        image: imageUrl,
+                        images: item.images?.length ? item.images : [imageUrl],
+                      })
+                    );
+                  } catch {}
+                }}
                 className="flex flex-col w-full h-full text-left bg-white cursor-pointer overflow-hidden select-none no-underline"
                 style={{ textDecoration: 'none', color: 'inherit' }}
               >
@@ -480,19 +492,8 @@ export default function ProductDetailClient() {
 
   React.useEffect(() => {
     if (loading) return;
-    const elapsed = Date.now() - loadStartRef.current;
-    const remainingDelay = Math.max(250, 500 - elapsed);
-    const hideTimer = window.setTimeout(() => {
-      setLoaderHidden(true);
-    }, remainingDelay);
-    const removeTimer = window.setTimeout(() => {
-      setLoaderMounted(false);
-    }, remainingDelay + 420);
-
-    return () => {
-      window.clearTimeout(hideTimer);
-      window.clearTimeout(removeTimer);
-    };
+    setLoaderHidden(true);
+    setLoaderMounted(false);
   }, [loading, id]);
 
   // Header visibility scroll states
@@ -928,6 +929,19 @@ export default function ProductDetailClient() {
 
   React.useEffect(() => {
     window.scrollTo(0, 0);
+    try {
+      const instantRaw = sessionStorage.getItem(`instant_product_${id}`);
+      if (instantRaw) {
+        const instantProd = JSON.parse(instantRaw);
+        if (instantProd && instantProd.name) {
+          setProduct(instantProd);
+          setSelectedImage(0);
+          setLoading(false);
+          setLoaderHidden(true);
+          setLoaderMounted(false);
+        }
+      }
+    } catch {}
     fetchProduct();
     fetchReviews();
 

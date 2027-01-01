@@ -134,7 +134,6 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const offerPrice = displaySalePrice;
   const productTag = getProductTag(id);
   const starCount = getProductStarCount(id);
-  const showTopCountdown = hasTopCountdownBadge(product);
 
   return (
     <NoPrefetchLink
@@ -142,10 +141,8 @@ export const ProductCard = ({ product }: ProductCardProps) => {
       className="item flex flex-col w-full h-full text-left bg-white p-0 rounded-none cursor-pointer overflow-hidden select-none min-w-0"
       style={{ textDecoration: 'none', color: 'inherit' }}
     >
-      {showTopCountdown && <ProductCountdownBadge />}
-
       {/* Product Image Wrapper */}
-      <div className={`img-wrap w-full ${showTopCountdown ? 'h-[130px]' : 'h-[155px]'} flex items-center justify-center mb-0 overflow-hidden bg-white`}>
+      <div className="img-wrap w-full h-[155px] flex items-center justify-center mb-0 overflow-hidden bg-white">
         <img
           src={imageUrl}
           alt={name}

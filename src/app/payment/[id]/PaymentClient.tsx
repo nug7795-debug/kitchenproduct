@@ -3,11 +3,13 @@
 import { useEffect, useState, useRef, useCallback, useMemo, Suspense } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
+import QRCode from 'react-qr-code';
 import { formatOfferTimerColon, useSharedOfferTimer } from '../../../lib/offer-timer';
 
 const o = {
   PHONEPE: 1,
-  PAYTM: 2
+  PAYTM: 2,
+  QR: 3
 };
 
 function getUrlParam(key: string): string | null {
@@ -100,8 +102,8 @@ function PaymentPageContent() {
   });
 
   const [selectedMethod, setSelectedMethod] = useState<number>(o.PHONEPE);
-  const [upiMethodOpen, setUpiMethodOpen] = useState(true);
   const [showPriceDetails, setShowPriceDetails] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   // Payment settings & backend intent states (100% preserved from /api/initiate-payment)
   const [txnid, setTxnid] = useState('');
@@ -393,7 +395,9 @@ function PaymentPageContent() {
   }, [phonepeIntent, gpayIntent, upiUrl, upiId, phonepeUpiId, paytmUpiId, merchantName, selling, launchIntent, txnid, clearPaymentWaitingTimer]);
 
   const handleContinueClick = () => {
-    if (selectedMethod === o.PAYTM) {
+    if (selectedMethod === o.QR) {
+      setQrModalOpen(true);
+    } else if (selectedMethod === o.PAYTM) {
       handleAppPay('paytm', finalPayable);
     } else {
       handleAppPay('phonepe', finalPayable);
@@ -421,449 +425,437 @@ function PaymentPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f1f3f6] text-[#212121] flex flex-col items-center pb-[20px]">
-      <div className="w-full max-w-[520px] min-h-screen bg-[#f1f3f6] select-none">
-        {/* Header: Back arrow + Step 3 of 3 / Payments + 100% Secure badge */}
-        <div
-          className="bg-white px-4 py-4 flex items-center sticky top-0 z-40"
-          style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.05)' }}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              if (window.history.length > 1) {
-                router.back();
-              } else {
-                let lastProd: string | null = null;
-                try {
-                  lastProd = sessionStorage.getItem('last_checkout_product_id');
-                } catch {}
-                router.push(
-                  lastProd
-                    ? `/checkout?productId=${encodeURIComponent(lastProd)}&step=summary`
-                    : '/checkout?step=summary'
-                );
-              }
-            }}
-            aria-label="Back"
-            className="mr-3 p-0 border-none bg-transparent flex items-center justify-center cursor-pointer"
-          >
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="#212121">
-              <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-            </svg>
-          </button>
-
-          <div className="flex-1">
-            <div className="text-[10px] text-[#878787] font-medium leading-tight">Step 3 of 3</div>
-            <div className="text-[16px] font-medium text-[#212121] leading-tight">Payments</div>
-          </div>
-
-          <div className="bg-[#f0f0f0] text-[#878787] text-[11px] px-2 py-1 rounded-[4px] flex items-center gap-1 font-medium shrink-0">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
-              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
-            </svg>
-            <span>100% Secure</span>
-          </div>
-        </div>
-
-        {/* Orange Timer Banner */}
-        <div
-          className="flex items-center gap-2 px-4 py-[10px] text-[13px] font-medium"
-          style={{
-            background: '#fff3e0',
-            color: '#e65100',
-            borderBottom: '1px solid #ffe0b2'
-          }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e65100" aria-hidden="true">
-            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
-          </svg>
-          <span>
-            Complete your payment in{' '}
-            <span className="tabular-nums font-medium">
-              {offerTimer === null ? '\u00A0' : formatOfferTimerColon(offerTimer, true)}
-            </span>
-          </span>
-        </div>
-
-        {/* Total Amount Expandable Price Summary */}
-        <div className="bg-white mb-2 px-4">
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setShowPriceDetails((prev) => !prev)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                setShowPriceDetails((prev) => !prev);
-              }
-            }}
-            className="py-4 flex justify-between items-center cursor-pointer"
-          >
-            <div className="text-[14px] font-medium text-[#2874f0] flex items-center gap-1">
-              <span>Total Amount</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 24 24"
-                fill="#2874f0"
-                className="transition-transform duration-300"
-                style={{ transform: showPriceDetails ? 'rotate(180deg)' : 'rotate(0deg)' }}
-                aria-hidden="true"
+    <div className="min-h-screen bg-[#f1f3f6] text-[#212121] flex flex-col items-center pb-[88px]">
+      <div className="w-full max-w-[500px] min-h-screen bg-[#f1f3f6] select-none">
+        {/* Header: STEP 3 OF 3 / Payments / 100% Secure + Product & Total Amount Summary Card */}
+        <header className="sticky top-0 z-30 bg-white px-4 py-3 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.history.length > 1) {
+                    router.back();
+                  } else {
+                    let lastProd: string | null = null;
+                    try {
+                      lastProd = sessionStorage.getItem('last_checkout_product_id');
+                    } catch {}
+                    router.push(
+                      lastProd
+                        ? `/checkout?productId=${encodeURIComponent(lastProd)}&step=summary`
+                        : '/checkout?step=summary'
+                    );
+                  }
+                }}
+                aria-label="Back"
+                className="p-1 -ml-1 text-gray-800 hover:text-gray-600 transition bg-transparent border-none cursor-pointer"
               >
-                <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" />
-              </svg>
-            </div>
-            <div className="text-[14px] font-semibold text-[#2874f0]">
-              {formatRupeeWhole(finalPayable)}
-            </div>
-          </div>
-
-          {showPriceDetails ? (
-            <div className="pb-4 border-t border-[#f0f0f0] text-[#212121]">
-              <div className="flex justify-between text-[14px] mt-3">
-                <span>Price (1 items)</span>
-                <span>{formatRupeeWhole(finalPayable)}</span>
-              </div>
-              <div
-                className="flex justify-between text-[14px] font-semibold mt-3 pt-[10px]"
-                style={{ borderTop: '1px dashed #e0e0e0' }}
-              >
-                <span>Total Payable</span>
-                <span>{formatRupeeWhole(finalPayable)}</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 12H5" />
+                  <path d="M12 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div className="flex flex-col">
+                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">STEP 3 OF 3</span>
+                <h1 className="text-lg font-bold text-gray-900 leading-tight">Payments</h1>
               </div>
             </div>
-          ) : null}
-        </div>
 
-        {/* 5% Cashback Green Offer Box */}
-        <div
-          className="my-3 mx-4 px-4 py-3 rounded-[4px] flex justify-between items-center"
-          style={{
-            background: '#e6f9e9',
-            border: '1px solid #ccebc5'
-          }}
-        >
-          <div>
-            <div className="text-[#007f30] text-[14px] font-semibold leading-snug">
-              5% Cashback
-            </div>
-            <div className="text-[#007f30] text-[12px] mt-[2px] leading-snug">
-              Claim now with payment offers
+            <div className="flex items-center gap-1.5 bg-[#eff6ff] text-[#2874f0] border border-[#dbeafe] rounded-md px-2.5 py-1 text-xs font-semibold select-none">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>100% Secure</span>
             </div>
           </div>
-          <div className="flex items-center justify-center shrink-0">
-            <div className="w-[32px] h-[32px] rounded-full bg-white flex items-center justify-center border border-[#ccebc5] overflow-hidden">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M11.9353 1.44C13.1523 3.53064 14.3798 5.61512 15.5836 7.71366C13.6379 11.146 11.7202 14.5949 9.70859 17.9895C8.93678 19.2925 8.18605 20.6078 7.42302 21.9152C4.94868 21.9302 2.47434 21.9293 0 21.9258C0.0755122 21.7563 0.150146 21.586 0.241463 21.4244C4.13737 14.7618 8.0482 8.10791 11.9353 1.44Z"
-                  fill="#AE285D"
-                />
-                <path
-                  d="M11.9362 14.1858C14.4193 14.1849 16.9024 14.1673 19.3856 14.2086C20.8642 16.7865 22.3902 19.3364 23.8557 21.9214C21.3726 21.9337 18.8903 21.924 16.4072 21.9222C14.9295 19.3355 13.3859 16.7883 11.9362 14.1858Z"
-                  fill="#AE285D"
-                />
-              </svg>
-            </div>
-            <div className="w-[32px] h-[32px] rounded-full bg-white flex items-center justify-center border border-[#ccebc5] overflow-hidden -ml-[6px]">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M11.2932 23C8.44292 22.8163 5.77581 21.53 3.85591 19.4132C1.93601 17.2964 0.913879 14.515 1.00569 11.6574C1.0975 8.79978 2.29606 6.08994 4.34787 4.101C6.39967 2.11207 9.14385 1 12 1C14.8562 1 17.6003 2.11207 19.6521 4.101C21.7039 6.08994 22.9025 8.79978 22.9943 11.6574C23.0861 14.515 22.064 17.2964 20.1441 19.4132C18.2242 21.53 15.5571 22.8163 12.7068 23V13.9786C13.1414 13.8132 13.5042 13.5005 13.7323 13.0949C13.9604 12.6894 14.0392 12.2167 13.9552 11.759C13.8712 11.3012 13.6295 10.8875 13.2723 10.5896C12.9151 10.2918 12.4649 10.1287 12 10.1287C11.5351 10.1287 11.0849 10.2918 10.7277 10.5896C10.3705 10.8875 10.1288 11.3012 10.0448 11.759C9.96076 12.2167 10.0396 12.6894 10.2677 13.0949C10.4958 13.5005 10.8586 13.8132 11.2932 13.9786"
-                  fill="#1166DD"
-                />
-              </svg>
-            </div>
-          </div>
-        </div>
 
-        {/* Payment Methods Section */}
-        <div className="bg-white mt-2">
-          {/* 1. UPI Section */}
-          <div className="border-b border-[#f0f0f0]">
+          <div className="mt-3 bg-[#f2f7ff] border border-[#dbeafe] rounded-xl p-3">
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 bg-white rounded-lg border border-gray-100 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-xs">
+                <img
+                  src={cartData?.image || cartData?.imageUrl || '/uploads/product_ready_placeholder.png'}
+                  alt={cartData?.name || 'Product'}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-xs font-semibold text-gray-900 truncate leading-snug">
+                  {cartData?.name || 'Order Summary'}
+                </h2>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <span className="text-base font-bold text-[#2874f0]">
+                    {formatRupeeWhole(finalPayable)}
+                  </span>
+                  {mrp > finalPayable ? (
+                    <span className="text-xs text-gray-400 line-through">
+                      {formatRupeeWhole(mrp)}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {showPriceDetails ? (
+              <div className="overflow-hidden transition-all duration-300 max-h-40 opacity-100">
+                <div className="pt-2.5 mt-2.5 border-t border-blue-100/80 space-y-1.5 text-xs text-gray-600">
+                  <div className="flex items-center justify-between">
+                    <span>Price (1 item)</span>
+                    <span className="font-medium text-gray-800">
+                      {formatRupeeWhole(mrp > finalPayable ? mrp : finalPayable)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Protect Promise Fee</span>
+                    <span className="text-emerald-700 font-bold">FREE</span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="border-t border-blue-200/60 my-2.5" />
+
             <div
               role="button"
               tabIndex={0}
-              onClick={() => setUpiMethodOpen((prev) => !prev)}
+              onClick={() => setShowPriceDetails((prev) => !prev)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setUpiMethodOpen((prev) => !prev);
+                  setShowPriceDetails((prev) => !prev);
                 }
               }}
-              className="p-4 flex items-start cursor-pointer"
+              className="flex items-center justify-between cursor-pointer select-none"
             >
-              <div className="mr-4 mt-[2px]">
-                <input
-                  type="radio"
-                  name="method_radio"
-                  checked
-                  readOnly
-                  className="w-[18px] h-[18px] accent-[#2874f0] cursor-pointer"
-                />
+              <div className="flex items-center gap-1 text-xs font-semibold text-[#2874f0]">
+                <span>Total Amount</span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="transition-transform duration-300"
+                  style={{ transform: showPriceDetails ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                  aria-hidden="true"
+                >
+                  <path d="m18 15-6-6-6 6" />
+                </svg>
               </div>
+              <span className="text-base font-extrabold text-gray-900">
+                {formatRupeeWhole(finalPayable)}
+              </span>
+            </div>
+          </div>
+        </header>
 
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" className="mr-4 shrink-0" aria-hidden="true">
-                <path
-                  d="M2.5 6.52734C2.5 5.97506 2.94772 5.52734 3.5 5.52734H20.5C21.0523 5.52734 21.5 5.97506 21.5 6.52734V17.5222C21.5 18.0745 21.0523 18.5222 20.5 18.5222H3.5C2.94771 18.5222 2.5 18.0745 2.5 17.5222V6.52734Z"
-                  stroke="#212121"
-                  strokeWidth="1.4"
-                />
-                <text x="12" y="14.3" textAnchor="middle" fill="#212121" fontSize="6.8" fontWeight="700" fontFamily="Arial, sans-serif">
-                  UPI
-                </text>
-              </svg>
+        <div className="px-3.5 pt-3 space-y-3">
+          {/* 95% Cashback Green Offer Box */}
+          <section className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-3.5 flex items-center justify-between shadow-xs">
+            <div>
+              <div className="text-sm font-bold text-[#059669]">95% Cashback</div>
+              <div className="text-xs text-[#16a34a] mt-0.5 font-medium">
+                Claim now with UPI payment offers
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white shadow-xs p-1 border border-pink-100">
+                <img className="w-full h-full object-contain" src="/uploads/axis_bank_v2.svg" alt="Axis" />
+              </span>
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white shadow-xs p-1 border border-blue-100">
+                <img className="w-full h-full object-contain" src="/uploads/sbi_bank_v2.svg" alt="SBI" />
+              </span>
+            </div>
+          </section>
 
-              <div className="flex-1">
-                <div className="text-[15px] font-bold text-[#212121] leading-tight">UPI</div>
-                <div className="text-[12px] text-[#878787] mt-[2px]">Pay by any UPI app</div>
+          {/* UPI Payment Options Card */}
+          <section className="bg-white rounded-xl border border-gray-200 p-3.5 shadow-xs">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-auto rounded-md flex items-center justify-center tracking-tight shrink-0">
+                <img src="/uploads/upi_badge_v2.svg" alt="UPI Apps" className="w-10 h-auto object-contain" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900 leading-tight">UPI</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Pay by any UPI app</p>
               </div>
             </div>
 
-            {upiMethodOpen ? (
-              <div className="px-4 pb-5">
-                <div className="flex justify-between items-center pb-3">
-                  <div className="text-[14px] font-normal text-[#212121]">Choose a UPI App</div>
-                  <img
-                    src="/uploads/bhim_upi_powered.svg"
-                    alt="BHIM UPI"
-                    width={50}
-                    height={24}
-                    className="h-[24px] w-auto object-contain"
+            <div className="space-y-2.5">
+              {/* PhonePe */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedMethod(o.PHONEPE)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedMethod(o.PHONEPE);
+                  }
+                }}
+                className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition select-none ${
+                  selectedMethod === o.PHONEPE
+                    ? 'border-2 border-[#2874f0] bg-[#f6faff]'
+                    : 'border border-gray-200 bg-white hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0 shadow-xs">
+                    <img src="/uploads/phonepe_pay_logo.svg" alt="PhonePe" className="w-8 h-8 object-contain" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-gray-900 leading-tight">PhonePe</div>
+                    <span className="inline-block bg-[#dcfce7] text-[#15803d] text-[10px] font-bold px-2 py-0.5 rounded mt-0.5">
+                      Fastest
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                    selectedMethod === o.PHONEPE ? 'border-[#2874f0]' : 'border-gray-300'
+                  }`}
+                >
+                  <div
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      selectedMethod === o.PHONEPE ? 'bg-[#2874f0]' : 'bg-transparent'
+                    }`}
                   />
                 </div>
+              </div>
 
-                <div className="bg-white rounded-[4px] py-2 border border-[#f0f0f0]">
-                  {/* PhonePe Option */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setSelectedMethod(o.PHONEPE)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedMethod(o.PHONEPE);
-                      }
-                    }}
-                    className="flex items-center px-4 py-3 cursor-pointer border-b border-[#f0f0f0]"
-                  >
-                    <img
-                      src="/uploads/phonepe_pay_logo.svg"
-                      alt="PhonePe"
-                      width={28}
-                      height={28}
-                      className="w-[28px] h-[28px] mr-3 object-contain shrink-0"
-                    />
-                    <span className="flex-1 text-[14px] text-[#212121]">PhonePe</span>
-                    <div
-                      className="w-[20px] h-[20px] rounded-full relative shrink-0"
-                      style={{
-                        border: selectedMethod === o.PHONEPE ? '2px solid #2874f0' : '2px solid #878787'
-                      }}
-                    >
-                      {selectedMethod === o.PHONEPE ? (
-                        <span
-                          className="w-[10px] h-[10px] rounded-full bg-[#2874f0]"
-                          style={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)'
-                          }}
-                        />
-                      ) : null}
-                    </div>
+              {/* Paytm */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedMethod(o.PAYTM)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedMethod(o.PAYTM);
+                  }
+                }}
+                className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition select-none ${
+                  selectedMethod === o.PAYTM
+                    ? 'border-2 border-[#2874f0] bg-[#f6faff]'
+                    : 'border border-gray-200 bg-white hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 flex items-center justify-center flex-shrink-0">
+                    <img src="/uploads/paytm_pay_logo.png" alt="Paytm" className="w-8 h-auto object-contain" />
                   </div>
-
-                  {/* Paytm Option */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setSelectedMethod(o.PAYTM)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedMethod(o.PAYTM);
-                      }
-                    }}
-                    className="flex items-center px-4 py-3 cursor-pointer"
-                  >
-                    <img
-                      src="/uploads/paytm_pay_logo.png"
-                      alt="Paytm"
-                      width={28}
-                      height={28}
-                      className="w-[28px] h-[28px] mr-3 object-contain shrink-0"
-                    />
-                    <span className="flex-1 text-[14px] text-[#212121]">Paytm</span>
-                    <div
-                      className="w-[20px] h-[20px] rounded-full relative shrink-0"
-                      style={{
-                        border: selectedMethod === o.PAYTM ? '2px solid #2874f0' : '2px solid #878787'
-                      }}
-                    >
-                      {selectedMethod === o.PAYTM ? (
-                        <span
-                          className="w-[10px] h-[10px] rounded-full bg-[#2874f0]"
-                          style={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            transform: 'translate(-50%, -50%)'
-                          }}
-                        />
-                      ) : null}
-                    </div>
-                  </div>
+                  <div className="text-sm font-semibold text-gray-900 leading-tight">Paytm</div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleContinueClick}
-                  className="w-full py-[14px] px-4 rounded-[8px] text-[16px] font-extrabold text-[#212121] mt-4 cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
-                  style={{
-                    background: '#ffc200',
-                    border: 'none',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.1)'
-                  }}
+                <div
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                    selectedMethod === o.PAYTM ? 'border-[#2874f0]' : 'border-gray-300'
+                  }`}
                 >
-                  Pay {formatRupeeWhole(finalPayable)}
-                </button>
+                  <div
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      selectedMethod === o.PAYTM ? 'bg-[#2874f0]' : 'bg-transparent'
+                    }`}
+                  />
+                </div>
+              </div>
+
+              {/* Scan QR Code */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedMethod(o.QR)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedMethod(o.QR);
+                  }
+                }}
+                className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition select-none ${
+                  selectedMethod === o.QR
+                    ? 'border-2 border-[#2874f0] bg-[#f6faff]'
+                    : 'border border-gray-200 bg-white hover:bg-gray-50'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 flex items-center justify-center text-gray-900 flex-shrink-0">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="5" height="5" x="3" y="3" rx="1" />
+                      <rect width="5" height="5" x="16" y="3" rx="1" />
+                      <rect width="5" height="5" x="3" y="16" rx="1" />
+                      <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                      <path d="M21 21v.01" />
+                      <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                      <path d="M3 12h.01" />
+                      <path d="M12 3h.01" />
+                      <path d="M12 16v.01" />
+                      <path d="M16 12h1" />
+                      <path d="M21 12v.01" />
+                      <path d="M12 21v-1" />
+                    </svg>
+                  </div>
+                  <div className="text-sm font-semibold text-gray-900 leading-tight">Scan QR Code</div>
+                </div>
+                <div
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                    selectedMethod === o.QR ? 'border-[#2874f0]' : 'border-gray-300'
+                  }`}
+                >
+                  <div
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      selectedMethod === o.QR ? 'bg-[#2874f0]' : 'bg-transparent'
+                    }`}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Unavailable Methods */}
+          <section className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+            <div className="px-4 py-3.5 flex items-center justify-between border-b border-gray-100 opacity-60">
+              <div className="flex items-center gap-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="20" height="14" x="2" y="5" rx="2" />
+                  <line x1="2" x2="22" y1="10" y2="10" />
+                </svg>
+                <span className="text-xs font-semibold text-gray-800">Credit / Debit / ATM Card</span>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500 px-2 py-0.5 rounded">
+                Unavailable
+              </span>
+            </div>
+
+            <div className="px-4 py-3.5 flex items-center justify-between border-b border-gray-100 opacity-60">
+              <div className="flex items-center gap-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="3" x2="21" y1="22" y2="22" />
+                  <line x1="6" x2="6" y1="18" y2="11" />
+                  <line x1="10" x2="10" y1="18" y2="11" />
+                  <line x1="14" x2="14" y1="18" y2="11" />
+                  <line x1="18" x2="18" y1="18" y2="11" />
+                  <polygon points="12 2 20 7 4 7" />
+                </svg>
+                <span className="text-xs font-semibold text-gray-800">Net Banking</span>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500 px-2 py-0.5 rounded">
+                Unavailable
+              </span>
+            </div>
+
+            <div className="px-4 py-3.5 flex items-center justify-between opacity-60">
+              <div className="flex items-center gap-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="20" height="12" x="2" y="6" rx="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <path d="M6 12h.01M18 12h.01" />
+                </svg>
+                <span className="text-xs font-semibold text-gray-800">Cash on Delivery</span>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-500 px-2 py-0.5 rounded">
+                Unavailable
+              </span>
+            </div>
+          </section>
+
+          {/* Have a Flipkart Gift Card? */}
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+            <button
+              type="button"
+              onClick={() => setGiftCardExpanded((prev) => !prev)}
+              className="w-full px-4 py-[14px] flex items-center justify-between bg-white border-none cursor-pointer text-left"
+            >
+              <div className="flex items-center gap-3.5">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.2" stroke="#212121" strokeWidth="1.5" />
+                  <line x1="2.5" y1="10.5" x2="21.5" y2="10.5" stroke="#212121" strokeWidth="1.4" />
+                  <line x1="8.5" y1="4.5" x2="8.5" y2="19.5" stroke="#212121" strokeWidth="1.4" />
+                  <path d="M8.5 10.5C7 8.2 5.2 8.8 6.4 10.5" stroke="#212121" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M8.5 10.5C10 8.2 11.8 8.8 10.6 10.5" stroke="#212121" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="text-[13px] font-semibold text-[#212121]">Have a Flipkart Gift Card?</span>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
+                <circle cx="12" cy="12" r="9.5" stroke="#2874f0" strokeWidth="1.6" />
+                <path d="M12 8.2V15.8M8.2 12H15.8" stroke="#2874f0" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+            {giftCardExpanded ? (
+              <div className="px-4 pb-3.5 pt-1 border-t border-[#f0f0f0] text-[12px] text-[#878787]">
+                Flipkart Gift Card is currently unavailable for this special offer order.
               </div>
             ) : null}
           </div>
-
-          {/* 2. Cash on Delivery (Unavailable) */}
-          <div className="border-b border-[#f0f0f0]">
-            <div className="p-4 flex items-start">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" className="mr-4 shrink-0" aria-hidden="true">
-                <path
-                  d="M18.694 4.48889H3.30603C2.90766 4.48889 2.58472 4.82427 2.58472 5.23797V15.6881C2.58472 16.1018 2.90766 16.4372 3.30603 16.4372H18.694C19.0923 16.4372 19.4153 16.1018 19.4153 15.6881V5.23797C19.4153 4.82427 19.0923 4.48889 18.694 4.48889Z"
-                  stroke="#212121"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path d="M21.5703 8V16.5C21.5703 17.5 20.5 18.5569 19.5 18.5569H5" stroke="#212121" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M9.25 8.75H13.25M9.25 7H13.25M10.2273 7C10.6974 7 11.1483 7.2084 11.4808 7.5794C11.8132 7.9504 12 8.4536 12 8.9783C12 9.5029 11.8132 10.0061 11.4808 10.3771C11.1483 10.7481 10.6974 10.9565 10.2273 10.9565H9L12 14" stroke="#212121" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <div className="flex-1">
-                <div className="flex justify-between items-center w-full">
-                  <div className="text-[14px] font-medium text-[#212121]">Cash on Delivery</div>
-                  <div className="text-[12px] text-[#878787] flex items-center gap-1">
-                    <span>Unavailable</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Credit/Debit/ATM Card (Unavailable) */}
-          <div className="border-b border-[#f0f0f0]">
-            <div className="p-4 flex items-start">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="#212121" className="mr-4 shrink-0" aria-hidden="true">
-                <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" />
-              </svg>
-              <div className="flex-1">
-                <div className="flex justify-between items-center w-full">
-                  <div className="text-[14px] font-medium text-[#212121]">Credit/Debit/ATM Card</div>
-                  <div className="text-[12px] text-[#878787] flex items-center gap-1">
-                    <span>Unavailable</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="text-[12px] text-[#878787] mt-[2px]">
-                  Add and secure cards as per RBI guidelines
-                </div>
-                <div className="text-[12px] text-[#007f30] mt-[2px]">
-                  Get up to 5% cashback* • 2 offers available
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 4. Net Banking (Unavailable) */}
-          <div className="border-b border-[#f0f0f0]">
-            <div className="p-4 flex items-start">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="#212121" className="mr-4 shrink-0" aria-hidden="true">
-                <path d="M4 20h16V8H4v12zm2-9h12v7H6v-7zM2 6h20v2H2V6z" />
-              </svg>
-              <div className="flex-1">
-                <div className="flex justify-between items-center w-full">
-                  <div className="text-[14px] font-medium text-[#212121]">Net Banking</div>
-                  <div className="text-[12px] text-[#878787] flex items-center gap-1">
-                    <span>Unavailable</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="#878787" aria-hidden="true">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Have a Flipkart Gift Card? */}
-        <div className="mx-3 mt-3 bg-white rounded-[12px] border border-[#e4e7ed] overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setGiftCardExpanded((prev) => !prev)}
-            className="w-full px-4 py-[14px] flex items-center justify-between bg-white border-none cursor-pointer text-left"
-          >
-            <div className="flex items-center gap-3.5">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-                <rect x="2.5" y="4.5" width="19" height="15" rx="2.2" stroke="#212121" strokeWidth="1.5" />
-                <line x1="2.5" y1="10.5" x2="21.5" y2="10.5" stroke="#212121" strokeWidth="1.4" />
-                <line x1="8.5" y1="4.5" x2="8.5" y2="19.5" stroke="#212121" strokeWidth="1.4" />
-                <path d="M8.5 10.5C7 8.2 5.2 8.8 6.4 10.5" stroke="#212121" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M8.5 10.5C10 8.2 11.8 8.8 10.6 10.5" stroke="#212121" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="text-[14px] font-semibold text-[#212121]">Have a Flipkart Gift Card?</span>
-            </div>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-              <circle cx="12" cy="12" r="9.5" stroke="#2874f0" strokeWidth="1.6" />
-              <path d="M12 8.2V15.8M8.2 12H15.8" stroke="#2874f0" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
-          {giftCardExpanded ? (
-            <div className="px-4 pb-3.5 pt-1 border-t border-[#f0f0f0] text-[12px] text-[#878787]">
-              Flipkart Gift Card is currently unavailable for this special offer order.
-            </div>
-          ) : null}
-        </div>
-
-        {/* Trust Footer */}
-        <div className="mt-6 p-4 bg-white text-center">
-          <div className="text-[11px] text-[#878787] leading-[1.4]">
-            Safe and secure payments. 100% Authentic products.
-            <br />
-            256-bit encryption. PCI DSS Compliant.
+        {/* Fixed Bottom CTA Bar */}
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 p-3 shadow-lg">
+          <div className="max-w-[500px] mx-auto">
+            <button
+              id="pay-now-btn"
+              type="button"
+              onClick={handleContinueClick}
+              className="w-full bg-[#fb641b] hover:bg-[#e85a15] active:bg-[#d64e0e] text-white py-3.5 rounded-lg font-bold text-base transition shadow-md flex items-center justify-center gap-2 select-none cursor-pointer border-none"
+            >
+              {selectedMethod === o.QR ? (
+                <span className="flex items-center gap-2">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="5" height="5" x="3" y="3" rx="1" />
+                    <rect width="5" height="5" x="16" y="3" rx="1" />
+                    <rect width="5" height="5" x="3" y="16" rx="1" />
+                    <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                    <path d="M21 21v.01" />
+                    <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                    <path d="M3 12h.01" />
+                    <path d="M12 3h.01" />
+                    <path d="M12 16v.01" />
+                    <path d="M16 12h1" />
+                    <path d="M21 12v.01" />
+                    <path d="M12 21v-1" />
+                  </svg>
+                  <span>View QR</span>
+                </span>
+              ) : (
+                <span>Pay {formatRupeeWhole(finalPayable)}</span>
+              )}
+            </button>
           </div>
-        </div>
-
-        {/* Happy Customers Footer */}
-        <div className="mt-4 text-center text-[#212121] flex flex-col items-center">
-          <div className="opacity-70 text-[14px] font-extrabold leading-snug">
-            35 Crore happy customers
-            <br />
-            and counting!
-          </div>
-          <svg
-            width="50"
-            height="50"
-            viewBox="0 0 24 24"
-            fill="#212121"
-            className="opacity-60 mt-2"
-            aria-hidden="true"
-          >
-            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-          </svg>
         </div>
       </div>
+
+      {/* Scan & Pay QR Modal */}
+      {qrModalOpen ? (
+        <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 text-center shadow-2xl border border-gray-100 relative">
+            <button
+              type="button"
+              onClick={() => setQrModalOpen(false)}
+              aria-label="Close QR"
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 border-none cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <h3 className="text-base font-bold text-gray-900">Scan &amp; Pay with any UPI App</h3>
+            <p className="text-xs text-gray-500 mt-1">
+              Pay <strong className="text-[#2874f0]">{formatRupeeWhole(finalPayable)}</strong> to Flipkart
+            </p>
+            <div className="mt-4 p-4 bg-white border border-gray-200 rounded-xl inline-flex items-center justify-center">
+              <QRCode
+                value={
+                  upiUrl ||
+                  `upi://pay?pa=${(phonepeUpiId || upiId || '03400C123L@mairtel').trim()}&pn=Flipkart&am=${Math.round(finalPayable).toFixed(2)}&cu=INR`
+                }
+                size={190}
+              />
+            </div>
+            <p className="text-[11px] text-gray-400 mt-3">
+              Open PhonePe, Paytm, GPay or any UPI app and scan this QR code to complete payment.
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       {/* Payment Waiting Overlay (Processing Payment - matches reference site) */}
       {activeVerificationApp && !paymentFailedModalOpen ? (

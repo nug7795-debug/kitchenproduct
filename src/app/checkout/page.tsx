@@ -1653,11 +1653,18 @@ function CheckoutPageContent() {
                             <div className="text-[12px] text-[#757575] mt-0.5">Size: {item.size}</div>
                           ) : null}
 
-                          {/* Rating pill */}
-                          <div className="mt-1.5 inline-flex items-center gap-1 bg-[#f5f6f8] border border-[#e4e7ed] rounded-[6px] px-1.5 py-0.5 text-[11px]">
-                            <span className="font-bold text-[#212121]">4.3</span>
-                            <span className="text-[#008c00] text-[10px]">★</span>
-                            <span className="text-[#757575]">196</span>
+                          {/* Rating pill + F-Assured badge */}
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <div className="inline-flex items-center gap-1 bg-[#f5f6f8] border border-[#e4e7ed] rounded-[6px] px-1.5 py-0.5 text-[11px]">
+                              <span className="font-bold text-[#212121]">4.3</span>
+                              <span className="text-[#008c00] text-[10px]">★</span>
+                              <span className="text-[#757575]">196</span>
+                            </div>
+                            <img
+                              src="/uploads/ref_assured.png"
+                              alt="Flipkart Assured"
+                              className="h-[16px] w-auto object-contain"
+                            />
                           </div>
 
                           {/* Price row */}

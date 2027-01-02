@@ -761,11 +761,11 @@ function PaymentPageContent() {
           </section>
 
           {/* Have a Flipkart Gift Card? */}
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+          <div className="overflow-hidden">
             <button
               type="button"
               onClick={() => setGiftCardExpanded((prev) => !prev)}
-              className="w-full px-4 py-[14px] flex items-center justify-between bg-white border-none cursor-pointer text-left"
+              className="w-full px-1 py-[14px] flex items-center justify-between bg-transparent border-none cursor-pointer text-left"
             >
               <div className="flex items-center gap-3.5">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">

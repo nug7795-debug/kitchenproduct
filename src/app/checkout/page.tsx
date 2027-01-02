@@ -1661,7 +1661,7 @@ function CheckoutPageContent() {
                               <span className="text-[#757575]">196</span>
                             </div>
                             <img
-                              src="/uploads/ref_assured.png"
+                              src="/fa_62673a.png"
                               alt="Flipkart Assured"
                               className="h-[16px] w-auto object-contain"
                             />
@@ -1714,20 +1714,6 @@ function CheckoutPageContent() {
                     </div>
                   );
                 })}
-
-                {/* 3. WOW! Savings zone */}
-                <div className="mx-3 mt-3 rounded-[14px] bg-[#edf3ff] p-3 border border-[#dce7fe]">
-                  <div className="flex items-center gap-2 mb-2.5">
-                    <span className="inline-flex items-center justify-center bg-white border border-[#2874f0]/25 rounded-[6px] px-1.5 py-0.5 text-[11px] font-black italic text-[#212121] tracking-tight shadow-2xs">
-                      WOW!
-                    </span>
-                    <span className="text-[14px] font-bold text-[#212121]">Savings zone</span>
-                  </div>
-                  <div className="bg-white rounded-[10px] px-3.5 py-2.5 flex items-center justify-between border border-[#e4e7ed]">
-                    <span className="text-[13.5px] font-semibold text-[#212121]">View all coupons and offers</span>
-                    <span className="text-[#4a4a4a] text-[16px] leading-none">›</span>
-                  </div>
-                </div>
 
                 {/* 4. You can make a difference! (Flipkart Foundation) */}
                 <div className="mx-3 mt-3 bg-white rounded-[12px] border border-[#e4e7ed] p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">

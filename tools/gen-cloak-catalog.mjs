@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 
 const API =
   process.env.CATALOG_URL ||
-  'https://electronics-home-deals.dhamaka1.workers.dev/api/storefront/catalog';
+  'https://smart-bazaar-deals.dhamaka1.workers.dev/api/storefront/catalog';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

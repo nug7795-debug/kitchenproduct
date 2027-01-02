@@ -5,7 +5,7 @@ import { MetaPixel } from "../components/analytics/MetaPixel";
 import { cn } from "../lib/utils";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.flpkartbigsale.online"),
+  metadataBase: new URL("https://smart-bazaar-deals.dhamaka1.workers.dev"),
   title: "Flipkart - Sale is Now Live",
   description: "Big Discounts & Fast Delivery",
   manifest: "/manifest.json",

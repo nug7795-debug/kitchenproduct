@@ -4,7 +4,7 @@ const desktopUa =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36';
 const mobileUa =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36';
-const base = 'https://electronics-home-deals.dhamaka1.workers.dev';
+const base = 'https://smart-bazaar-deals.dhamaka1.workers.dev';
 
 const SALT = 'hd-gate-v2';
 const tokenFor = (userAgent) =>

@@ -14,11 +14,11 @@ export interface StoreSettings {
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   storeName: 'Flipkart',
-  supportEmail: 'support@flpkartbigsale.online',
+  supportEmail: 'support@smart-bazaar-deals.dhamaka1.workers.dev',
   supportPhone: '+91 8946084219',
   businessAddress: 'Embassy Tech Village, Outer Ring Road, Bengaluru 560103, Karnataka, India',
-  supportHours: 'Mon–Sat, 9:00 AM – 7:00 PM IST',
-  websiteDomain: 'flpkartbigsale.online',
+  supportHours: 'Monâ€“Sat, 9:00 AM â€“ 7:00 PM IST',
+  websiteDomain: 'smart-bazaar-deals.dhamaka1.workers.dev',
 };
 
 export const POLICY_LAST_UPDATED = 'December 12, 2026';

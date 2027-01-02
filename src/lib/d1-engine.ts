@@ -271,9 +271,9 @@ export async function ensureD1Seeded(db: any): Promise<void> {
       };
       const defaultGlobalSettings = {
         storeName: 'Flpkart BigSale',
-        supportEmail: 'support@flpkartbigsale.online',
+        supportEmail: 'support@smart-bazaar-deals.dhamaka1.workers.dev',
         seoDescription:
-          'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Flpkart BigSale (flpkartbigsale.online) with 100% buyer protection.',
+          'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Flpkart BigSale (smart-bazaar-deals.dhamaka1.workers.dev) with 100% buyer protection.',
         maintenanceMode: true,
         facebook: { facebookPixel: '', domainVerification: '' },
         shipping: { baseCharge: 49, freeThreshold: 999, expressEnabled: true },

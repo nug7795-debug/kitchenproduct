@@ -28,8 +28,8 @@ export default function SettingsPage() {
   const [activeSection, setActiveSection] = React.useState('store');
   const [settings, setSettings] = React.useState({
     storeName: 'Flpkart BigSale',
-    supportEmail: 'support@flpkartbigsale.online',
-    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Flpkart BigSale (flpkartbigsale.online) with 100% buyer protection.',
+    supportEmail: 'support@smart-bazaar-deals.dhamaka1.workers.dev',
+    seoDescription: 'Shop authentic lifestyle, electronics, travel gear, luggage, and home essentials online at Electronics Home Deals (smart-bazaar-deals.dhamaka1.workers.dev) with 100% buyer protection.',
     maintenanceMode: true,
     facebook: {
       facebookPixel: '',
@@ -401,7 +401,7 @@ export default function SettingsPage() {
                    </div>
                    <div>
                      <h2 className="font-black text-slate-900 uppercase tracking-tight">Facebook & Meta Ads Integration</h2>
-                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for Flpkart BigSale (flpkartbigsale.online)</p>
+                     <p className="text-xs text-slate-400 font-bold">Prevent Ad Rejections & Track Conversions for Flpkart BigSale (smart-bazaar-deals.dhamaka1.workers.dev)</p>
                    </div>
                 </div>
 
@@ -434,7 +434,7 @@ export default function SettingsPage() {
                       className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-bold outline-none focus:border-blue-500 transition-all" 
                     />
                     <p className="text-[11px] text-slate-500 font-medium">
-                      Found in Meta Business Manager → Brand Safety → Domains. Injects verification tag to approve flpkartbigsale.online ads.
+                      Found in Meta Business Manager â†’ Brand Safety â†’ Domains. Injects verification tag to approve smart-bazaar-deals.dhamaka1.workers.dev ads.
                     </p>
                   </div>
                 </div>
@@ -452,7 +452,7 @@ export default function SettingsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Support Email: <strong>support@flpkartbigsale.online</strong></span>
+                      <span>Support Email: <strong>support@smart-bazaar-deals.dhamaka1.workers.dev</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -460,7 +460,7 @@ export default function SettingsPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>Domain: <strong>flpkartbigsale.online</strong> (SSL HTTPS active)</span>
+                      <span>Domain: <strong>smart-bazaar-deals.dhamaka1.workers.dev</strong> (SSL HTTPS active)</span>
                     </div>
                   </div>
                 </div>
@@ -687,7 +687,7 @@ export default function SettingsPage() {
 
                   <div className="bg-purple-50 border border-purple-100 rounded-xl p-3.5 text-xs text-purple-900 font-bold space-y-1">
                     <p className="flex items-center gap-1.5 font-black uppercase text-[11px] text-purple-700">
-                      📲 Real Mobile SMS Delivery Setup Guide:
+                      ðŸ“² Real Mobile SMS Delivery Setup Guide:
                     </p>
                     <p className="text-[11px] text-slate-600 font-medium leading-relaxed">
                       Enter your <strong className="text-purple-900">Fast2SMS Authorization Key</strong> or <strong className="text-purple-900">2Factor API Key</strong> below. When a customer enters their 10-digit mobile number at checkout, a real SMS with format <code className="bg-purple-100 px-1 py-0.5 rounded text-purple-900 font-mono">LOGIN to your Flpkart account using OTP 277221...</code> will be instantly delivered to their phone SMS Inbox!
@@ -734,7 +734,7 @@ export default function SettingsPage() {
                    <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 space-y-3">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Base Delivery Charge</p>
                       <div className="relative">
-                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">₹</span>
+                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">â‚¹</span>
                          <input 
                             type="number" 
                             value={settings.shipping.baseCharge} 
@@ -746,7 +746,7 @@ export default function SettingsPage() {
                    <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 space-y-3">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Free Shipping Threshold</p>
                       <div className="relative">
-                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">₹</span>
+                         <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">â‚¹</span>
                          <input 
                             type="number" 
                             value={settings.shipping.freeThreshold} 

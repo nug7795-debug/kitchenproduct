@@ -3,16 +3,16 @@ import { ShieldCheck } from 'lucide-react';
 import { PolicyPageLayout } from '../../components/layout/PolicyPageLayout';
 
 export const metadata: Metadata = {
-  title: 'Business Compliance Certificate — Flipkart',
+  title: 'Business Compliance Certificate â€” Flipkart',
   description:
-    'Self-issued Business Compliance Certificate (DO-2026-001) for Flipkart (flpkartbigsale.online) outlining advertising compliance commitments.',
+    'Self-issued Business Compliance Certificate (DO-2026-001) for Flipkart (smart-bazaar-deals.dhamaka1.workers.dev) outlining advertising compliance commitments.',
   alternates: {
     canonical: '/compliance',
   },
   openGraph: {
-    title: 'Business Compliance Certificate — Flipkart',
+    title: 'Business Compliance Certificate â€” Flipkart',
     description:
-      'Self-issued Business Compliance Certificate (DO-2026-001) for Flipkart (flpkartbigsale.online).',
+      'Self-issued Business Compliance Certificate (DO-2026-001) for Flipkart (smart-bazaar-deals.dhamaka1.workers.dev).',
     url: '/compliance',
     type: 'website',
   },
@@ -67,10 +67,10 @@ export default function BusinessCompliancePage() {
             <p>
               <strong className="text-slate-900">Website:</strong>{' '}
               <a
-                href="https://www.flpkartbigsale.online/"
+                href="https://smart-bazaar-deals.dhamaka1.workers.dev/"
                 className="text-[#2874f0] hover:underline font-semibold break-all"
               >
-                https://www.flpkartbigsale.online/
+                https://smart-bazaar-deals.dhamaka1.workers.dev/
               </a>
             </p>
             <p>
@@ -101,7 +101,7 @@ export default function BusinessCompliancePage() {
             </h3>
             <div className="border border-dashed border-slate-300 rounded-xl p-3 bg-white text-center space-y-1">
               <p className="text-xs font-black text-slate-900 tracking-wide">
-                ⭕ FLIPKART
+                â­• FLIPKART
               </p>
               <p className="text-[10.5px] font-bold text-slate-700 uppercase tracking-wider">
                 BUSINESS IDENTITY SEAL
@@ -136,7 +136,7 @@ export default function BusinessCompliancePage() {
         <div className="space-y-2 text-[11.5px] text-slate-700">
           <div className="font-bold text-slate-800 space-y-0.5">
             <p>ISSUED BY: FLIPKART</p>
-            <p>WEBSITE: flpkartbigsale.online</p>
+            <p>WEBSITE: smart-bazaar-deals.dhamaka1.workers.dev</p>
           </div>
           <p className="text-[11px] text-slate-500 leading-relaxed whitespace-pre-wrap">
             Self-issued business compliance certificate.  Flipkart trademark license, Flipkart authorization or Meta approval. The decorative seal and wordmark are not executed signatures.

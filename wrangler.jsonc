@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "electronics-home-deals",
+  "name": "smart-bazaar-deals",
   "main": ".open-next/worker.js",
   "build": {
     "command": "npm run build:cf"
@@ -18,7 +18,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "electronics-home-deals"
+      "service": "smart-bazaar-deals"
     }
   ],
   "d1_databases": [

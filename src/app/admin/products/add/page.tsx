@@ -821,7 +821,7 @@ export default function AddProductPage() {
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Base Price (MRP)</label>
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">₹</span>
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">â‚¹</span>
                       <input 
                         type="number" 
                         name="mrp"
@@ -835,7 +835,7 @@ export default function AddProductPage() {
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sale Price (Offer)</label>
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-orange-400">₹</span>
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-orange-400">â‚¹</span>
                       <input 
                         type="number" 
                         name="salePrice"
@@ -849,7 +849,7 @@ export default function AddProductPage() {
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Cost Price (Secret)</label>
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">₹</span>
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400">â‚¹</span>
                       <input 
                         type="number" 
                         name="costPrice"
@@ -1082,7 +1082,7 @@ export default function AddProductPage() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Variant Price (₹)</label>
+                          <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Variant Price (â‚¹)</label>
                           <input 
                             type="number" 
                             placeholder="0.00" 
@@ -1272,7 +1272,7 @@ export default function AddProductPage() {
                         name="canonicalUrl"
                         value={formData.canonicalUrl}
                         onChange={handleInputChange}
-                        placeholder="https://flpkartbigsale.online/products/..." 
+                        placeholder="https://smart-bazaar-deals.dhamaka1.workers.dev/products/..." 
                         className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-4 text-sm font-bold focus:border-orange-500 outline-none transition-all" 
                       />
                     </div>
@@ -1283,7 +1283,7 @@ export default function AddProductPage() {
                         name="ogImage"
                         value={formData.ogImage}
                         onChange={handleInputChange}
-                        placeholder="https://flpkartbigsale.online/images/og-..." 
+                        placeholder="https://smart-bazaar-deals.dhamaka1.workers.dev/images/og-..." 
                         className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-4 text-sm font-bold focus:border-orange-500 outline-none transition-all" 
                       />
                     </div>

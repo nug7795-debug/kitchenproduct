@@ -1552,55 +1552,53 @@ export default function ProductDetailClient() {
             )}
 
             {/* 4. Trust Badges */}
-            <div className="w-full bg-[#f1f2f4] mt-3 select-none">
-              <div className="w-full bg-white px-[6px] py-[12px] flex flex-row items-center justify-evenly border-t border-slate-200/70">
-                {/* 7 days Replacement */}
-                <div className="w-1/3 flex flex-col items-center px-[3px]">
-                  <img
-                    src="/uploads/ref_replacement.webp"
-                    alt="7 days Replacement"
-                    width={30}
-                    height={30}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[30px] h-[30px] object-contain mb-[12px]"
-                  />
-                  <span className="text-[12px] font-normal leading-[16px] tracking-[0.3px] text-[#111112] text-center">
-                    7 days Replacement
-                  </span>
-                </div>
+            <div className="w-full bg-white px-2 py-3 grid grid-cols-3 gap-2 text-center select-none">
+              {/* 7 Days Replacement */}
+              <div className="flex flex-col items-center justify-center gap-1.5 px-1">
+                <img
+                  src="/uploads/ref_replace_v2.svg"
+                  alt="7 Days Replacement"
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-8 h-8 object-contain"
+                />
+                <span className="text-[11px] font-medium leading-[15px] text-[#374151] text-center">
+                  7 Days<br />Replacement
+                </span>
+              </div>
 
-                {/* No Cash On Delivery */}
-                <div className="w-1/3 flex flex-col items-center px-[3px]">
-                  <img
-                    src="/uploads/ref_non_cod.webp"
-                    alt="No Cash On Delivery"
-                    width={30}
-                    height={30}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[30px] h-[30px] object-contain mb-[12px]"
-                  />
-                  <span className="text-[12px] font-normal leading-[16px] tracking-[0.3px] text-[#111112] text-center">
-                    No Cash On Delivery
-                  </span>
-                </div>
+              {/* No Cash on Delivery */}
+              <div className="flex flex-col items-center justify-center gap-1.5 px-1">
+                <img
+                  src="/uploads/ref_cod_v2.svg"
+                  alt="No Cash on Delivery"
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-8 h-8 object-contain"
+                />
+                <span className="text-[11px] font-medium leading-[15px] text-[#374151] text-center">
+                  No Cash on<br />Delivery
+                </span>
+              </div>
 
-                {/* F-Assured */}
-                <div className="w-1/3 flex flex-col items-center px-[3px]">
-                  <img
-                    src="/uploads/ref_assured.png"
-                    alt="F-Assured"
-                    width={80}
-                    height={21}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-[80px] h-auto object-contain mt-[6px] mb-[12px]"
-                  />
-                  <span className="text-[12px] font-normal leading-[16px] tracking-[0.3px] text-[#111112] text-center">
-                    F-Assured
-                  </span>
-                </div>
+              {/* Flipkart Assured */}
+              <div className="flex flex-col items-center justify-center gap-1.5 px-1">
+                <img
+                  src="/uploads/ref_assured_v2.svg"
+                  alt="Flipkart Assured"
+                  width={32}
+                  height={32}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-8 h-8 object-contain"
+                />
+                <span className="text-[11px] font-medium leading-[15px] text-[#374151] text-center">
+                  Flipkart<br />Assured
+                </span>
               </div>
             </div>
 

@@ -1479,27 +1479,6 @@ export default function ProductDetailClient() {
               </div>
             </div>
 
-            {/* Additional benefits on this purchase */}
-            <div className="mx-2.5 mt-2.5 mb-2 rounded-[14px] bg-[#f4f5f7] p-3 select-none">
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="text-[14px] font-bold text-[#212121]">Additional benefits on this purchase</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="18 15 12 9 6 15" />
-                </svg>
-              </div>
-              <div className="bg-white rounded-[10px] px-3 py-2.5 border border-[#e4e7ed] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="inline-flex items-center justify-center w-6 h-4 rounded-[3px] bg-[#e91e8c] text-white text-[10px] font-black shrink-0">
-                    %
-                  </span>
-                  <span className="text-[13px] font-medium text-[#212121] truncate">
-                    Unlock special coupon • 10% off
-                  </span>
-                </div>
-                <span className="text-[#555555] text-[15px] leading-none shrink-0">&rsaquo;</span>
-              </div>
-            </div>
-
             {/* Size Selector for Clothing / Dress / Jackets */}
             {isApparel && (
               <div id="size-selector-section" className="w-full bg-white mt-2 p-3.5 border border-slate-200 rounded-[6px] shadow-xs select-none">

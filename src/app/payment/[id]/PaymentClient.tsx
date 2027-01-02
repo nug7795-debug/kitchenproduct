@@ -388,7 +388,7 @@ function PaymentPageContent() {
         }).catch((err) => console.error('Failed to register upi application open:', err));
       }
 
-      setTimeout(() => launchIntent(intent), 50);
+      setTimeout(() => launchIntent(intent), 900);
     }
   }, [phonepeIntent, gpayIntent, upiUrl, upiId, phonepeUpiId, paytmUpiId, merchantName, selling, launchIntent, txnid, clearPaymentWaitingTimer]);
 
@@ -869,78 +869,93 @@ function PaymentPageContent() {
       {activeVerificationApp && !paymentFailedModalOpen ? (
         <div
           id="paymentWaitingOverlay"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.45)',
-            backdropFilter: 'blur(2px)',
-            WebkitBackdropFilter: 'blur(2px)',
-            zIndex: 999999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16
-          }}
+          className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
         >
+          <style>{`
+            @keyframes modalPop {
+              0% { transform: scale(0.92); opacity: 0; }
+              100% { transform: scale(1); opacity: 1; }
+            }
+          `}</style>
           <div
-            style={{
-              width: '88%',
-              maxWidth: 300,
-              background: '#ffffff',
-              padding: '22px 20px',
-              borderRadius: 14,
-              textAlign: 'center',
-              boxShadow: '0 6px 30px rgba(0,0,0,0.18)',
-              fontFamily: "'Inter', sans-serif"
-            }}
+            className="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-gray-100 relative"
+            style={{ animation: 'modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
           >
-            <div
-              className="animate-spin"
-              style={{
-                border: '4px solid #e5e7eb',
-                borderTop: '4px solid #2874f0',
-                width: 42,
-                height: 42,
-                borderRadius: '50%',
-                margin: '5px auto 18px'
-              }}
-            />
-
-            <div style={{ fontSize: 16, fontWeight: 600, color: '#111' }}>
-              Processing Payment
+            <div className="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full bg-blue-100/70 animate-ping opacity-60" />
+              <div className="w-16 h-16 rounded-full bg-[#f4f8ff] border-2 border-blue-200 flex items-center justify-center relative shadow-sm">
+                <img
+                  src={activeVerificationApp === 'paytm' ? '/uploads/paytm_pay_logo.png' : '/uploads/phonepe_pay_logo.svg'}
+                  alt={activeVerificationApp === 'paytm' ? 'Paytm' : 'PhonePe'}
+                  className="w-10 h-10 object-contain"
+                />
+              </div>
             </div>
 
-            <p style={{ fontSize: 13, color: '#555', marginTop: 6, lineHeight: 1.45, marginBottom: 0 }}>
-              Please complete the payment in your UPI app. Do not close this window.
+            <h3 className="text-base font-bold text-gray-900 leading-snug">
+              Processing Payment
+            </h3>
+            <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+              Redirecting to{' '}
+              <strong className="text-gray-900">
+                {activeVerificationApp === 'paytm'
+                  ? 'Paytm'
+                  : activeVerificationApp === 'gpay'
+                  ? 'Google Pay'
+                  : 'PhonePe'}
+              </strong>{' '}
+              securely...
             </p>
 
-            <p style={{ fontSize: 12, marginTop: 12, color: '#888', marginBottom: 0 }}>
-              Redirecting automatically…
-            </p>
+            <div className="mt-4 p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 text-xs text-gray-600 font-medium">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  className="text-[#2874f0] animate-spin"
+                  style={{ animationDuration: '1.1s' }}
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M21 12a9 9 0 1 1-6.219-8.56"
+                  />
+                </svg>
+                <span>Paying to Flipkart</span>
+              </div>
+              <span className="text-sm font-extrabold text-[#2874f0]">
+                {formatRupeeWhole(finalPayable)}
+              </span>
+            </div>
 
-            <button
-              id="cancelPaymentBtn"
-              type="button"
-              onClick={() => {
-                clearPaymentWaitingTimer();
-                setPaymentFailedModalOpen(false);
-                setActiveVerificationApp(null);
-              }}
-              style={{
-                marginTop: 16,
-                padding: '9px 14px',
-                background: '#e5e7eb',
-                borderRadius: 6,
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#111',
-                border: 'none',
-                width: '100%',
-                cursor: 'pointer'
-              }}
-            >
-              Use Different Payment Method
-            </button>
+            <p className="text-[11px] text-gray-400 mt-3 flex items-center justify-center gap-1">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                className="text-gray-400"
+                aria-hidden="true"
+              >
+                <g
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                >
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </g>
+              </svg>
+              <span>Please do not press back or close this window</span>
+            </p>
           </div>
         </div>
       ) : null}
